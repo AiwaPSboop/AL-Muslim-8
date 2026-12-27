@@ -2,7 +2,12 @@
 let token = '', expires = 0;
 export default {
   async fetch(req, env) {
-    const cors = { 'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN, 'Content-Type': 'application/json' };
+    const cors = {
+      'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN,
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Content-Type': 'application/json',
+    };
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const u = new URL(req.url), m = u.pathname.match(/^\/verses\/(\d{1,3})$/);
     const page = Number(u.searchParams.get('page')) || 1;
     const path = u.pathname === '/chapters' ? 'chapters' : u.pathname === '/translations' ? 'resources/translations'

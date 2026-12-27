@@ -234,13 +234,27 @@
   const isMinimized = () => displayMode === 'MINIMIZED';
 
   /* ---------- time helpers (always in the selected city's timezone) ---------- */
+  const clockFmtCache = new Map();
   function clock(tz) {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit',
-      hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
-    }).formatToParts(new Date());
-    const g = (t) => parts.find((p) => p.type === t).value;
-    return { ymd:`${g('year')}-${g('month')}-${g('day')}`, sec:(+g('hour')) * 3600 + (+g('minute')) * 60 + (+g('second')) };
+    let df = clockFmtCache.get(tz);
+    if (!df) {
+      df = new Intl.DateTimeFormat('en-CA', {
+        timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit',
+        hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
+      });
+      clockFmtCache.set(tz, df);
+    }
+    const parts = df.formatToParts(new Date());
+    let y = '', m = '', d = '', h = 0, mi = 0, s = 0;
+    for (const p of parts) {
+      if (p.type === 'year') y = p.value;
+      else if (p.type === 'month') m = p.value;
+      else if (p.type === 'day') d = p.value;
+      else if (p.type === 'hour') h = +p.value;
+      else if (p.type === 'minute') mi = +p.value;
+      else if (p.type === 'second') s = +p.value;
+    }
+    return { ymd:`${y}-${m}-${d}`, sec:h * 3600 + mi * 60 + s };
   }
   function addDay(ymd, n) {
     const [y, m, d] = ymd.split('-').map(Number);
@@ -385,7 +399,9 @@
   }
 
   /* ---------- per-second update ---------- */
-  function tick() {
+  const navNameEl = $('#navName'), navLeftEl = $('#navLeft'), prayerEl = $('#prayer');
+  let lastNextKey = '';
+  function tick(forcePanel = false) {
     if (!today || !place) { checkAlerts(null); return; }
     const c = clock(place.tz);
     checkAlerts(c.ymd === loadedYmd ? c : null);
@@ -399,9 +415,17 @@
       nextT = ((tomorrow || today).times.Fajr) + 86400;
     }
     const left = Math.max(0, nextT - c.sec);
+    const leftStr = hms(left);
+    const nextKey = `${next}:${isTomorrow}:${nextT}`;
 
-    $('#navName').textContent = T().names[next];
-    $('#navLeft').textContent = hms(left);
+    if (nextKey !== lastNextKey) {
+      lastNextKey = nextKey;
+      navNameEl.textContent = T().names[next];
+    }
+    navLeftEl.textContent = leftStr;
+    document.title = `${T().names[next]} ${leftStr}`;
+
+    if (!forcePanel && prayerEl.hidden) return;
     $('#nextLabel').textContent = T().next;
     $('#nextName').textContent = T().names[next] + (isTomorrow ? ` (${T().tomorrow})` : '');
     $('#nextAt').textContent = `${T().at} ${fmt(nextT)}`;
@@ -424,27 +448,18 @@
     }
     const prog = $('#prog');
     if (prog) prog.setAttribute('stroke-dasharray', `${Math.min(1, Math.max(0, fr))} 1`);
-
-    document.title = `${T().names[next]} ${hms(left)}`;
   }
 
   /* ---------- audio: at most one sound at a time ---------- */
+  // Lazy preload ('none' until alerts are enabled or user opens alarm modal) avoids downloading 3.3 MB of MP3 on startup
   const players = { adhan: new Audio('sounds/adhan.mp3'), alarm: new Audio('sounds/alarm.mp3') };
-  Object.values(players).forEach((p) => { p.preload = 'auto'; });
-  let fajrSrc = 'sounds/adhan.mp3'; // sounds/adhan-fajr.mp3 is used instead if that optional file exists
-  fetch('sounds/adhan-fajr.mp3', { method: 'HEAD' }).then((r) => { if (r.ok) fajrSrc = 'sounds/adhan-fajr.mp3'; }).catch(() => {});
-
-  // If the sounds folder was not uploaded, use the mp3 lying next to index.html.
+  Object.values(players).forEach((p) => { p.preload = 'none'; });
   let adhanSrc = 'sounds/adhan.mp3';
-  const exists = (url) => fetch(url, { method: 'HEAD' }).then((r) => r.ok);
-  ['adhan', 'alarm'].forEach((kind) => {
-    const file = `${kind}.mp3`;
-    exists(`sounds/${file}`).then((ok) => ok || exists(file).then((found) => {
-      if (!found) return;
-      if (kind === 'adhan') { if (fajrSrc === adhanSrc) fajrSrc = file; adhanSrc = file; }
-      players[kind].src = file;
-    })).catch(() => {});
-  });
+  let fajrSrc = 'sounds/adhan.mp3';
+  function warmAlertsAudio() {
+    Object.values(players).forEach((p) => { if (p.preload !== 'auto') p.preload = 'auto'; });
+  }
+  if (S.alerts) warmAlertsAudio();
 
   let current = null; // { kind: 'adhan' | 'alarm', auto: boolean }
   let missed = null;  // automatic sound the browser blocked: played on the next tap
@@ -608,6 +623,7 @@
 
   function setAlerts(on) {
     S.alerts = on;
+    if (on) warmAlertsAudio();
     S.alertsSince = on ? Date.now() : 0;
     store.set('nt:settings', S);
     $('#notify').checked = on;
@@ -809,24 +825,23 @@
   const mmss = (ms) => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
   const snapshot = () => Q.s && { ...Q.s, left: remain(), au: Q.s.au && { ...Q.s.au, t: Q.s.au.t + (Q.s.au.on ? (Date.now() - Q.s.au.at) / 1000 : 0) } };
   function bank() { if (Q.s.running) { Q.s.used[reader()] = spent(reader()); Q.s.running = false; } }
-  let actx = null;
   function timeUp() {
     $('#qAlert').hidden = false;
-    if (!actx || isMinimized()) return; // MINIMIZED => silent (Free4Talk rule)
-    for (let i = 0; i < 6; i++) {
-      const o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + i * 0.4;
-      o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.15;
-      o.connect(g).connect(actx.destination); o.start(at); o.stop(at + 0.22);
-    }
+    if (isMinimized()) return; // MINIMIZED => silent (Free4Talk rule)
+    try {
+      const ctx = getCtx();
+      for (let i = 0; i < 6; i++) {
+        const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime + i * 0.4;
+        o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.15;
+        o.connect(g).connect(master); o.start(at); o.stop(at + 0.22);
+      }
+    } catch {}
     setTimeout(() => {
       if (isMinimized() || !window.speechSynthesis) return;
       const say = new SpeechSynthesisUtterance('Time over'); say.lang = 'en-US';
       speechSynthesis.cancel(); speechSynthesis.speak(say);
     }, 2500);
   }
-  document.addEventListener('click', () => { // browsers allow sound only after a tap; no permission prompt
-    try { actx = actx || new AudioContext(); actx.resume(); } catch {}
-  });
   function broadcast() {
     Q.beat = Date.now();
     post(f4t.participants.map((p) => p.id).filter((id) => id !== myId()).join('|'), { t: 'STATE', s: snapshot(), l: Q.lobby || {} });
@@ -847,12 +862,14 @@
     else if (a === 'next' && (from === reader() || from === ownerId()) && v.n === s.n) { bank(); newTurn(s.turn + 1); }
     else if (a === 'go' && (from === reader() || from === ownerId())) {
       const c = Q.chapters[v.surah - 1];
-      if (c && v.ayah >= 1 && v.ayah <= c.verses_count) { s.surah = v.surah; s.ayah = v.ayah; s.pick = !!v.pick; }
+      if (!c || v.ayah < 1 || v.ayah > c.verses_count) return;
+      s.surah = v.surah; s.ayah = v.ayah; s.pick = !!v.pick;
     }
     else if (a === 'au' && (from === reader() || from === ownerId()) && v.surah >= 1 && v.surah <= 114) s.au = { surah: v.surah, r: String(v.r), t: Number(v.t) || 0, on: !!v.on, by: from, at: Date.now() };
     else if (a === 'see' && from === reader()) s.see = String(v.k);
     else if (a === 'react' && s.queue.includes(from) && REACT[v.r]) s.fx = { id: from, r: v.r, n: ((s.fx && s.fx.n) || 0) + 1 };
     else if (a === 'mark' && s.queue.includes(from) && from !== reader()) { const m = String(v.w); s.marks = (s.marks || []).includes(m) ? s.marks.filter((x) => x !== m) : [...(s.marks || []), m].slice(-20); }
+    else return;
     broadcast(); renderQuran();
   }
   // Only people who chose Join (Ready) take turns; the owner goes first if ready.
@@ -906,30 +923,47 @@
     $('#qTotal').textContent = `Total recitation time: ${mmss(Object.keys({ ...s.used, [reader()]: 1 }).reduce((n, id) => n + spent(id), 0))}`;
   }
 
-  async function qGet(path) {
+  async function qGet(path, cacheable = false) {
     // Without a proxy, use Quran.com's public v4 endpoint (no key needed).
     const url = QURAN_PROXY ? QURAN_PROXY.replace(/\/$/, '') + path : 'https://api.quran.com/api/v4' + path
       .replace(/^\/translations$/, '/resources/translations')
       .replace(/^\/verses\/(\d+)\?/, '/verses/by_chapter/$1?fields=text_uthmani&translations=20&per_page=50&');
+    if (cacheable && window.amCachedJson) return window.amCachedJson(url);
     const r = await fetch(url);
     if (!r.ok) throw new Error(`Quran API error ${r.status}`);
     return r.json();
   }
-  async function loadChapters() {
-    if (Q.chapters.length) return;
-    const { chapters } = await qGet('/chapters');
-    if (chapters.length !== 114 || chapters.some((c, i) => c.id !== i + 1) || chapters.reduce((n, c) => n + c.verses_count, 0) !== 6236) throw new Error('Surah list is incomplete.');
-    const { translations } = await qGet('/translations');
-    Q.translator = (translations.find((t) => t.id === 20) || {}).name;
-    if (!Q.translator) throw new Error('Translation details are unavailable.');
-    const ur = translations.find((t) => t.id === 234) || translations.find((t) => /urdu/i.test(t.language_name));
-    if (ur) { Q.urdu = ur.id; Q.urduName = ur.name; }
-    Q.chapters = chapters;
-    $('#qSurah').replaceChildren(...chapters.map((c) => new Option(`${c.id}. ${c.name_simple} — ${c.name_arabic}`, c.id)));
-    $('#qCredit').textContent = `Quran text (Hafs, Madani Mushaf page numbering) and English translation: ${Q.translator}${Q.urduName ? `; Urdu translation: ${Q.urduName}` : ''}, via Quran Foundation (Quran.com).`;
+  let chaptersJob = null;
+  function loadChapters() {
+    if (Q.chapters.length) return Promise.resolve();
+    if (!chaptersJob) chaptersJob = (async () => {
+      const [{ chapters }, { translations }, basRes] = await Promise.all([
+        qGet('/chapters', true),
+        qGet('/translations', true),
+        basmala ? Promise.resolve(null) : qGet('/verses/by_key/1:1?fields=text_qpc_hafs', true)
+      ]);
+      if (chapters.length !== 114 || chapters.some((c, i) => c.id !== i + 1) || chapters.reduce((n, c) => n + c.verses_count, 0) !== 6236) throw new Error('Surah list is incomplete.');
+      Q.translator = (translations.find((t) => t.id === 20) || {}).name;
+      if (!Q.translator) throw new Error('Translation details are unavailable.');
+      const ur = translations.find((t) => t.id === 234) || translations.find((t) => /urdu/i.test(t.language_name));
+      if (ur) { Q.urdu = ur.id; Q.urduName = ur.name; }
+      if (basRes?.verse?.text_qpc_hafs) {
+        basmala = basRes.verse.text_qpc_hafs.replace(/[\s\u00a0]*[\u0660-\u0669\u06F0-\u06F9]+\s*$/, '');
+      }
+      Q.chapters = chapters;
+      $('#qSurah').replaceChildren(...chapters.map((c) => new Option(`${c.id}. ${c.name_simple} — ${c.name_arabic}`, c.id)));
+      $('#qCredit').textContent = `Quran text (Hafs, Madani Mushaf page numbering) and English translation: ${Q.translator}${Q.urduName ? `; Urdu translation: ${Q.urduName}` : ''}, via Quran Foundation (Quran.com).`;
+    })().catch((e) => { chaptersJob = null; throw e; });
+    return chaptersJob;
   }
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  const plain = (html) => { const d = new DOMParser().parseFromString(html, 'text/html'); d.querySelectorAll('sup').forEach((x) => x.remove()); return d.body.textContent; };
+  const plainTpl = document.createElement('template');
+  const plain = (html) => {
+    if (!html) return '';
+    if (!html.includes('<') && !html.includes('&')) return html;
+    plainTpl.innerHTML = html.replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/gi, '');
+    return plainTpl.content.textContent;
+  };
   /* Madani Mushaf (Hafs, 604 pages): continuous pages, lines placed as the API reports them */
   let io = null, basmala = '';
   const pageBox = (p) => $(`#qText .pg[data-p="${p}"]`);
@@ -1002,7 +1036,6 @@
         const word = el('span', '', w.text_qpc_hafs);
         word.dataset.k = v.verse_key;
         if (w.char_type_name !== 'end') word.dataset.w = w.position;
-        word.onclick = () => { if (Q.s && reader() !== myId() && w.char_type_name !== 'end') act('mark', { w: `${v.verse_key}:${w.position}` }); else goTo(s, n, true); if (w.char_type_name !== 'end') window.amWord?.(s, n, w.position, w.text_qpc_hafs); };
         block.append(word);
       }));
       if (!body.length) throw new Error('Page is incomplete.');
@@ -1054,30 +1087,65 @@
     last.scrollIntoView({ block: 'end' });
   };
   arrow();
+  $('#qText').addEventListener('click', (e) => {
+    const word = e.target.closest('span[data-k]');
+    if (!word) return;
+    const key = word.dataset.k;
+    const [s, n] = key.split(':').map(Number);
+    const wPos = word.dataset.w ? Number(word.dataset.w) : 0;
+    if (Q.s && reader() !== myId() && wPos) act('mark', { w: `${key}:${wPos}` });
+    else goTo(s, n, true);
+    if (wPos) window.amWord?.(s, n, wPos, word.textContent);
+  });
+  const versePageCache = new Map();
+  async function pageForVerse(key) {
+    if (versePageCache.has(key)) return versePageCache.get(key);
+    const [s, a] = key.split(':').map(Number);
+    const ch = Q.chapters[s - 1];
+    if (a === 1 && ch?.pages?.[0]) {
+      versePageCache.set(key, ch.pages[0]);
+      return ch.pages[0];
+    }
+    const { verse } = await qGet(`/verses/by_key/${key}?mushaf=5&words=true&word_fields=page_number`, true);
+    const pg = verse.words[0].page_number;
+    versePageCache.set(key, pg);
+    return pg;
+  }
+  function ensurePages() {
+    if (io) return;
+    const box = $('#qText');
+    const waiting = new Map(); // pages only flung past are not downloaded, so the one you stop on comes first
+    io = new IntersectionObserver((es) => es.forEach((e) => {
+      clearTimeout(waiting.get(e.target));
+      if (e.isIntersecting) waiting.set(e.target, setTimeout(() => fillPage(e.target), 120));
+    }), { rootMargin: '2000px' });
+    const frag = document.createDocumentFragment();
+    for (let i = 1; i <= 604; i++) {
+      const d = el('article', 'pg', `Page ${i}`);
+      d.dataset.p = i;
+      frag.append(d);
+    }
+    box.replaceChildren(frag);
+    [...box.children].forEach((d) => io.observe(d));
+  }
   async function renderText() {
-    const n = Q.s ? Q.s.surah : Q.surah, a = Q.s ? Q.s.ayah : Q.ayah, box = $('#qText');
+    const n = Q.s ? Q.s.surah : Q.surah, a = Q.s ? Q.s.ayah : Q.ayah;
     const key = `${n}:${a}`;
     try {
       await loadChapters();
-      basmala = basmala || (await qGet('/verses/by_key/1:1?fields=text_qpc_hafs')).verse.text_qpc_hafs;
-      basmala = basmala.replace(/[\s\u00a0]*[\u0660-\u0669\u06F0-\u06F9]+\s*$/, '');
-      if (!io) {
-        const waiting = new Map(); // pages only flung past are not downloaded, so the one you stop on comes first
-        io = new IntersectionObserver((es) => es.forEach((e) => {
-          clearTimeout(waiting.get(e.target));
-          if (e.isIntersecting) waiting.set(e.target, setTimeout(() => fillPage(e.target), 150));
-        }), { rootMargin: '2500px' });
-        box.replaceChildren(...Array.from({ length: 604 }, (_, i) => { const d = el('article', 'pg', `Page ${i + 1}`); d.dataset.p = i + 1; return d; }));
-        [...box.children].forEach((d) => io.observe(d));
+      if (!basmala) {
+        basmala = (await qGet('/verses/by_key/1:1?fields=text_qpc_hafs', true)).verse.text_qpc_hafs
+          .replace(/[\s\u00a0]*[\u0660-\u0669\u06F0-\u06F9]+\s*$/, '');
       }
+      ensurePages();
       showSurah(Q.shown === key && Q.seen ? Q.seen : n);
       markNow();
       if (Q.shown === key) return;
       const follow = Q.s || Q.shown; // do not jump when the app first opens
       Q.shown = key;
       if (!follow) return;
-      const { verse } = await qGet(`/verses/by_key/${key}?mushaf=5&words=true&word_fields=page_number`);
-      const page = pageBox(verse.words[0].page_number);
+      const page = pageBox(await pageForVerse(key));
+      if (!page) return;
       await fillPage(page);
       if (Q.shown !== key) return;
       const at = page.querySelector(`[data-k="${key}"]`) || page, r = at.getBoundingClientRect();
@@ -1090,8 +1158,10 @@
   /* used by the player: load the page that holds an ayah */
   window.amShow = async (key) => {
     if (document.querySelector(`#qText [data-k="${key}"]`)) return;
-    const { verse } = await qGet(`/verses/by_key/${key}?mushaf=5&words=true&word_fields=page_number`);
-    await fillPage(pageBox(verse.words[0].page_number));
+    await loadChapters();
+    ensurePages();
+    const page = pageBox(await pageForVerse(key));
+    if (page) await fillPage(page);
   };
   function goTo(surah, ayah, pick = false) {
     if (!canSteer() || !Q.chapters[surah - 1] || ayah < 1 || ayah > Q.chapters[surah - 1].verses_count) return;
@@ -1196,18 +1266,27 @@
   };
   $('#live').onpointerup = $('#live').onpointercancel = () => { grab = null; };
   // The full lobby scrolls like normal content. Only after it has passed does the small bar appear.
+  const groupSlotEl = $('#groupSlot'), groupEl = $('#group');
+  let dockRaf = 0, wasStuck = false, lastDockLeft = '', lastDockWidth = '';
   function dockBar() {
-    const slot = $('#groupSlot'), g = $('#group'), r = slot.getBoundingClientRect();
-    const top = parseFloat(getComputedStyle(g).top) || 0;
+    dockRaf = 0;
+    const r = groupSlotEl.getBoundingClientRect();
+    const top = (innerWidth < 900 || document.body.classList.contains('noside')) ? 42 : 0;
     const on = r.bottom <= top + 56;
-    if (on && !document.body.classList.contains('stuck')) slot.style.height = `${r.height}px`; // keep its place: no jump
-    if (!on) slot.style.height = '';
-    document.body.classList.toggle('stuck', on);
-    g.style.left = on ? `${r.left}px` : '';
-    g.style.width = on ? `${r.width}px` : '';
+    if (on !== wasStuck) {
+      if (on) groupSlotEl.style.height = `${r.height}px`; // keep its place: no jump
+      else groupSlotEl.style.height = '';
+      document.body.classList.toggle('stuck', on);
+      wasStuck = on;
+    }
+    const left = on ? `${r.left}px` : '';
+    const width = on ? `${r.width}px` : '';
+    if (left !== lastDockLeft) { groupEl.style.left = left; lastDockLeft = left; }
+    if (width !== lastDockWidth) { groupEl.style.width = width; lastDockWidth = width; }
   }
-  addEventListener('scroll', dockBar, { passive: true });
-  addEventListener('resize', dockBar);
+  const scheduleDock = () => { if (!dockRaf) dockRaf = requestAnimationFrame(dockBar); };
+  addEventListener('scroll', scheduleDock, { passive: true });
+  addEventListener('resize', scheduleDock, { passive: true });
   // Names and avatars come from Free4Talk's own profile iframe; the app never reads or stores them.
   function profile(type, id, style) {
     const f = el('iframe', type);
@@ -1255,6 +1334,8 @@
   if (!embedded) { f4t.me = { id: 'local', role: 'OWNER' }; f4t.participants = [f4t.me]; } // solo: only you
   const panel = (id, open) => {
     $(`#${id}`).hidden = !open;
+    if (open && id === 'prayer') tick(true);
+    if (open && id === 'alarm') warmAlertsAudio();
     $(open ? `#${id}Close` : `#${id}Open`).focus({ preventScroll: true });
   };
   ['prayer', 'alarm'].forEach((id) => {

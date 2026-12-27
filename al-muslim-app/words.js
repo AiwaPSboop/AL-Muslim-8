@@ -1,5 +1,6 @@
 /* Word popup: meaning + recitation (by word / by ayah) */
 (() => {
+  'use strict';
   const API = 'https://api.quran.com/api/v4';
   const LUHAIDAN = 'https://cdn.jsdelivr.net/gh/its3li/quran-word-timings@v1.0.0/data/muhammad-al-luhaidan/quran-com/';
   /* id = Quran.com ayah-by-ayah recitation id */
@@ -14,11 +15,30 @@
     shatri: { label: 'Ash-Shatri', id: 4 }
   };
   const $ = (s) => document.querySelector(s);
+
+  /* Shared memory + Cache API JSON fetcher (reused by player.js to avoid duplicate downloads) */
   const memo = new Map();
+  const CACHE_NAME = 'am-quran-v1';
   const json = (url) => {
-    if (!memo.has(url)) memo.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { memo.delete(url); throw e; }));
+    if (!memo.has(url)) {
+      memo.set(url, (async () => {
+        let store;
+        try {
+          store = await caches.open(CACHE_NAME);
+          const hit = await store.match(url);
+          if (hit) return await hit.json();
+        } catch {}
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(r.status);
+        const d = await r.json();
+        try { if (store) await store.put(url, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } })); } catch {}
+        return d;
+      })().catch((e) => { memo.delete(url); throw e; }));
+    }
     return memo.get(url);
   };
+  window.amCachedJson = json;
+
   const pad = (n) => String(n).padStart(3, '0');
   const pref = { speed: 1 };
   try { Object.assign(pref, JSON.parse(localStorage.getItem('am:word'))); } catch {}
@@ -35,34 +55,48 @@
     <p id="wpNote" role="status"></p>`;
   document.body.append(box);
 
-  const audio = new Audio(); window.amMuteWord = (m) => { audio.muted = m; };
+  const audio = new Audio();
+  audio.preload = 'auto';
   audio.preservesPitch = true;
+  window.amMuteWord = (m) => { audio.muted = m; };
+
   let cur = null, stopAt = Infinity, timer = null, run = 0;
-  const note = (t) => { $('#wpNote').textContent = t; };
-  function stop() { run++; clearInterval(timer); audio.pause(); }
+  const noteEl = $('#wpNote'), meanEl = $('#wpMean'), wordEl = $('#wpWord');
+  const note = (t) => { noteEl.textContent = t; };
+  function stop() {
+    run++;
+    clearInterval(timer);
+    timer = null;
+    stopAt = Infinity;
+    audio.onloadedmetadata = audio.onerror = audio.onended = null;
+    audio.pause();
+  }
 
   async function meaning() {
     const at = cur;
-    $('#wpMean').textContent = '…';
+    meanEl.textContent = '…';
     try {
       const d = await json(`${API}/verses/by_key/${at.s}:${at.a}?words=true&word_translation_language=en&word_fields=text_qpc_hafs`);
-      const w = d.verse.words.find((x) => x.position === at.p);
+      const w = d?.verse?.words?.find((x) => x.position === at.p);
       if (at !== cur) return;
       at.wordAudio = w?.audio_url ? `https://audio.qurancdn.com/${w.audio_url}` : '';
-      $('#wpMean').textContent = w?.translation?.text || 'Meaning not available.';
-    } catch { if (at === cur) $('#wpMean').textContent = 'Meaning could not load.'; }
+      meanEl.textContent = w?.translation?.text || 'Meaning not available.';
+    } catch {
+      if (at === cur) meanEl.textContent = 'Meaning could not load.';
+    }
   }
 
   /* Returns { url, ayah:[from,to], word:[from,to] | null } in milliseconds */
   async function track(key, s, a, p) {
     if (key === 'luhaidan') {
       const d = await json(`${LUHAIDAN}${pad(s)}.json`);
-      const v = d.verse_timings.find((x) => x.verse_key === `${s}:${a}`);
-      const w = v.segments.find((x) => x[0] === p);
+      const v = d?.verse_timings?.find((x) => x.verse_key === `${s}:${a}`);
+      if (!v) return null;
+      const w = (v.segments || []).find((x) => x[0] === p);
       return { url: d.audio_url, ayah: [v.timestamp_from, v.timestamp_to], word: w ? [w[1], w[2]] : null };
     }
     const d = await json(`${API}/verses/by_key/${s}:${a}?audio=${RECITERS[key].id}`);
-    const au = d.verse.audio;
+    const au = d?.verse?.audio;
     if (!au?.url) throw new Error('missing');
     const url = /^https?:/.test(au.url) ? au.url : au.url.startsWith('//') ? `https:${au.url}` : `https://verses.quran.com/${au.url}`;
     // segment: [from, to, start, end] (word indexes) or [word, start, end]
@@ -72,16 +106,34 @@
 
   async function playRange(url, from, to) {
     const id = run;
-    if (audio.dataset.url !== url) {
-      audio.dataset.url = url; audio.src = url;
-      await new Promise((ok, no) => { audio.onloadedmetadata = ok; audio.onerror = () => { delete audio.dataset.url; no(new Error('audio')); }; });
+    if (audio.dataset.url !== url || audio.readyState < 1) {
+      audio.dataset.url = url;
+      audio.src = url;
+      await new Promise((ok, no) => {
+        const done = (fn, arg) => {
+          audio.onloadedmetadata = audio.onerror = null;
+          fn(arg);
+        };
+        audio.onloadedmetadata = () => done(ok);
+        audio.onerror = () => { delete audio.dataset.url; done(no, new Error('audio')); };
+      });
     }
     if (id !== run) return;
     audio.currentTime = from / 1000;
     audio.playbackRate = pref.speed;
     stopAt = to === null ? Infinity : to / 1000;
+    audio.onended = () => { if (id === run) { clearInterval(timer); timer = null; note(''); } };
     await audio.play();
-    timer = setInterval(() => { if (audio.currentTime >= stopAt || audio.ended) { clearInterval(timer); audio.pause(); note(''); } }, 30);
+    if (id !== run) { audio.pause(); return; }
+    clearInterval(timer);
+    if (Number.isFinite(stopAt)) {
+      timer = setInterval(() => {
+        if (id !== run || audio.currentTime >= stopAt || audio.ended) {
+          clearInterval(timer); timer = null;
+          if (id === run) { audio.pause(); note(''); }
+        }
+      }, 40);
+    }
   }
 
   window.amStopWord = () => { stop(); note(''); };
@@ -90,20 +142,27 @@
     window.amPausePlayer?.();
     stop();
     const id = run, at = cur, key = reciter;
+    if (!at) return;
     note('Loading…');
     try {
       let t = null;
       try { t = await track(key, at.s, at.a, at.p); } catch {}
       if (id !== run) return;
       const range = t && (kind === 'ayah' ? t.ayah : t.word);
-      if (range) { note(`${RECITERS[key].label}`); await playRange(t.url, range[0], range[1]); return; }
+      if (range) { note(RECITERS[key].label); await playRange(t.url, range[0], range[1]); return; }
       if (kind === 'word' && at.wordAudio) {
         note(`${RECITERS[key].label}: word audio not available. Playing Quran.com standard voice.`);
-        audio.dataset.url = at.wordAudio; audio.src = at.wordAudio; audio.playbackRate = pref.speed;
-        await audio.play(); return;
+        audio.dataset.url = at.wordAudio;
+        audio.src = at.wordAudio;
+        audio.playbackRate = pref.speed;
+        audio.onended = () => { if (id === run) note(''); };
+        await audio.play();
+        return;
       }
       note(`${RECITERS[key].label}: ayah audio could not load.`);
-    } catch { if (id === run) note('Audio could not play. Tap again.'); }
+    } catch {
+      if (id === run) note('Audio could not play. Tap again.');
+    }
   }
 
   /* Docked as a right sidebar until the user drags it; position is remembered */
@@ -131,12 +190,12 @@
   };
   head.onpointerup = head.onpointercancel = () => { if (grip) keep(); grip = null; };
   head.ondblclick = () => { pos = null; keep(); place(); };
-  addEventListener('resize', () => { if (!box.hidden) place(); });
+  addEventListener('resize', () => { if (!box.hidden) place(); }, { passive: true });
 
   window.amWord = (s, a, p, text) => {
     stop(); note('');
     cur = { s, a, p, wordAudio: '' };
-    $('#wpWord').textContent = text;
+    wordEl.textContent = text;
     box.hidden = false;
     place();
     meaning();
@@ -151,5 +210,5 @@
   $('#wpStop').onclick = () => { stop(); note(''); };
   const close = () => { stop(); box.hidden = true; document.body.classList.remove('wp-dock'); };
   $('#wpX').onclick = close;
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
 })();

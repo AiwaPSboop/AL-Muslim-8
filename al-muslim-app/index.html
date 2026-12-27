@@ -9,8 +9,16 @@
   <link rel="apple-touch-icon" href="icon.png?v=18">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=Amiri+Quran&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=57">
+  <link rel="preconnect" href="https://api.quran.com" crossorigin>
+  <link rel="preconnect" href="https://verses.quran.foundation" crossorigin>
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link rel="dns-prefetch" href="https://api.aladhan.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=Amiri+Quran&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="style.css?v=58">
+  <script src="words.js?v=58" defer></script>
+  <script src="app.js?v=58" defer></script>
+  <script src="player.js?v=58" defer></script>
 </head>
 <body>
   <div id="topbar" dir="ltr"><button id="menu" type="button" aria-controls="side" aria-expanded="false">☰</button><div id="navNext"><b id="navName">—</b><b id="navLeft" dir="ltr">--:--:--</b></div></div>
@@ -54,7 +62,6 @@
           <button id="qNext" class="chip" type="button">Next Turn</button>
           <button id="qLeave" class="chip" type="button">Watch Only</button>
         </div>
-        
       </div>
     </details></div>
     <section id="quran" dir="ltr" lang="en">
@@ -64,7 +71,6 @@
         <p id="qCredit"></p>
       </div>
     </section>
-
 
     <section id="prayer" class="sheet" role="dialog" aria-label="Prayer Times" hidden>
       <div class="sheet-in">
@@ -109,14 +115,12 @@
       <div class="arc" dir="ltr"><svg id="arc" viewBox="0 0 360 132" role="img" aria-label="Day progress"></svg></div>
     </section>
 
-
     <ol id="list" class="list"></ol>
 
     <footer class="foot">
       <span id="dates"></span>
       <span id="status"></span>
     </footer>
-
 
       </div>
     </section>
@@ -151,8 +155,5 @@
       <button id="toastClose" type="button" aria-label="Close">×</button>
     </div>
   </main>
-  <script src="words.js?v=57"></script>
-  <script src="app.js?v=57"></script>
-  <script src="player.js?v=57"></script>
 </body>
 </html>
