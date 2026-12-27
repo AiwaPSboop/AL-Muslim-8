@@ -195,7 +195,8 @@ html[dir=rtl] .list li.next{--end:left}
 .toast{z-index:10}
 
 @font-face{font-family:Hafs;src:url(https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2);font-display:swap}
-.pg{container-type:inline-size;content-visibility:auto;contain-intrinsic-size:auto 620px;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:2/3;margin:10px 2px;padding:8px;background:#f6eed7;color:#17150f;border:5px double #b08d3c;outline:2px solid #1d5a45}
+.pg{container-type:inline-size;contain:layout style;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:2/3;margin:10px 2px;padding:8px;background:#f6eed7;color:#17150f;border:5px double #b08d3c;outline:2px solid #1d5a45}
+.pg:not(.ready){justify-content:center;align-items:center;color:#7a6c4f;font-size:13px}
 .pg .ln{direction:rtl;text-align:right;font:calc(clamp(20px,5.4cqw,30px) * var(--as,1))/1.9 Hafs,'Amiri Quran',serif}
 .pg .ln.basmala,.pg .ln.short{text-align:center}
 .pg .ln span{cursor:pointer}.pg .ln span.now{background:#d4a64a66}

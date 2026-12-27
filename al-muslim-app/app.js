@@ -923,13 +923,13 @@
     $('#qTotal').textContent = `Total recitation time: ${mmss(Object.keys({ ...s.used, [reader()]: 1 }).reduce((n, id) => n + spent(id), 0))}`;
   }
 
-  async function qGet(path, cacheable = false) {
+  async function qGet(path, cacheable = false, opts = {}) {
     // Without a proxy, use Quran.com's public v4 endpoint (no key needed).
     const url = QURAN_PROXY ? QURAN_PROXY.replace(/\/$/, '') + path : 'https://api.quran.com/api/v4' + path
       .replace(/^\/translations$/, '/resources/translations')
       .replace(/^\/verses\/(\d+)\?/, '/verses/by_chapter/$1?fields=text_uthmani&translations=20&per_page=50&');
-    if (cacheable && window.amCachedJson) return window.amCachedJson(url);
-    const r = await fetch(url);
+    if (cacheable && !opts.signal && window.amCachedJson) return window.amCachedJson(url);
+    const r = await fetch(url, opts);
     if (!r.ok) throw new Error(`Quran API error ${r.status}`);
     return r.json();
   }
@@ -1001,22 +1001,48 @@
   try { setView(localStorage.getItem('am:view') === '2'); } catch { setView(false); }
   /* page text is kept in memory and on the device, so a page is downloaded only once */
   const pages = new Map();
-  function pageData(p) {
-    const path = `/verses/by_page/${p}?mushaf=5&words=true&word_fields=text_qpc_hafs,line_number,page_number&translations=20${Q.urdu ? `,${Q.urdu}` : ''}&per_page=50`;
-    if (!pages.has(path)) pages.set(path, (async () => {
-      const id = `https://quran.cache${path}`;
-      let store;
-      try { store = await caches.open('am-quran-v1'); const hit = await store.match(id); if (hit) return await hit.json(); } catch {}
-      const d = await qGet(path);
-      try { await store.put(id, new Response(JSON.stringify(d))); } catch {}
-      return d;
-    })().catch((e) => { pages.delete(path); throw e; }));
+  const inFlight = new Map(); // page -> AbortController for off-screen cancellation
+  const visiblePages = new Set();
+  let prefetchTimer = null;
+  function pagePath(p, lang = pref.lang) {
+    const tr = lang === 'en' ? '&translations=20' : lang === 'ur' && Q.urdu ? `&translations=${Q.urdu}` : '';
+    return `/verses/by_page/${p}?mushaf=5&words=true&word_fields=text_qpc_hafs,page_number${tr}&per_page=50`;
+  }
+  function pageData(p, { high = false, lang = pref.lang } = {}) {
+    const path = pagePath(p, lang);
+    if (!pages.has(path)) {
+      const ac = new AbortController();
+      if (!high) inFlight.set(path, ac);
+      pages.set(path, (async () => {
+        const id = `https://quran.cache${path}`;
+        let store;
+        try { store = await caches.open('am-quran-v1'); const hit = await store.match(id); if (hit) return await hit.json(); } catch {}
+        if (ac.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+        const opts = { signal: ac.signal };
+        try { opts.priority = high ? 'high' : 'low'; } catch {}
+        const d = await qGet(path, false, opts);
+        try { if (store) await store.put(id, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } })); } catch {}
+        return d;
+      })().finally(() => { inFlight.delete(path); }).catch((e) => { pages.delete(path); throw e; }));
+    }
     return pages.get(path);
   }
-  function fillPage(box) {
-    box.job = box.job || (async () => {
+  function schedulePrefetch(centerPage) {
+    clearTimeout(prefetchTimer);
+    prefetchTimer = setTimeout(() => {
+      [centerPage + 1, centerPage + 2, centerPage - 1, centerPage + 3, centerPage - 2]
+        .filter((n) => n >= 1 && n <= 604)
+        .forEach((n) => pageData(n, { high: false }).catch(() => {}));
+    }, 220);
+  }
+  function fillPage(box, high = true) {
+    const lang = pref.lang;
+    if (box.classList.contains('ready') && (lang === 'ar' || box.dataset.lang === lang)) return Promise.resolve();
+    if (box.job && box.jobLang === lang) return box.job;
+    box.jobLang = lang;
+    box.job = (async () => {
       const p = Number(box.dataset.p);
-      const { verses } = await pageData(p);
+      const { verses } = await pageData(p, { high, lang });
       const body = [];
       let block = null;
       verses.forEach((v) => v.words.forEach((w) => {
@@ -1042,28 +1068,31 @@
       const here = [...new Set(verses.filter((v) => v.words.some((w) => w.page_number === p)).map((v) => Number(v.verse_key.split(':')[0])))];
       const top = el('div', 'ph');
       top.append(el('small', '', `Juz ${verses[0].juz_number}`), el('strong', '', here.map((s) => Q.chapters[s - 1].name_simple).join(' / ')));
-      const out = [top];
-      out.push(...body);
+      const out = [top, ...body];
       const trans = (cls, id) => {
         const d = el('div', `tr ${cls}`);
         verses.forEach((v) => {
           const t = v.translations?.find((x) => x.resource_id === id);
-          d.append(el('p', '', `${v.verse_key}  ${plain(t?.text || '')}`));
+          if (t?.text) d.append(el('p', '', `${v.verse_key}  ${plain(t.text)}`));
         });
         return d;
       };
-      out.push(trans('en', 20), trans('ur', Q.urdu), el('small', 'num', String(p)));
+      if (lang === 'en') out.push(trans('en', 20));
+      if (lang === 'ur') out.push(trans('ur', Q.urdu));
+      out.push(el('small', 'num', String(p)));
       box.replaceChildren(...out);
+      box.dataset.lang = lang;
       box.classList.add('ready');
       box.querySelectorAll('.sura, .ln, .tr p').forEach((l) => { // translations count too, or the name goes stale over them
         l.dataset.s = l.dataset.s || l.firstElementChild?.dataset.k.split(':')[0] || (l.tagName === 'P' ? l.textContent.split(':')[0] : '');
         if (l.dataset.s) reading.observe(l);
       });
       markNow(); showMarks();
-      [p + 1, p + 2, p - 1].filter((n) => n >= 1 && n <= 604).forEach((n) => pageData(n).catch(() => {})); // ready before you get there
-    })().catch(() => {
+      if (visiblePages.has(box)) schedulePrefetch(p);
+    })().catch((e) => {
       box.job = null;
-      const b = el('button', 'chip', 'Retry'); b.onclick = () => fillPage(box);
+      if (e?.name === 'AbortError') return; // user scrolled past; keep clean placeholder
+      const b = el('button', 'chip', 'Retry'); b.onclick = () => fillPage(box, true);
       box.replaceChildren(el('p', '', `Page ${p_(box)} could not load.`), b);
     });
     return box.job;
@@ -1114,14 +1143,24 @@
   function ensurePages() {
     if (io) return;
     const box = $('#qText');
-    const waiting = new Map(); // pages only flung past are not downloaded, so the one you stop on comes first
     io = new IntersectionObserver((es) => es.forEach((e) => {
-      clearTimeout(waiting.get(e.target));
-      if (e.isIntersecting) waiting.set(e.target, setTimeout(() => fillPage(e.target), 120));
-    }), { rootMargin: '2000px' });
+      const elPg = e.target, p = Number(elPg.dataset.p);
+      if (e.isIntersecting) {
+        visiblePages.add(elPg);
+        if (!elPg.classList.contains('ready') || (pref.lang !== 'ar' && elPg.dataset.lang !== pref.lang)) {
+          fillPage(elPg, true);
+        } else {
+          schedulePrefetch(p);
+        }
+      } else {
+        visiblePages.delete(elPg);
+        const ac = inFlight.get(pagePath(p));
+        if (ac) { ac.abort(); inFlight.delete(pagePath(p)); }
+      }
+    }), { rootMargin: '600px 0px' });
     const frag = document.createDocumentFragment();
     for (let i = 1; i <= 604; i++) {
-      const d = el('article', 'pg', `Page ${i}`);
+      const d = el('article', 'pg', `Loading Page ${i}…`);
       d.dataset.p = i;
       frag.append(d);
     }
@@ -1386,7 +1425,7 @@
     $('#qPanel').hidden = !open;
     $('#qSet').setAttribute('aria-expanded', open);
   };
-  $('#qLang').onchange = (e) => { pref.lang = e.target.value; applyPref(); };
+  $('#qLang').onchange = (e) => { pref.lang = e.target.value; applyPref(); visiblePages.forEach((box) => fillPage(box, true)); };
   $('#qTheme').onchange = (e) => { pref.theme = e.target.value; applyPref(); };
   $('#qMinus').onclick = () => { pref.size = Math.max(70, pref.size - 10); applyPref(); };
   $('#qPlus').onclick = () => { pref.size = Math.min(170, pref.size + 10); applyPref(); };
