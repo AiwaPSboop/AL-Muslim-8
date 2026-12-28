@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0F2623">
   <title>AL Muslim App</title>
-  <link rel="icon" href="icon.png?v=77">
-  <link rel="apple-touch-icon" href="icon.png?v=77">
+  <link rel="icon" href="icon.png?v=79">
+  <link rel="apple-touch-icon" href="icon.png?v=79">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://api.quran.com" crossorigin>
@@ -15,10 +15,10 @@
   <link rel="dns-prefetch" href="https://api.aladhan.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=77">
-  <script src="words.js?v=77" defer></script>
-  <script src="app.js?v=77" defer></script>
-  <script src="player.js?v=77" defer></script>
+  <link rel="stylesheet" href="style.css?v=79">
+  <script src="words.js?v=79" defer></script>
+  <script src="app.js?v=79" defer></script>
+  <script src="player.js?v=79" defer></script>
 </head>
 <body>
   <header id="topbar" dir="ltr">
@@ -69,7 +69,7 @@
         </button>
         <div id="qPanel" hidden>
           <div class="opt"><span>Text size</span><span class="sz"><button id="qMinus" class="chip" type="button" aria-label="Smaller text">A−</button><button id="qPlus" class="chip" type="button" aria-label="Larger text">A+</button></span></div>
-          <label class="opt">Page theme<select id="qTheme"><option value="light">Light</option><option value="cream">Cream</option><option value="dark">Dark</option></select></label>
+          <label class="opt">Page theme<select id="qTheme"><option value="light">Light</option><option value="cream" selected>Cream</option><option value="dark">Dark</option></select></label>
           <label class="opt">Translation<select id="qLang"><option value="ar">Arabic only</option><option value="en">English</option><option value="ur">Urdu</option></select></label>
           <label class="opt vol-opt"><span class="vol-head"><span>Alert volume</span><b id="sideAlertVolVal">5%</b></span><input id="sideAlertVol" type="range" min="0" max="100" step="1" value="5" aria-label="Turn alert volume"></label>
           <label class="opt vol-opt"><span class="vol-head"><span>Prayer alarm</span><b id="sidePrayerVolVal">10%</b></span><input id="sidePrayerVol" type="range" min="0" max="100" step="1" value="10" aria-label="Prayer alarm volume"></label>
@@ -79,7 +79,7 @@
   </aside>
   <main class="app">
 
-    <div class="brand"><img src="icon.png?v=77" alt="AL Muslim App" width="32" height="32" onerror="this.style.display='none'"><p class="app-title">AL Muslim App</p></div>
+    <div class="brand"><img src="icon.png?v=79" alt="AL Muslim App" width="32" height="32" onerror="this.style.display='none'"><p class="app-title">AL Muslim App</p></div>
 
     <p class="credit" dir="auto">Developed by ایوا PS</p>
     <p id="soundHint" class="notice hint" role="status" hidden>Alerts are on. Tap anywhere once to enable sound.</p>
@@ -101,7 +101,7 @@
       </div>
     </details></div>
 
-    <section id="quran" dir="ltr" lang="en">
+    <section id="quran" data-theme="cream" dir="ltr" lang="en">
       <div class="q-wrap">
         <div id="vbar"><span id="syncBadge" hidden></span><strong id="qNow"></strong></div>
         <div id="qText"></div>
@@ -207,50 +207,100 @@
     <span class="gd"></span><span class="gd"></span><span class="gd"></span>
   </button>
 
-  <div id="guide" class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+  <div id="guide" class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
     <div class="box guide-box">
       <div class="guide-head">
         <h2 id="guideTitle">How to Use AL Muslim App</h2>
-        <p class="guide-sub">Simple guide for Host &amp; Participants</p>
+        <p class="guide-sub">A Simple Guide for Hosts and Participants</p>
       </div>
       <div class="guide-scroll">
         <section class="guide-sec">
-          <h3>1. Join as Recite or Listen</h3>
-          <p>Tap <b>Recite</b> if you want a turn to read Quran. Tap <b>Listen</b> if you only want to listen and follow the page.</p>
+          <h3>1. Join a Session</h3>
+          <p>When joining a session, choose one of these options:</p>
+          <ul>
+            <li><b>Recite:</b> Choose this if you want to take a turn and recite the Quran.</li>
+            <li><b>Listen:</b> Choose this if you only want to listen and follow the Quran pages.</li>
+          </ul>
         </section>
         <section class="guide-sec">
           <h3>2. Host Starts the Session</h3>
-          <p>The <b>Host</b> picks the time (2–5 mins) and taps <b>Start Session</b>. Only the Host can start, skip, or end the session.</p>
+          <p>The Host manages the session and controls its settings.</p>
+          <ul>
+            <li>The Host selects the recitation time (2–5 minutes).</li>
+            <li>The Host taps <b>Start Session</b> to begin.</li>
+            <li>Only the Host can start, skip, or end the session.</li>
+          </ul>
         </section>
         <section class="guide-sec">
-          <h3>3. Active Reciter &amp; Scrolling</h3>
-          <p>The person reciting gets a glowing <b>yellow-green ring</b> and timer on their avatar. Only the <b>Active Reciter</b> can scroll the page—everyone else follows automatically.</p>
+          <h3>3. Start Your Recitation Turn</h3>
+          <p>When it is your turn, a <b>Start Reciting</b> button will appear.</p>
+          <ul>
+            <li>Tap <b>Start Reciting</b> when you are ready.</li>
+            <li>Your timer will start only after you press the button.</li>
+            <li>A glowing yellow-green ring and timer will appear on your profile picture to show that you are the <b>Active Reciter</b>.</li>
+          </ul>
         </section>
         <section class="guide-sec">
-          <h3>4. Next Turn</h3>
-          <p>When time ends, scrolling stops for that reciter. The next person sees a <b>Start Reciting</b> button. The timer does not start until they press it.</p>
+          <h3>4. Quran Page Scrolling</h3>
+          <p>To keep everyone on the same page:</p>
+          <ul>
+            <li>Only the <b>Active Reciter</b> can scroll through the Quran pages.</li>
+            <li>All other participants will automatically follow the Active Reciter.</li>
+            <li>When nobody is reciting, the Host can control the page scrolling.</li>
+          </ul>
         </section>
         <section class="guide-sec">
-          <h3>5. Host Controls</h3>
-          <p>The Host can tap <b>Move Turn</b> to skip someone, or <b>End Session</b> anytime. When no one is reciting, the Host can scroll the page.</p>
+          <h3>5. Moving to the Next Turn</h3>
+          <p>When the recitation time ends:</p>
+          <ul>
+            <li>The current reciter’s turn will automatically stop.</li>
+            <li>The next participant will see the <b>Start Reciting</b> button.</li>
+            <li>The next participant must press the button to start their turn. The timer will not start automatically.</li>
+          </ul>
         </section>
         <section class="guide-sec">
-          <h3>6. Live Popup &amp; Reactions</h3>
-          <p>During a session, you can send <b>MashaAllah</b>, <b>Please repeat</b>, or <b>JazakAllah</b>. Tap <b>−</b> to minimize the popup into a round gold icon.</p>
+          <h3>6. Host Controls</h3>
+          <p>The Host has control over the session and can:</p>
+          <ul>
+            <li><b>Move Turn:</b> Skip the current participant and move to the next person.</li>
+            <li><b>End Session:</b> End the session at any time.</li>
+            <li><b>Page Scrolling:</b> Control the Quran pages whenever nobody is actively reciting.</li>
+          </ul>
         </section>
         <section class="guide-sec">
-          <h3>7. Prayer Times &amp; Privacy</h3>
-          <p>Open the menu (☰) to see <b>Prayer Times</b> and adjust <b>Alert Volume</b> (5%) and <b>Prayer Alarm</b> (10%). Feel free to choose your own country and city—<b>nobody else can see your location</b>. Everyone should select their own location for privacy, so by default you only see one country (Islamabad, Pakistan).</p>
+          <h3>7. Live Messages and Reactions</h3>
+          <p>During the session, participants can send quick reactions:</p>
+          <ul>
+            <li><b>MashaAllah</b></li>
+            <li><b>Please Repeat</b></li>
+            <li><b>JazakAllah</b></li>
+          </ul>
+          <p class="guide-note">If the popup takes up too much space, tap the <b>−</b> button to minimize it into a small, round gold icon. You can open it again whenever needed.</p>
+        </section>
+        <section class="guide-sec">
+          <h3>8. Prayer Times and Personal Settings</h3>
+          <p>Tap the menu icon (<b>☰</b>) to access Prayer Times and personal settings.</p>
+          <ul>
+            <li><b>Prayer Times:</b> View prayer times for your selected country and city.</li>
+            <li><b>Alert Volume:</b> Adjust the alert volume (default: 5%).</li>
+            <li><b>Prayer Alarm:</b> Adjust the prayer alarm volume (default: 10%).</li>
+            <li><b>Location:</b> Select your own country and city.</li>
+          </ul>
+          <p class="guide-note">Your selected location is private and is not visible to other participants. Each user should select their own location.<br>By default, the app displays <b>Islamabad, Pakistan</b>.</p>
         </section>
         <section class="guide-sec guide-msg">
-          <h3>Message to Muslim Ummah</h3>
-          <p>I warmly invite you to be a part of <b>AL Muslim App</b> by using it in your sessions and suggesting it to others. The main purpose of this app is to help the Free4Talk Muslim community recite Quran together smoothly and peacefully. Instead of sharing your browser tab or screen, try using this app directly—together we can make it truly useful for everyone. <b>JazakAllah Khair!</b></p>
+          <h3>A Message to the Muslim Ummah</h3>
+          <p>I warmly invite everyone in the Free4Talk Muslim community to use <b>AL Muslim App</b> during their Quran sessions and share it with others.</p>
+          <p class="guide-note">The purpose of this app is to make it easier for Muslims to recite and follow the Quran together in a peaceful and organized way.</p>
+          <p class="guide-note">Instead of sharing your browser tab or screen, try using <b>AL Muslim App</b> directly. Your participation and suggestions can help us make this app more useful for everyone.</p>
+          <p class="guide-note">Let’s make Quran recitation easier for our community.<br><b>JazakAllah Khair!</b></p>
         </section>
         <div class="guide-foot">
           <button id="guideOk" type="button" class="guide-ok">Understood?</button>
         </div>
       </div>
     </div>
+  </div>
   </div>
 </body>
 </html>

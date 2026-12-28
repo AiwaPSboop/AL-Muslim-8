@@ -584,3 +584,7 @@ body.in-session .app{padding-bottom:120px}
 }
 
 .guide-msg{border-color:#d4a64a88;background:linear-gradient(180deg,#1a403a,#13302b)}
+
+.guide-sec ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;color:var(--text);font-size:12.5px;line-height:1.45}
+.guide-sec li::marker{color:var(--brass)}
+.guide-note{margin-top:6px !important}

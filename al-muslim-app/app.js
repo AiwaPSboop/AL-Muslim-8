@@ -1750,14 +1750,10 @@
     if (!guideEl || !guideBtn) return;
     guideEl.hidden = true;
     guideBtn.hidden = false;
-    try { localStorage.setItem('am:guideOk', '1'); } catch {}
   };
   if (guideOk) guideOk.onclick = closeGuide;
   if (guideBtn) guideBtn.onclick = openGuide;
-  let guideSeen = false;
-  try { guideSeen = localStorage.getItem('am:guideOk') === '1'; } catch {}
-  if (guideSeen) closeGuide();
-  else openGuide();
+  openGuide();
 
   if (embedded) {
     $('#group').open = true; // Group Quran comes first inside a room
