@@ -850,8 +850,10 @@
   const isOwner = () => !!f4t.me && f4t.me.role === 'OWNER';
   const ownerId = () => (isOwner() ? myId() : (f4t.participants.find((p) => p.role === 'OWNER') || {}).id);
   const reader = () => Q.s && Q.s.queue[Q.s.turn];
-  // Active reciter (when timer is running) controls shared scrolling; Host keeps admin controls
+  // Scroll control: active reciter controls scrolling during their turn;
+  // when NO ONE is actively reciting (!s.running), Host has scrolling control.
   const isActiveReciter = () => !!(Q.s && Q.s.running && reader() === myId());
+  const canScrollNow = () => !Q.s || (Q.s.running ? reader() === myId() : isOwner());
   const canSteer = () => !Q.s || isOwner() || isActiveReciter();
   const post = (to, data) => { if (embedded && to) window.parent.postMessage({ cmd: 'MESSAGE', protocol: 'TCP', to, data: { app: 'asq', ...data } }, F4T_ORIGIN); };
   const remain = () => Q.s.running ? Math.max(0, Q.end - Date.now()) : Q.s.dur * 1000;
@@ -917,7 +919,7 @@
       s.surah = v.surah; s.ayah = v.ayah; s.pick = !!v.pick;
     }
     else if (a === 'au' && (from === ownerId() || (s.running && from === reader())) && v.surah >= 1 && v.surah <= 114) s.au = { surah: v.surah, r: String(v.r), t: Number(v.t) || 0, on: !!v.on, by: from, at: Date.now() };
-    else if (a === 'see' && s.running && from === reader()) s.see = { k: String(v.k || ''), p: Number(v.p) || 0 };
+    else if (a === 'see' && (s.running ? from === reader() : from === ownerId())) s.see = { k: String(v.k || ''), p: Number(v.p) || 0 };
     else if (a === 'react' && s.queue.includes(from) && REACT[v.r]) s.fx = { id: from, r: v.r, n: ((s.fx && s.fx.n) || 0) + 1 };
     else if (a === 'mark' && s.queue.includes(from) && from !== reader()) { const m = String(v.w); s.marks = (s.marks || []).includes(m) ? s.marks.filter((x) => x !== m) : [...(s.marks || []), m].slice(-20); }
     else return;
@@ -1324,21 +1326,33 @@
   }
   function together() {
     const s = Q.s;
-    live.hidden = !s || live.dataset.off === String(s.n); // closed until the next turn
+    const liveClosed = !s || live.dataset.off === String(s.n);
+    const liveMinimized = !!s && !liveClosed && live.dataset.min === '1';
+    live.hidden = liveClosed || liveMinimized;
+    $('#liveRestore').hidden = !liveMinimized;
     document.body.classList.toggle('in-session', !!s);
     showMarks();
-    if (!s) { fxSeen = 0; seen = heard = ''; hostTarget = null; clearTimeout(fxTimer); $('#fxPop').hidden = true; $('#fxContent').replaceChildren(); document.body.classList.remove('follow-lock'); $('#syncBadge').hidden = true; window.amSync?.(null); return; }
+    if (!s) { fxSeen = 0; seen = heard = ''; hostTarget = null; delete live.dataset.min; $('#liveRestore').hidden = true; clearTimeout(fxTimer); $('#fxPop').hidden = true; $('#fxContent').replaceChildren(); document.body.classList.remove('follow-lock'); $('#syncBadge').hidden = true; window.amSync?.(null); return; }
     if ($('#liveWho').dataset.id !== reader()) {
       $('#liveWho').dataset.id = reader();
       $('#liveWho').replaceChildren(embedded ? profile('name', reader(), { color: '#EFE6D0', fontSize: '12px', fontWeight: '700', lineHeight: '20px' }) : el('b', '', 'You'));
     }
     const activeMe = isActiveReciter();
-    const followLock = !activeMe;
+    const myScroll = canScrollNow();
+    const followLock = !myScroll;
     document.body.classList.toggle('follow-lock', followLock);
     const badge = $('#syncBadge');
     badge.hidden = false;
-    badge.textContent = activeMe ? 'Active Reciter · You control scroll' : (s.running ? 'Following Active Reciter' : 'Waiting for next reciter');
-    $('#liveHint').textContent = activeMe ? 'Active Reciter · Others follow your scroll' : (s.running ? 'Active Reciter · Following their scroll' : 'Waiting to press Start Reciting');
+    badge.textContent = activeMe
+      ? 'Active Reciter · You control scroll'
+      : myScroll
+        ? 'Host · You control scroll'
+        : (s.running ? 'Following Active Reciter' : 'Following Host’s scroll');
+    $('#liveHint').textContent = activeMe
+      ? 'Active Reciter · Others follow your scroll'
+      : myScroll
+        ? 'No active reciter · Host controls scroll'
+        : (s.running ? 'Active Reciter · Following their scroll' : 'Waiting to start · Host controls scroll');
     $('#liveBtns').hidden = reader() === myId() || !s.queue.includes(myId());
     if (s.fx && s.fx.n > fxSeen) {
       fxSeen = s.fx.n;
@@ -1351,7 +1365,7 @@
     if (au && au.by !== myId()) { window.amSync?.({ ...au, t: au.t + (au.on ? (Date.now() - au.at) / 1000 : 0), fresh: sig !== heard }); heard = sig; }
     const seeObj = typeof s.see === 'string' ? { k: s.see, p: 0 } : s.see;
     const seeSig = seeObj ? `${seeObj.k}|${seeObj.p}` : '';
-    if (seeObj && seeSig && seeSig !== seen && !activeMe) {
+    if (seeObj && seeSig && seeSig !== seen && !myScroll) {
       seen = seeSig;
       syncToHostTarget(seeObj);
     }
@@ -1385,14 +1399,14 @@
         const pg = pageBox(target.p);
         if (pg) { await fillPage(pg, true); elTarget = pg; }
       }
-      if (elTarget && !isActiveReciter() && Q.s && !isTypingOrKeyboard()) {
+      if (elTarget && !canScrollNow() && Q.s && !isTypingOrKeyboard()) {
         programmaticScrollUntil = Date.now() + 900;
         scrollSelfTo(elTarget, 0.38, true);
       }
     } catch {}
   }
   function sendReciterScroll() {
-    if (!isActiveReciter()) return;
+    if (!Q.s || !canScrollNow()) return;
     const w = [...document.querySelectorAll('#qText .pg.ready [data-k]')].find((e) => e.getBoundingClientRect().top >= innerHeight * 0.35);
     const pg = w?.closest('.pg') || [...document.querySelectorAll('#qText .pg')].find((p) => p.getBoundingClientRect().bottom > innerHeight * 0.4);
     const k = w ? w.dataset.k : '';
@@ -1405,32 +1419,34 @@
   }
   addEventListener('scroll', () => {
     if (!Q.s) return;
-    if (isActiveReciter()) {
+    if (canScrollNow()) {
       if (!scrolled) scrolled = setTimeout(() => { scrolled = 0; sendReciterScroll(); }, 180);
       clearTimeout(settleTimer);
       settleTimer = setTimeout(sendReciterScroll, 220);
       return;
     }
-    // Non-reciters: if scrolled manually (e.g. scrollbar drag), snap back to Active Reciter's position
+    // Followers: if scrolled manually (e.g. scrollbar drag), snap back to active controller's position
     if (hostTarget && !isTypingOrKeyboard() && Date.now() > programmaticScrollUntil) {
       clearTimeout(snapTimer);
-      snapTimer = setTimeout(() => { if (Q.s && !isActiveReciter() && hostTarget) syncToHostTarget(hostTarget); }, 180);
+      snapTimer = setTimeout(() => { if (Q.s && !canScrollNow() && hostTarget) syncToHostTarget(hostTarget); }, 180);
     }
   }, { passive: true });
-  // Prevent non-reciters from scrolling the shared reading page (allow scrolling inside sidebar/modals/word panel)
+  // Prevent followers from scrolling the shared reading page (allow scrolling inside sidebar/modals/word panel)
   const allowLocalScroll = (target) => !!target?.closest?.('#sideBody, #prayer, #alarm, #wp, #live, #qQueue');
   const blockFollowScroll = (e) => {
-    if (!Q.s || isActiveReciter() || allowLocalScroll(e.target)) return;
+    if (!Q.s || canScrollNow() || allowLocalScroll(e.target)) return;
     e.preventDefault();
   };
   addEventListener('wheel', blockFollowScroll, { passive: false });
   addEventListener('touchmove', blockFollowScroll, { passive: false });
   addEventListener('keydown', (e) => {
-    if (!Q.s || isActiveReciter()) return;
+    if (!Q.s || canScrollNow()) return;
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) e.preventDefault();
   });
-  $('#liveClose').onclick = () => { live.dataset.off = Q.s ? String(Q.s.n) : ''; live.hidden = true; };
+  $('#liveClose').onclick = () => { live.dataset.off = Q.s ? String(Q.s.n) : ''; delete live.dataset.min; live.hidden = true; $('#liveRestore').hidden = true; };
+  $('#liveMin').onclick = () => { live.dataset.min = '1'; live.hidden = true; $('#liveRestore').hidden = false; };
+  $('#liveRestore').onclick = () => { delete live.dataset.min; live.hidden = false; $('#liveRestore').hidden = true; };
   $('#fxClose').onclick = () => { clearTimeout(fxTimer); $('#fxPop').hidden = true; $('#fxContent').replaceChildren(); };
   let grab = null; // drag the reaction box anywhere on screen
   $('#live').onpointerdown = (e) => {
@@ -1475,6 +1491,7 @@
       const kbOffset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
       const baseBottom = kbOffset + 10;
       if (!grab && !live.style.top) live.style.bottom = `${baseBottom}px`;
+      $('#liveRestore').style.bottom = `${baseBottom + 4}px`;
       $('#toast').style.bottom = `${baseBottom + 4}px`;
     };
     window.visualViewport.addEventListener('resize', syncViewport, { passive: true });
@@ -1524,7 +1541,11 @@
       const old = [...list.children].find((li) => li.dataset.id === id);
       list.insertBefore(old || person(id), list.children[i] || null);
     });
-    [...list.children].forEach((li) => li.classList.toggle('now', !!Q.s && li.dataset.id === reader()));
+    [...list.children].forEach((li) => {
+      const isTurn = !!Q.s && li.dataset.id === reader();
+      li.classList.toggle('now', isTurn);
+      li.classList.toggle('is-active', isTurn && Q.s.running);
+    });
     labelPeople();
   }
   function labelPeople() {

@@ -374,7 +374,7 @@ body.wp-dock #jump{right:184px}
 /* Live session bar (viewport-stabilized for mobile keyboard & fast scroll) */
 #live{
   position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:8;
-  max-width:min(360px,calc(100vw - 72px));padding:8px 32px 8px 10px;
+  max-width:min(360px,calc(100vw - 72px));padding:8px 58px 8px 10px;
   background:var(--bg);color:var(--text);border:1px solid var(--brass);border-radius:10px;font-size:11.5px;
   cursor:move;touch-action:none;user-select:none;box-shadow:0 6px 20px rgba(0,0,0,.4);
 }
@@ -382,7 +382,20 @@ body.wp-dock #jump{right:184px}
 #live .lr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #live iframe{border:0;width:110px;height:20px;pointer-events:none}
 #live .chip{padding:4px 8px;min-height:30px;font-size:11px}
-#liveClose{position:absolute;top:4px;right:4px;width:26px;height:26px;background:none;border:0;color:var(--text);font-size:18px;cursor:pointer}
+.live-ctrl{position:absolute;top:4px;right:4px;display:flex;align-items:center;gap:2px}
+#liveMin,#liveClose{width:25px;height:25px;display:grid;place-items:center;background:#16363199;border:1px solid #d4a64a55;border-radius:6px;color:var(--text);font-size:16px;line-height:1;cursor:pointer;padding:0}
+#liveMin:hover,#liveClose:hover{border-color:var(--brass);background:var(--surface);color:var(--brass)}
+#liveRestore{
+  position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;
+  width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:var(--brass);color:var(--ink);border:2px solid #f7e2a8;
+  box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 3px rgba(212,166,74,.25);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+#liveRestore:hover{transform:scale(1.08);box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 5px rgba(212,166,74,.32)}
+#liveRestore:active{transform:scale(.96)}
+#liveRestore[hidden]{display:none}
+@media(min-width:900px){body:not(.noside) #liveRestore{left:242px}}
 @media(min-width:900px){body:not(.noside) #live{left:238px}}
 body.in-session .app{padding-bottom:120px}
 
@@ -415,3 +428,41 @@ body.in-session .app{padding-bottom:120px}
 @keyframes fxIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 
 #qQueue li.now .turn iframe.name{display:inline-block;width:auto;max-width:90px;height:18px;border:0;pointer-events:none}
+
+/* Professional rotating yellow & green halo ring around the Active Reciter's avatar */
+#qQueue li.is-active .avatar-wrap{
+  overflow:visible;
+  box-shadow:0 0 0 2px #0F2623,0 0 14px rgba(34,197,94,.45),0 0 22px rgba(246,211,101,.32);
+}
+#qQueue li.is-active .avatar-wrap::before{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border-radius:50%;
+  background:conic-gradient(from 0deg,#22c55e,#facc15,#16a34a,#fde047,#10b981,#eab308,#22c55e);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+  animation:reciterRingSpin 2.4s linear infinite;
+  pointer-events:none;
+  z-index:2;
+}
+#qQueue li.is-active .avatar-wrap::after{
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  border:1.5px solid rgba(250,204,21,.45);
+  animation:reciterRingPulse 2s ease-in-out infinite;
+  pointer-events:none;
+  z-index:1;
+}
+#qQueue li.is-active .avatar-wrap iframe.avatar{z-index:1;border-radius:50%}
+@keyframes reciterRingSpin{to{transform:rotate(360deg)}}
+@keyframes reciterRingPulse{
+  0%,100%{transform:scale(1);opacity:.65;border-color:rgba(34,197,94,.55)}
+  50%{transform:scale(1.12);opacity:0;border-color:rgba(250,204,21,.75)}
+}
+@media (prefers-reduced-motion:reduce){
+  #qQueue li.is-active .avatar-wrap::before,
+  #qQueue li.is-active .avatar-wrap::after{animation:none}
+}
