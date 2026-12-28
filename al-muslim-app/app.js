@@ -919,7 +919,7 @@
       s.surah = v.surah; s.ayah = v.ayah; s.pick = !!v.pick;
     }
     else if (a === 'au' && (from === ownerId() || (s.running && from === reader())) && v.surah >= 1 && v.surah <= 114) s.au = { surah: v.surah, r: String(v.r), t: Number(v.t) || 0, on: !!v.on, by: from, at: Date.now() };
-    else if (a === 'see' && (s.running ? from === reader() : from === ownerId())) s.see = { k: String(v.k || ''), p: Number(v.p) || 0 };
+    else if (a === 'see' && (s.running ? from === reader() : from === ownerId())) s.see = { k: String(v.k || ''), p: Number(v.p) || 0, f: Number.isFinite(Number(v.f)) ? Number(v.f) : null };
     else if (a === 'react' && s.queue.includes(from) && REACT[v.r]) s.fx = { id: from, r: v.r, n: ((s.fx && s.fx.n) || 0) + 1 };
     else if (a === 'mark' && s.queue.includes(from) && from !== reader()) { const m = String(v.w); s.marks = (s.marks || []).includes(m) ? s.marks.filter((x) => x !== m) : [...(s.marks || []), m].slice(-20); }
     else return;
@@ -1326,9 +1326,8 @@
   }
   function together() {
     const s = Q.s;
-    const liveClosed = !s || live.dataset.off === String(s.n);
-    const liveMinimized = !!s && !liveClosed && live.dataset.min === '1';
-    live.hidden = liveClosed || liveMinimized;
+    const liveMinimized = !!s && live.dataset.min === '1';
+    live.hidden = !s || liveMinimized;
     $('#liveRestore').hidden = !liveMinimized;
     document.body.classList.toggle('in-session', !!s);
     showMarks();
@@ -1363,8 +1362,8 @@
     }
     const au = s.au, sig = au ? `${au.surah}|${au.r}|${au.on}|${au.by}` : '';
     if (au && au.by !== myId()) { window.amSync?.({ ...au, t: au.t + (au.on ? (Date.now() - au.at) / 1000 : 0), fresh: sig !== heard }); heard = sig; }
-    const seeObj = typeof s.see === 'string' ? { k: s.see, p: 0 } : s.see;
-    const seeSig = seeObj ? `${seeObj.k}|${seeObj.p}` : '';
+    const seeObj = typeof s.see === 'string' ? { k: s.see, p: 0, f: null } : s.see;
+    const seeSig = seeObj ? `${seeObj.k || ''}|${seeObj.p || 0}|${seeObj.f ?? ''}` : '';
     if (seeObj && seeSig && seeSig !== seen && !myScroll) {
       seen = seeSig;
       syncToHostTarget(seeObj);
@@ -1389,6 +1388,21 @@
     hostTarget = target;
     if (isTypingOrKeyboard()) return; // keep viewport completely still while typing or mobile keyboard is open
     try {
+      const hasFrac = target.p && typeof target.f === 'number' && Number.isFinite(target.f);
+      if (hasFrac) {
+        ensurePages();
+        const pg = pageBox(target.p);
+        if (pg && !canScrollNow() && Q.s && !isTypingOrKeyboard()) {
+          const r = pg.getBoundingClientRect();
+          const top = Math.max(0, Math.round(window.scrollY + r.top + r.height * target.f - window.innerHeight * 0.35));
+          if (Math.abs(window.scrollY - top) >= 4) {
+            programmaticScrollUntil = Date.now() + 700;
+            window.scrollTo({ top, behavior: 'smooth' });
+          }
+          if (!pg.classList.contains('ready')) fillPage(pg, true);
+          return;
+        }
+      }
       let elTarget = null;
       if (target.k) {
         await window.amShow(target.k);
@@ -1400,29 +1414,39 @@
         if (pg) { await fillPage(pg, true); elTarget = pg; }
       }
       if (elTarget && !canScrollNow() && Q.s && !isTypingOrKeyboard()) {
-        programmaticScrollUntil = Date.now() + 900;
-        scrollSelfTo(elTarget, 0.38, true);
+        programmaticScrollUntil = Date.now() + 700;
+        scrollSelfTo(elTarget, 0.35, true);
       }
     } catch {}
   }
   function sendReciterScroll() {
     if (!Q.s || !canScrollNow()) return;
-    const w = [...document.querySelectorAll('#qText .pg.ready [data-k]')].find((e) => e.getBoundingClientRect().top >= innerHeight * 0.35);
-    const pg = w?.closest('.pg') || [...document.querySelectorAll('#qText .pg')].find((p) => p.getBoundingClientRect().bottom > innerHeight * 0.4);
+    const anchorY = innerHeight * 0.35;
+    const pages = [...document.querySelectorAll('#qText .pg')];
+    if (!pages.length) return;
+    let pg = pages.find((p) => {
+      const r = p.getBoundingClientRect();
+      return r.top <= anchorY && r.bottom >= anchorY;
+    }) || pages.find((p) => p.getBoundingClientRect().bottom > anchorY) || pages[pages.length - 1];
+    const r = pg.getBoundingClientRect();
+    const rawF = r.height > 0 ? (anchorY - r.top) / r.height : 0;
+    // Quantize to 0.005 (~4-5px on a Mushaf page) so even small scrolls sync immediately to all followers
+    const f = Math.max(-0.5, Math.min(1.5, Math.round(rawF * 200) / 200));
+    const w = [...pg.querySelectorAll('[data-k]')].find((e) => e.getBoundingClientRect().top >= anchorY);
     const k = w ? w.dataset.k : '';
-    const p = pg ? Number(pg.dataset.p) : 0;
-    const sig = `${k}|${p}`;
-    if ((k || p) && sig !== seen) {
+    const p = Number(pg.dataset.p) || 0;
+    const sig = `${k}|${p}|${f}`;
+    if (p && sig !== seen) {
       seen = sig;
-      act('see', { k, p });
+      act('see', { k, p, f });
     }
   }
   addEventListener('scroll', () => {
     if (!Q.s) return;
     if (canScrollNow()) {
-      if (!scrolled) scrolled = setTimeout(() => { scrolled = 0; sendReciterScroll(); }, 180);
+      if (!scrolled) scrolled = setTimeout(() => { scrolled = 0; sendReciterScroll(); }, 90);
       clearTimeout(settleTimer);
-      settleTimer = setTimeout(sendReciterScroll, 220);
+      settleTimer = setTimeout(sendReciterScroll, 120);
       return;
     }
     // Followers: if scrolled manually (e.g. scrollbar drag), snap back to active controller's position
@@ -1444,7 +1468,6 @@
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) e.preventDefault();
   });
-  $('#liveClose').onclick = () => { live.dataset.off = Q.s ? String(Q.s.n) : ''; delete live.dataset.min; live.hidden = true; $('#liveRestore').hidden = true; };
   $('#liveMin').onclick = () => { live.dataset.min = '1'; live.hidden = true; $('#liveRestore').hidden = false; };
   $('#liveRestore').onclick = () => { delete live.dataset.min; live.hidden = false; $('#liveRestore').hidden = true; };
   $('#fxClose').onclick = () => { clearTimeout(fxTimer); $('#fxPop').hidden = true; $('#fxContent').replaceChildren(); };
