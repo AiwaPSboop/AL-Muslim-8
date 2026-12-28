@@ -1456,7 +1456,7 @@
     }
   }, { passive: true });
   // Prevent followers from scrolling the shared reading page (allow scrolling inside sidebar/modals/word panel)
-  const allowLocalScroll = (target) => !!target?.closest?.('#sideBody, #prayer, #alarm, #wp, #live, #qQueue');
+  const allowLocalScroll = (target) => !!target?.closest?.('#sideBody, #prayer, #alarm, #wp, #live, #qQueue, #guide');
   const blockFollowScroll = (e) => {
     if (!Q.s || canScrollNow() || allowLocalScroll(e.target)) return;
     e.preventDefault();
@@ -1639,7 +1639,7 @@
   });
   $('#alarm').onclick = (e) => { if (e.target.id === 'alarm') panel('alarm', false); };
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') ['prayer', 'alarm'].forEach((id) => { if (!$(`#${id}`).hidden) panel(id, false); });
+    if (e.key === 'Escape') { ['prayer', 'alarm'].forEach((id) => { if (!$(`#${id}`).hidden) panel(id, false); }); }
   });
   $('#qStart').onclick = () => {
     if (f4t.participants.length < 2) {
@@ -1736,6 +1736,29 @@
   cleanOldCache();
   applyLang();                                          // static UI only; data loading waits for READY
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+  /* ---------- User Manual (shown on first open to Host & all participants) ---------- */
+  const guideEl = $('#guide'), guideBtn = $('#guideBtn'), guideOk = $('#guideOk');
+  const openGuide = () => {
+    if (!guideEl || !guideBtn) return;
+    guideEl.hidden = false;
+    guideBtn.hidden = true;
+    const sc = guideEl.querySelector('.guide-scroll');
+    if (sc) sc.scrollTop = 0;
+  };
+  const closeGuide = () => {
+    if (!guideEl || !guideBtn) return;
+    guideEl.hidden = true;
+    guideBtn.hidden = false;
+    try { localStorage.setItem('am:guideOk', '1'); } catch {}
+  };
+  if (guideOk) guideOk.onclick = closeGuide;
+  if (guideBtn) guideBtn.onclick = openGuide;
+  let guideSeen = false;
+  try { guideSeen = localStorage.getItem('am:guideOk') === '1'; } catch {}
+  if (guideSeen) closeGuide();
+  else openGuide();
+
   if (embedded) {
     $('#group').open = true; // Group Quran comes first inside a room
     try { window.parent.postMessage({ cmd: 'READY' }, F4T_ORIGIN); } catch {}   // sent once, after the listener exists
