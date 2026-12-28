@@ -457,7 +457,7 @@
 
   /* ---------- audio: at most one sound at a time ---------- */
   // Lazy preload ('none' until alerts are enabled or user opens alarm modal) avoids downloading 3.3 MB of MP3 on startup
-  const players = { adhan: new Audio('sounds/adhan.mp3'), alarm: new Audio('sounds/alarm.mp3') };
+  const players = { adhan: new Audio('sounds/adhan.mp3'), alarm: new Audio('sounds/alarm.mp3?v=74') };
   Object.values(players).forEach((p) => { p.preload = 'none'; p.volume = S.prayerVol; });
   let adhanSrc = 'sounds/adhan.mp3';
   let fajrSrc = 'sounds/adhan.mp3';
