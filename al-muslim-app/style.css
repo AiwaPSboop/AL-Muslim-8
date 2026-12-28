@@ -275,23 +275,53 @@ body:not(.insession):not(.solo) #quran{display:none}
 #qQueue .turn{flex:none;font-size:12.5px;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;line-height:1.2}
 #qQueue .turn .rec-txt{font-size:10.5px;font-weight:600;color:var(--text)}
 
-/* Sticky compact lobby bar when scrolled down (keeps Recite/Listen always tappable!) */
+/* Clean thin horizontal scrollbar for avatar strip (no ugly white vertical scrollbar) */
+#qQueue{
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:thin;scrollbar-color:#d4a64a66 transparent;
+  padding:8px 6px;
+}
+#qQueue::-webkit-scrollbar{height:4px;width:0}
+#qQueue::-webkit-scrollbar-track{background:transparent}
+#qQueue::-webkit-scrollbar-thumb{background:#d4a64a66;border-radius:99px}
+
+/* Sticky compact lobby bar when scrolled down (auto-balances avatars & buttons at any count) */
 body.stuck #group{
   position:fixed;top:0;z-index:8;margin:0;max-width:none;border-radius:0 0 var(--radius) var(--radius);
-  padding:6px 8px;background:var(--bg);border-top:0;border-bottom:1px solid #d4a64a66;
-  box-shadow:0 4px 16px rgba(0,0,0,.35);
+  padding:4px 10px;background:var(--bg);border-top:0;border-bottom:1px solid #d4a64a66;
+  box-shadow:0 4px 16px rgba(0,0,0,.35);overflow:hidden;
 }
 @media(max-width:899px){body.stuck #group{top:48px}}
 @media(min-width:900px){body.noside.stuck #group{top:48px}}
 body.stuck #group summary,body.stuck #group #qInfo,body.stuck #group #qTotal{display:none}
-body.stuck #group .q-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-body.stuck #group #qQueue{flex:0 1 auto;max-width:46%;justify-content:flex-start;margin:0;gap:4px}
-body.stuck #group #qQueue li{flex:0 0 auto;width:auto;flex-direction:row;padding:3px 5px;gap:4px}
+body.stuck #group .q-wrap{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+body.stuck #group #qQueue{
+  flex:1 1 0;min-width:0;max-width:100%;
+  justify-content:flex-start;margin:0;padding:8px 6px;gap:6px;
+  overflow-x:auto;overflow-y:hidden;
+}
+body.stuck #group #qQueue li{
+  flex:0 0 auto;width:auto;flex-direction:row;align-items:center;
+  padding:4px 6px;gap:6px;white-space:nowrap;
+}
+body.stuck #group #qQueue li.is-active{padding-right:10px}
 body.stuck #group #qQueue li .who{display:none}
-body.stuck #group #qQueue .avatar-wrap{width:40px;height:40px;transform:scale(.82);margin:-3px}
-body.stuck #group .lobby-actions{flex:1 1 140px;margin:0;gap:4px}
-body.stuck #group .lobby-actions>*{flex:1 1 58px;min-height:34px;padding:4px 6px;font-size:11px}
-.active-tag{display:inline-block;padding:1px 6px;border-radius:99px;background:var(--brass);color:var(--ink);font-size:9.5px;font-weight:700;letter-spacing:.02em;margin-top:2px}
+body.stuck #group #qQueue .turn{flex-wrap:nowrap;white-space:nowrap}
+body.stuck #group #qQueue .avatar-wrap{width:36px;height:36px;transform:none;margin:0}
+body.stuck #group #qQueue .avatar-wrap iframe.avatar{width:36px;height:36px}
+body.stuck #group .lobby-actions{
+  flex:0 0 auto;margin:0;gap:6px;flex-wrap:nowrap;
+}
+body.stuck #group .lobby-actions:has(> :not([hidden])){margin-left:auto}
+body.stuck #group .lobby-actions:not(:has(> :not([hidden]))){display:none}
+body.stuck #group .lobby-actions>*{flex:0 0 auto;min-height:34px;padding:6px 12px;font-size:12px;white-space:nowrap}
+@media(max-width:640px){
+  body.stuck #group .q-wrap{flex-direction:column;align-items:stretch;gap:4px}
+  body.stuck #group #qQueue{flex:0 0 auto;width:100%;padding:7px 4px}
+  body.stuck #group .lobby-actions{width:100%;margin-left:0;justify-content:stretch}
+  body.stuck #group .lobby-actions>*{flex:1 1 0;min-width:0;padding:6px 8px;font-size:11.5px}
+}
+#qQueue li .who small:empty{display:none}
 
 /* Quran Mushaf pages */
 #quran [hidden]{display:none}

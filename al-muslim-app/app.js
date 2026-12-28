@@ -1562,8 +1562,8 @@
         : isTurn ? 'Up next'
         : i === (s.turn + 1) % s.queue.length ? 'Next' : 'Waiting';
       const sm = li.querySelector('small');
-      sm.className = isActive ? 'active-tag' : '';
-      sm.textContent = isActive ? 'Active Reciter' : `${role}${id === myId() ? ' (you)' : ''}`;
+      sm.className = '';
+      sm.textContent = isActive ? '' : `${role}${id === myId() ? ' · You' : ''}`;
       const turnEl = li.querySelector('.turn');
       if (!isTurn) {
         if (turnEl.dataset.state !== 'off') { turnEl.dataset.state = 'off'; turnEl.replaceChildren(); }
@@ -1571,7 +1571,7 @@
         if (turnEl.dataset.state !== `on:${id}`) {
           turnEl.dataset.state = `on:${id}`;
           const tSpan = el('span', 't-val', mmss(remain() + 999));
-          const labelSpan = el('span', 'rec-txt', id === myId() ? '(You Reciting...)' : 'Reciting...');
+          const labelSpan = el('span', 'rec-txt', id === myId() ? 'You Reciting...' : 'Reciting...');
           turnEl.replaceChildren(tSpan, labelSpan);
         } else {
           const tSpan = turnEl.querySelector('.t-val');
