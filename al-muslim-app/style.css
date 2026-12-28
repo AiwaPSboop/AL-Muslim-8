@@ -582,3 +582,5 @@ body.in-session .app{padding-bottom:120px}
 @media (prefers-reduced-motion:reduce){
   #guideBtn,#guideBtn .gd{animation:none}
 }
+
+.guide-msg{border-color:#d4a64a88;background:linear-gradient(180deg,#1a403a,#13302b)}
