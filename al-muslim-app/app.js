@@ -218,11 +218,11 @@
   };
 
   const S = Object.assign(
-    { lang:'en', country:'PK', cityId:'Islamabad', method:1, school:1, alerts:false, alertsSince:0, volume:0.35, custom:null },
+    { lang:'en', country:'PK', cityId:'Islamabad', method:1, school:1, alerts:false, alertsSince:0, volume:0.45, custom:null },
     store.get('nt:settings', {})
   );
   S.lang = 'en'; // English only
-  if (typeof S.volume !== 'number' || Number.isNaN(S.volume)) S.volume = 0.35;
+  if (typeof S.volume !== 'number' || Number.isNaN(S.volume)) S.volume = 0.45;
   S.volume = Math.min(1, Math.max(0, S.volume));
   delete S.notify; // old setting defaulted to ON; `alerts` starts OFF for everyone
   const save = () => store.set('nt:settings', S);
@@ -835,8 +835,9 @@
   const isOwner = () => !!f4t.me && f4t.me.role === 'OWNER';
   const ownerId = () => (isOwner() ? myId() : (f4t.participants.find((p) => p.role === 'OWNER') || {}).id);
   const reader = () => Q.s && Q.s.queue[Q.s.turn];
-  // In a group session, only the Host steers the shared reading page and scrolling
-  const canSteer = () => !Q.s || isOwner();
+  // Active reciter (when timer is running) controls shared scrolling; Host keeps admin controls
+  const isActiveReciter = () => !!(Q.s && Q.s.running && reader() === myId());
+  const canSteer = () => !Q.s || isOwner() || isActiveReciter();
   const post = (to, data) => { if (embedded && to) window.parent.postMessage({ cmd: 'MESSAGE', protocol: 'TCP', to, data: { app: 'asq', ...data } }, F4T_ORIGIN); };
   const remain = () => Q.s.running ? Math.max(0, Q.end - Date.now()) : Q.s.dur * 1000;
   const spent = (id) => (Q.s.used[id] || 0) + (Q.s.running && id === reader() ? Q.s.dur * 1000 - remain() : 0);
@@ -893,15 +894,15 @@
       if (s && a === 'watch' && s.queue.includes(from)) drop((id) => id !== from);
     } else if (!s) return;
     else if (a === 'end' && from === ownerId()) { Q.s = null; Q.end = 0; }
-    else if (a === 'begin' && from === ownerId() && v.n === s.n && !s.running) { s.running = true; Q.end = Date.now() + s.dur * 1000; }
+    else if (a === 'begin' && from === reader() && v.n === s.n && !s.running) { s.running = true; Q.end = Date.now() + s.dur * 1000; }
     else if (a === 'next' && from === ownerId() && v.n === s.n) { bank(); newTurn(s.turn + 1); }
-    else if (a === 'go' && from === ownerId()) {
+    else if (a === 'go' && (from === ownerId() || (s.running && from === reader()))) {
       const c = Q.chapters[v.surah - 1];
       if (!c || v.ayah < 1 || v.ayah > c.verses_count) return;
       s.surah = v.surah; s.ayah = v.ayah; s.pick = !!v.pick;
     }
-    else if (a === 'au' && from === ownerId() && v.surah >= 1 && v.surah <= 114) s.au = { surah: v.surah, r: String(v.r), t: Number(v.t) || 0, on: !!v.on, by: from, at: Date.now() };
-    else if (a === 'see' && from === ownerId()) s.see = { k: String(v.k || ''), p: Number(v.p) || 0 };
+    else if (a === 'au' && (from === ownerId() || (s.running && from === reader())) && v.surah >= 1 && v.surah <= 114) s.au = { surah: v.surah, r: String(v.r), t: Number(v.t) || 0, on: !!v.on, by: from, at: Date.now() };
+    else if (a === 'see' && s.running && from === reader()) s.see = { k: String(v.k || ''), p: Number(v.p) || 0 };
     else if (a === 'react' && s.queue.includes(from) && REACT[v.r]) s.fx = { id: from, r: v.r, n: ((s.fx && s.fx.n) || 0) + 1 };
     else if (a === 'mark' && s.queue.includes(from) && from !== reader()) { const m = String(v.w); s.marks = (s.marks || []).includes(m) ? s.marks.filter((x) => x !== m) : [...(s.marks || []), m].slice(-20); }
     else return;
@@ -1268,26 +1269,23 @@
     const s = Q.s, joined = !!s && s.queue.includes(myId());
     const owner = isOwner();
     const hostInSession = !!s && owner;
+    const isMyTurnToStart = !!s && !s.running && reader() === myId();
     $('#qStart').hidden = $('#qDur').hidden = !!s || !owner; // only the host starts
     $('#qStart').disabled = !guestReady();
     const mine = choice(myId());
-    const modeLabel = s ? (joined ? (reader() === myId() ? (s.running ? 'Status: Reciting now' : 'Status: Your turn') : 'Status: Recite') : 'Status: Listen') : '';
-    const modeEl = $('#qMyMode');
-    modeEl.hidden = !s;
-    modeEl.textContent = modeLabel;
-    // Show Recite & Listen right at the start before the session begins; once started, show the user's chosen status until End Session
+    // Show Recite & Listen before the session begins
     $('#qJoin').hidden = !!s;
     $('#qLeave').hidden = !!s;
     $('#qJoin').setAttribute('aria-pressed', String(mine === 'join'));
     $('#qLeave').setAttribute('aria-pressed', String(mine === 'watch'));
     document.body.classList.toggle('insession', !!s);
-    // Additional controls ONLY for the Host (both at top and when scrolled down)
-    $('#qBegin').hidden = !hostInSession || s.running;
+    // Next participant sees Start Reciting; Host always sees Move Turn & End Session (top and scrolled)
+    $('#qBegin').hidden = !isMyTurnToStart;
     $('#qNext').hidden = !hostInSession;
     $('#qEnd').hidden = !hostInSession;
     $('#qTotal').hidden = !s;
     $('#qSurah').disabled = $('#qFind').disabled = !canSteer();
-    $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (!joined ? 'Your mode: Listen · Following the Host’s shared page' : reader() === myId() ? (s.running ? 'Your turn: reciting now' : owner ? 'Your turn: press Start Turn' : 'Your turn: waiting for Host to press Start Turn') : s.running ? 'Your mode: Recite · Another participant is reciting' : 'Your mode: Recite · Waiting for Host to press Start Turn') : owner ? 'Choose Recite or Listen, then press Start Session.' : 'Choose Recite or Listen. The Host will start the session.';
+    $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (!joined ? 'Listening · Following the Active Reciter’s page' : reader() === myId() ? (s.running ? 'You are the Active Reciter · You control scrolling' : 'It is your turn · Press Start Reciting when ready') : s.running ? 'Following the Active Reciter’s page' : 'Waiting for the next participant to press Start Reciting') : owner ? 'Choose Recite or Listen, then press Start Session.' : 'Choose Recite or Listen. The Host will start the session.';
     $('#qInfo').textContent += myId() && myId() !== 'local' ? ` (${f4t.participants.length} connected)` : ' (Not connected to a Free4Talk room)';
     renderPeople();
     together();
@@ -1319,12 +1317,13 @@
       $('#liveWho').dataset.id = reader();
       $('#liveWho').replaceChildren(embedded ? profile('name', reader(), { color: '#EFE6D0', fontSize: '12px', fontWeight: '700', lineHeight: '20px' }) : el('b', '', 'You'));
     }
-    const followLock = !isOwner();
+    const activeMe = isActiveReciter();
+    const followLock = !activeMe;
     document.body.classList.toggle('follow-lock', followLock);
     const badge = $('#syncBadge');
     badge.hidden = false;
-    badge.textContent = isOwner() ? 'Host scroll sync active' : 'Following Host’s scroll';
-    $('#liveHint').textContent = isOwner() ? 'Host controls shared scrolling' : (reader() === myId() ? 'Your turn to recite (Host controls scroll)' : 'is reciting · Host controls scroll');
+    badge.textContent = activeMe ? 'Active Reciter · You control scroll' : (s.running ? 'Following Active Reciter' : 'Waiting for next reciter');
+    $('#liveHint').textContent = activeMe ? 'Active Reciter · Others follow your scroll' : (s.running ? 'Active Reciter · Following their scroll' : 'Waiting to press Start Reciting');
     $('#liveBtns').hidden = reader() === myId() || !s.queue.includes(myId());
     if (s.fx && s.fx.n > fxSeen) {
       fxSeen = s.fx.n;
@@ -1337,7 +1336,7 @@
     if (au && au.by !== myId()) { window.amSync?.({ ...au, t: au.t + (au.on ? (Date.now() - au.at) / 1000 : 0), fresh: sig !== heard }); heard = sig; }
     const seeObj = typeof s.see === 'string' ? { k: s.see, p: 0 } : s.see;
     const seeSig = seeObj ? `${seeObj.k}|${seeObj.p}` : '';
-    if (seeObj && seeSig && seeSig !== seen && !isOwner()) {
+    if (seeObj && seeSig && seeSig !== seen && !activeMe) {
       seen = seeSig;
       syncToHostTarget(seeObj);
     }
@@ -1371,14 +1370,14 @@
         const pg = pageBox(target.p);
         if (pg) { await fillPage(pg, true); elTarget = pg; }
       }
-      if (elTarget && !isOwner() && Q.s && !isTypingOrKeyboard()) {
+      if (elTarget && !isActiveReciter() && Q.s && !isTypingOrKeyboard()) {
         programmaticScrollUntil = Date.now() + 900;
         scrollSelfTo(elTarget, 0.38, true);
       }
     } catch {}
   }
-  function sendHostScroll() {
-    if (!Q.s || !isOwner()) return;
+  function sendReciterScroll() {
+    if (!isActiveReciter()) return;
     const w = [...document.querySelectorAll('#qText .pg.ready [data-k]')].find((e) => e.getBoundingClientRect().top >= innerHeight * 0.35);
     const pg = w?.closest('.pg') || [...document.querySelectorAll('#qText .pg')].find((p) => p.getBoundingClientRect().bottom > innerHeight * 0.4);
     const k = w ? w.dataset.k : '';
@@ -1391,28 +1390,28 @@
   }
   addEventListener('scroll', () => {
     if (!Q.s) return;
-    if (isOwner()) {
-      if (!scrolled) scrolled = setTimeout(() => { scrolled = 0; sendHostScroll(); }, 180);
+    if (isActiveReciter()) {
+      if (!scrolled) scrolled = setTimeout(() => { scrolled = 0; sendReciterScroll(); }, 180);
       clearTimeout(settleTimer);
-      settleTimer = setTimeout(sendHostScroll, 220);
+      settleTimer = setTimeout(sendReciterScroll, 220);
       return;
     }
-    // Non-host: if scrolled manually (e.g. scrollbar drag), snap back to Host's position
+    // Non-reciters: if scrolled manually (e.g. scrollbar drag), snap back to Active Reciter's position
     if (hostTarget && !isTypingOrKeyboard() && Date.now() > programmaticScrollUntil) {
       clearTimeout(snapTimer);
-      snapTimer = setTimeout(() => { if (Q.s && !isOwner() && hostTarget) syncToHostTarget(hostTarget); }, 180);
+      snapTimer = setTimeout(() => { if (Q.s && !isActiveReciter() && hostTarget) syncToHostTarget(hostTarget); }, 180);
     }
   }, { passive: true });
-  // Prevent listeners/non-hosts from scrolling the shared reading page (allow scrolling inside sidebar/modals/word panel)
+  // Prevent non-reciters from scrolling the shared reading page (allow scrolling inside sidebar/modals/word panel)
   const allowLocalScroll = (target) => !!target?.closest?.('#sideBody, #prayer, #alarm, #wp, #live, #qQueue');
   const blockFollowScroll = (e) => {
-    if (!Q.s || isOwner() || allowLocalScroll(e.target)) return;
+    if (!Q.s || isActiveReciter() || allowLocalScroll(e.target)) return;
     e.preventDefault();
   };
   addEventListener('wheel', blockFollowScroll, { passive: false });
   addEventListener('touchmove', blockFollowScroll, { passive: false });
   addEventListener('keydown', (e) => {
-    if (!Q.s || isOwner()) return;
+    if (!Q.s || isActiveReciter()) return;
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) e.preventDefault();
   });
@@ -1483,7 +1482,6 @@
     wrap.innerHTML = AVATAR_PLACEHOLDER;
     if (embedded && id && id !== 'local') {
       const f = profile('avatar', id, { width: '40px', height: '40px' });
-      f.addEventListener('load', () => f.classList.add('loaded'), { once: true });
       f.addEventListener('error', () => f.remove(), { once: true });
       wrap.append(f);
     }
@@ -1519,9 +1517,18 @@
     [...$('#qQueue').children].forEach((li) => {
       const id = li.dataset.id, i = s ? s.queue.indexOf(id) : -1;
       const pick = choice(id);
-      const role = !s ? (pick === 'join' ? 'Recite' : pick === 'watch' ? 'Listen' : 'Choosing…') + (id === ownerId() ? ' · Host' : '') : i < 0 ? 'Listening' : i === s.turn ? (s.running ? 'Reciting now' : 'Ready to recite') : i === (s.turn + 1) % s.queue.length ? 'Next' : 'Waiting';
-      li.querySelector('small').textContent = `${role}${id === myId() ? ' (you)' : ''}`;
-      li.querySelector('.turn').textContent = s && i === s.turn ? mmss(remain() + 999) : '';
+      const isTurn = !!s && i === s.turn;
+      const isActive = isTurn && s.running;
+      const role = !s
+        ? (pick === 'join' ? 'Recite' : pick === 'watch' ? 'Listen' : 'Choosing…') + (id === ownerId() ? ' · Host' : '')
+        : i < 0 ? 'Listening'
+        : isActive ? 'Active Reciter'
+        : isTurn ? 'Up next'
+        : i === (s.turn + 1) % s.queue.length ? 'Next' : 'Waiting';
+      const sm = li.querySelector('small');
+      sm.className = isActive ? 'active-tag' : '';
+      sm.textContent = isActive ? 'Active Reciter' : `${role}${id === myId() ? ' (you)' : ''}`;
+      li.querySelector('.turn').textContent = isTurn ? mmss(s.running ? remain() + 999 : s.dur * 1000) : '';
     });
   }
   if (!embedded) { f4t.me = { id: 'local', role: 'OWNER' }; f4t.participants = [f4t.me]; } // solo: only you
@@ -1552,7 +1559,7 @@
   };
   $('#group summary').onclick = (e) => e.preventDefault(); // Group Quran always stays open
   $('#group summary').tabIndex = -1;
-  $('#qBegin').onclick = () => { if (Q.s && isOwner()) act('begin', { n: Q.s.n }); };
+  $('#qBegin').onclick = () => { if (Q.s && !Q.s.running && reader() === myId()) act('begin', { n: Q.s.n }); };
   $('#qEnd').onclick = () => { if (Q.s && isOwner()) act('end'); };
   $('#qAlert').onclick = () => { $('#qAlert').hidden = true; };
   $('#qJoin').onclick = () => act('join');

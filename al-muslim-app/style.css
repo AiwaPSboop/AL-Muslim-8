@@ -260,14 +260,13 @@ body:not(.insession):not(.solo) #quran{display:none}
 #qQueue li.now{border-color:var(--brass);background:var(--surface);box-shadow:0 0 0 1px var(--brass)}
 .avatar-wrap{
   position:relative;width:40px;height:40px;border-radius:50%;flex:none;overflow:hidden;
-  background:#1c443d;border:1.5px solid #d4a64a88;display:grid;place-items:center;color:var(--brass);
+  background:#1c443d;box-shadow:0 0 0 1.5px #d4a64a88;display:grid;place-items:center;color:var(--brass);
 }
-.avatar-wrap svg{width:24px;height:24px;opacity:.85}
+.avatar-wrap svg{width:22px;height:22px;opacity:.85}
 .avatar-wrap iframe.avatar{
-  position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:50%;display:block;
-  opacity:0;transition:opacity .2s ease;pointer-events:none;
+  position:absolute;top:0;left:0;width:40px;height:40px;border:0;border-radius:50%;display:block;
+  pointer-events:none;background:transparent;
 }
-.avatar-wrap iframe.avatar.loaded{opacity:1}
 #qQueue iframe.name{border:0;display:block;width:100%;height:20px;pointer-events:none}
 .who{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center}
 .who b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -288,10 +287,10 @@ body.stuck #group .q-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap
 body.stuck #group #qQueue{flex:0 1 auto;max-width:46%;justify-content:flex-start;margin:0;gap:4px}
 body.stuck #group #qQueue li{flex:0 0 auto;width:auto;flex-direction:row;padding:3px 5px;gap:4px}
 body.stuck #group #qQueue li .who{display:none}
-body.stuck #group #qQueue .avatar-wrap{width:30px;height:30px}
+body.stuck #group #qQueue .avatar-wrap{width:40px;height:40px;transform:scale(.82);margin:-3px}
 body.stuck #group .lobby-actions{flex:1 1 140px;margin:0;gap:4px}
 body.stuck #group .lobby-actions>*{flex:1 1 58px;min-height:34px;padding:4px 6px;font-size:11px}
-body.stuck #group .lobby-actions>.mode-pill{flex:0 0 auto;font-size:11px;padding:4px 8px}
+.active-tag{display:inline-block;padding:1px 6px;border-radius:99px;background:var(--brass);color:var(--ink);font-size:9.5px;font-weight:700;letter-spacing:.02em;margin-top:2px}
 
 /* Quran Mushaf pages */
 #quran [hidden]{display:none}
