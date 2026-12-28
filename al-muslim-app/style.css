@@ -272,7 +272,8 @@ body:not(.insession):not(.solo) #quran{display:none}
 .who b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .who small{display:block;font-size:10.5px;color:var(--dim)}
 #qQueue li.now small{color:var(--brass);font-weight:600}
-#qQueue .turn{flex:none;font-size:13px;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums}
+#qQueue .turn{flex:none;font-size:12.5px;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;line-height:1.2}
+#qQueue .turn .rec-txt{font-size:10.5px;font-weight:600;color:var(--text)}
 
 /* Sticky compact lobby bar when scrolled down (keeps Recite/Listen always tappable!) */
 body.stuck #group{
@@ -412,3 +413,5 @@ body.in-session .app{padding-bottom:120px}
 #fxClose{position:absolute;top:5px;right:6px;width:24px;height:24px;background:none;border:0;color:var(--dim);font-size:18px;line-height:1;cursor:pointer}
 #fxClose:hover{color:var(--text)}
 @keyframes fxIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+#qQueue li.now .turn iframe.name{display:inline-block;width:auto;max-width:90px;height:18px;border:0;pointer-events:none}

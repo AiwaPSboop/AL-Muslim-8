@@ -218,12 +218,15 @@
   };
 
   const S = Object.assign(
-    { lang:'en', country:'PK', cityId:'Islamabad', method:1, school:1, alerts:false, alertsSince:0, volume:0.45, custom:null },
+    { lang:'en', country:'PK', cityId:'Islamabad', method:1, school:1, alerts:false, alertsSince:0, alertVol:0.05, prayerVol:0.10, volVer:2, custom:null },
     store.get('nt:settings', {})
   );
   S.lang = 'en'; // English only
-  if (typeof S.volume !== 'number' || Number.isNaN(S.volume)) S.volume = 0.45;
-  S.volume = Math.min(1, Math.max(0, S.volume));
+  if (S.volVer !== 2) { S.alertVol = 0.05; S.prayerVol = 0.10; S.volVer = 2; }
+  if (typeof S.alertVol !== 'number' || Number.isNaN(S.alertVol)) S.alertVol = 0.05;
+  if (typeof S.prayerVol !== 'number' || Number.isNaN(S.prayerVol)) S.prayerVol = 0.10;
+  S.alertVol = Math.min(1, Math.max(0, S.alertVol));
+  S.prayerVol = Math.min(1, Math.max(0, S.prayerVol));
   delete S.notify; // old setting defaulted to ON; `alerts` starts OFF for everyone
   const save = () => store.set('nt:settings', S);
 
@@ -455,19 +458,26 @@
   /* ---------- audio: at most one sound at a time ---------- */
   // Lazy preload ('none' until alerts are enabled or user opens alarm modal) avoids downloading 3.3 MB of MP3 on startup
   const players = { adhan: new Audio('sounds/adhan.mp3'), alarm: new Audio('sounds/alarm.mp3') };
-  Object.values(players).forEach((p) => { p.preload = 'none'; p.volume = S.volume; });
+  Object.values(players).forEach((p) => { p.preload = 'none'; p.volume = S.prayerVol; });
   let adhanSrc = 'sounds/adhan.mp3';
   let fajrSrc = 'sounds/adhan.mp3';
   function warmAlertsAudio() {
     Object.values(players).forEach((p) => { if (p.preload !== 'auto') p.preload = 'auto'; });
   }
-  function applyVolume(v) {
-    S.volume = Math.min(1, Math.max(0, Number(v)));
-    Object.values(players).forEach((p) => { p.volume = S.volume; });
-    if (master) master.gain.value = isMinimized() ? 0 : S.volume;
-    const pct = Math.round(S.volume * 100);
-    ['notifVol', 'sideVol'].forEach((id) => { const elV = $(`#${id}`); if (elV) elV.value = String(pct); });
-    ['notifVolVal', 'sideVolVal'].forEach((id) => { const elV = $(`#${id}`); if (elV) elV.textContent = `${pct}%`; });
+  function applyAlertVolume(v) {
+    S.alertVol = Math.min(1, Math.max(0, Number(v)));
+    if (master) master.gain.value = isMinimized() ? 0 : S.alertVol;
+    const pct = Math.round(S.alertVol * 100);
+    ['alertVol', 'sideAlertVol'].forEach((id) => { const elV = $(`#${id}`); if (elV) elV.value = String(pct); });
+    ['alertVolVal', 'sideAlertVolVal'].forEach((id) => { const elV = $(`#${id}`); if (elV) elV.textContent = `${pct}%`; });
+    save();
+  }
+  function applyPrayerVolume(v) {
+    S.prayerVol = Math.min(1, Math.max(0, Number(v)));
+    Object.values(players).forEach((p) => { p.volume = S.prayerVol; });
+    const pct = Math.round(S.prayerVol * 100);
+    ['prayerVol', 'sidePrayerVol'].forEach((id) => { const elV = $(`#${id}`); if (elV) elV.value = String(pct); });
+    ['prayerVolVal', 'sidePrayerVolVal'].forEach((id) => { const elV = $(`#${id}`); if (elV) elV.textContent = `${pct}%`; });
     save();
   }
   if (S.alerts) warmAlertsAudio();
@@ -505,7 +515,7 @@
       if (p.getAttribute('src') !== src) p.src = src;
     }
     if (p.error) p.load(); // an earlier network failure: try again
-    p.volume = S.volume;
+    p.volume = S.prayerVol;
     p.muted = isMinimized();
     const fail = (err) => {
       if (current !== mine) return; // already stopped or replaced
@@ -553,7 +563,7 @@
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     if (!master) { master = audioCtx.createGain(); master.connect(audioCtx.destination); }
-    master.gain.value = isMinimized() ? 0 : S.volume; // respects user volume & MINIMIZED mute
+    master.gain.value = isMinimized() ? 0 : S.alertVol; // respects alert volume & MINIMIZED mute
     return audioCtx;
   }
   function beep() {
@@ -784,11 +794,16 @@
   }
   $('#testSound').addEventListener('click', () => toggleTest('adhan'));
   $('#testSound2').addEventListener('click', () => toggleTest('alarm'));
-  ['notifVol', 'sideVol'].forEach((id) => {
+  ['alertVol', 'sideAlertVol'].forEach((id) => {
     const elV = $(`#${id}`);
-    if (elV) elV.addEventListener('input', (e) => applyVolume(Number(e.target.value) / 100));
+    if (elV) elV.addEventListener('input', (e) => applyAlertVolume(Number(e.target.value) / 100));
   });
-  applyVolume(S.volume);
+  ['prayerVol', 'sidePrayerVol'].forEach((id) => {
+    const elV = $(`#${id}`);
+    if (elV) elV.addEventListener('input', (e) => applyPrayerVolume(Number(e.target.value) / 100));
+  });
+  applyAlertVolume(S.alertVol);
+  applyPrayerVolume(S.prayerVol);
 
   /* ---------- Free4Talk External App protocol ---------- */
   // Spec: Integration-Protocol.md. Validate sender + origin, send READY once, start after the parent's READY.
@@ -808,7 +823,7 @@
     if (mode !== 'NORMAL' && mode !== 'MINIMIZED') return;
     displayMode = mode;
     Object.values(players).forEach((p) => { p.muted = isMinimized(); }); // MINIMIZED => mute ALL audio (spec)
-    if (master) master.gain.value = isMinimized() ? 0 : S.volume;
+    if (master) master.gain.value = isMinimized() ? 0 : S.alertVol;
     window.amMute?.(isMinimized()); window.amMuteWord?.(isMinimized());
   }
 
@@ -845,7 +860,7 @@
   const snapshot = () => Q.s && { ...Q.s, left: remain(), au: Q.s.au && { ...Q.s.au, t: Q.s.au.t + (Q.s.au.on ? (Date.now() - Q.s.au.at) / 1000 : 0) } };
   function bank() { if (Q.s.running) { Q.s.used[reader()] = spent(reader()); Q.s.running = false; } }
   function playSoftChime() {
-    if (isMinimized() || S.volume <= 0) return;
+    if (isMinimized() || S.alertVol <= 0) return;
     try {
       const ctx = getCtx();
       // Two soft warm sine notes with smooth fade-in and gentle decay
@@ -865,13 +880,13 @@
   }
   function timeUp() {
     $('#qAlert').hidden = false;
-    if (isMinimized() || S.volume <= 0) return; // MINIMIZED => silent (Free4Talk rule)
+    if (isMinimized() || S.alertVol <= 0) return; // MINIMIZED => silent (Free4Talk rule)
     playSoftChime();
     setTimeout(() => {
-      if (isMinimized() || S.volume <= 0 || !window.speechSynthesis) return;
+      if (isMinimized() || S.alertVol <= 0 || !window.speechSynthesis) return;
       const say = new SpeechSynthesisUtterance('Time is over');
       say.lang = 'en-US';
-      say.volume = S.volume;
+      say.volume = S.alertVol;
       say.rate = 0.95;
       speechSynthesis.cancel();
       speechSynthesis.speak(say);
@@ -1528,7 +1543,23 @@
       const sm = li.querySelector('small');
       sm.className = isActive ? 'active-tag' : '';
       sm.textContent = isActive ? 'Active Reciter' : `${role}${id === myId() ? ' (you)' : ''}`;
-      li.querySelector('.turn').textContent = isTurn ? mmss(s.running ? remain() + 999 : s.dur * 1000) : '';
+      const turnEl = li.querySelector('.turn');
+      if (!isTurn) {
+        if (turnEl.dataset.state !== 'off') { turnEl.dataset.state = 'off'; turnEl.replaceChildren(); }
+      } else if (isActive) {
+        if (turnEl.dataset.state !== `on:${id}`) {
+          turnEl.dataset.state = `on:${id}`;
+          const tSpan = el('span', 't-val', mmss(remain() + 999));
+          const labelSpan = el('span', 'rec-txt', id === myId() ? '(You Reciting...)' : 'Reciting...');
+          turnEl.replaceChildren(tSpan, labelSpan);
+        } else {
+          const tSpan = turnEl.querySelector('.t-val');
+          if (tSpan) tSpan.textContent = mmss(remain() + 999);
+        }
+      } else {
+        turnEl.dataset.state = 'wait';
+        turnEl.textContent = mmss(s.dur * 1000);
+      }
     });
   }
   if (!embedded) { f4t.me = { id: 'local', role: 'OWNER' }; f4t.participants = [f4t.me]; } // solo: only you
