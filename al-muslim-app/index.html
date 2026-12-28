@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0F2623">
   <title>Al Muslim App</title>
   <link rel="icon" href="icon.png?v=18">
@@ -15,10 +15,10 @@
   <link rel="dns-prefetch" href="https://api.aladhan.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=61">
-  <script src="words.js?v=61" defer></script>
-  <script src="app.js?v=61" defer></script>
-  <script src="player.js?v=61" defer></script>
+  <link rel="stylesheet" href="style.css?v=63">
+  <script src="words.js?v=63" defer></script>
+  <script src="app.js?v=63" defer></script>
+  <script src="player.js?v=63" defer></script>
 </head>
 <body>
   <header id="topbar" dir="ltr">
@@ -59,7 +59,7 @@
         <p class="side-title">Audio &amp; Display</p>
         <div id="play">
           <button id="pBtn" class="chip" type="button"></button>
-          <span class="recbtn chip">Reciter ▾<select id="pRec" aria-label="Choose reciter"></select></span>
+          <span class="recbtn chip">Listen Recitation ▾<select id="pRec" aria-label="Listen Recitation: choose reciter"></select></span>
           <span id="pInfo" role="status"></span>
           <p id="needTwo" hidden></p>
         </div>
@@ -89,12 +89,14 @@
         <ol id="qQueue"></ol>
         <p id="qTotal"></p>
         <div class="row lobby-actions">
+          <span id="qMyMode" class="mode-pill" role="status" hidden></span>
           <button id="qJoin" class="chip" type="button">Recite</button>
           <button id="qLeave" class="chip" type="button">Listen</button>
           <select id="qDur" aria-label="Time per turn"><option value="120" selected>2 min / turn</option><option value="180">3 min / turn</option><option value="240">4 min / turn</option><option value="300">5 min / turn</option></select>
           <button id="qStart" class="chip primary" type="button">Start Session</button>
-          <button id="qBegin" class="chip primary" type="button">Start Turn</button>
-          <button id="qNext" class="chip" type="button">Next Reader</button>
+          <button id="qBegin" class="chip primary" type="button" hidden>Start Turn</button>
+          <button id="qNext" class="chip" type="button" hidden>Next Reader</button>
+          <button id="qEnd" class="chip danger" type="button" hidden>End Session</button>
         </div>
       </div>
     </details></div>
@@ -175,7 +177,6 @@
       <div class="tests">
         <button id="testSound" class="chip" type="button" data-i18n="testAdhan">Test Adhan</button>
         <button id="testSound2" class="chip" type="button" data-i18n="testAlarm">Test Reminder</button>
-        <button id="testChime" class="chip" type="button">Test Turn Bell</button>
       </div>
       </div>
     <div class="notice below note">
@@ -186,7 +187,8 @@
       </div>
     </div>
 
-    <div id="live" hidden><button id="liveClose" type="button" aria-label="Close">×</button><div class="lr"><span id="liveWho"></span><span id="liveHint"></span></div><div id="liveFx" class="lr" role="status"></div><div id="liveBtns" class="lr"></div></div>
+    <div id="live" hidden><button id="liveClose" type="button" aria-label="Close">×</button><div class="lr"><span id="liveWho"></span><span id="liveHint"></span></div><div id="liveBtns" class="lr"></div></div>
+    <div id="fxPop" role="status" aria-live="polite" hidden><div id="fxContent"></div><button id="fxClose" type="button" aria-label="Close">×</button></div>
     <button id="jump" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     <button id="qAlert" type="button" hidden>⏰ Time is over — Next reader’s turn (tap to dismiss)</button>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden>

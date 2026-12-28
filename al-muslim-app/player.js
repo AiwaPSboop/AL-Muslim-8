@@ -86,7 +86,7 @@
     el.classList.add('rec');
     activeEl = el;
     const r = el.getBoundingClientRect();
-    if (Date.now() > holdUntil && (r.top < 130 || r.bottom > innerHeight - 90)) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (Date.now() > holdUntil && (r.top < 130 || r.bottom > innerHeight - 90)) { if (window.amScrollSelfTo) window.amScrollSelfTo(el, 0.45, true); else window.scrollTo({ top: Math.max(0, window.scrollY + r.top - innerHeight * 0.45), behavior: 'smooth' }); }
   }
 
   async function start(n, at = 0) {

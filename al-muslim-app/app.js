@@ -784,7 +784,6 @@
   }
   $('#testSound').addEventListener('click', () => toggleTest('adhan'));
   $('#testSound2').addEventListener('click', () => toggleTest('alarm'));
-  $('#testChime').addEventListener('click', () => { stopSound(); playSoftChime(); });
   ['notifVol', 'sideVol'].forEach((id) => {
     const elV = $(`#${id}`);
     if (elV) elV.addEventListener('input', (e) => applyVolume(Number(e.target.value) / 100));
@@ -893,8 +892,9 @@
       if (s && a === 'join' && !s.queue.includes(from)) s.queue.push(from);
       if (s && a === 'watch' && s.queue.includes(from)) drop((id) => id !== from);
     } else if (!s) return;
-    else if (a === 'begin' && (from === reader() || from === ownerId()) && v.n === s.n && !s.running) { s.running = true; Q.end = Date.now() + s.dur * 1000; }
-    else if (a === 'next' && (from === reader() || from === ownerId()) && v.n === s.n) { bank(); newTurn(s.turn + 1); }
+    else if (a === 'end' && from === ownerId()) { Q.s = null; Q.end = 0; }
+    else if (a === 'begin' && from === ownerId() && v.n === s.n && !s.running) { s.running = true; Q.end = Date.now() + s.dur * 1000; }
+    else if (a === 'next' && from === ownerId() && v.n === s.n) { bank(); newTurn(s.turn + 1); }
     else if (a === 'go' && from === ownerId()) {
       const c = Q.chapters[v.surah - 1];
       if (!c || v.ayah < 1 || v.ayah > c.verses_count) return;
@@ -1230,7 +1230,7 @@
       await fillPage(page);
       if (Q.shown !== key) return;
       const at = page.querySelector(`[data-k="${key}"]`) || page, r = at.getBoundingClientRect();
-      if (r.top < 90 || r.bottom > innerHeight - 20) at.scrollIntoView({ block: 'center' });
+      if ((r.top < 90 || r.bottom > innerHeight - 20) && !isTypingOrKeyboard()) scrollSelfTo(at, 0.4, false);
     } catch (e) {
       Q.shown = '';
       $('#qCredit').textContent = `Quran could not load (${e.message}). Choose the Surah again.`;
@@ -1266,18 +1266,28 @@
   function renderQuran() {
     gateAudio();
     const s = Q.s, joined = !!s && s.queue.includes(myId());
-    $('#qStart').hidden = $('#qDur').hidden = !!s;
-    if (!isOwner()) $('#qStart').hidden = $('#qDur').hidden = true; // only the owner starts
+    const owner = isOwner();
+    const hostInSession = !!s && owner;
+    $('#qStart').hidden = $('#qDur').hidden = !!s || !owner; // only the host starts
     $('#qStart').disabled = !guestReady();
     const mine = choice(myId());
-    $('#qJoin').setAttribute('aria-pressed', String(s ? joined : mine === 'join'));
-    $('#qLeave').setAttribute('aria-pressed', String(s ? !joined : mine === 'watch'));
+    const modeLabel = s ? (joined ? (reader() === myId() ? (s.running ? 'Status: Reciting now' : 'Status: Your turn') : 'Status: Recite') : 'Status: Listen') : '';
+    const modeEl = $('#qMyMode');
+    modeEl.hidden = !s;
+    modeEl.textContent = modeLabel;
+    // Show Recite & Listen right at the start before the session begins; once started, show the user's chosen status until End Session
+    $('#qJoin').hidden = !!s;
+    $('#qLeave').hidden = !!s;
+    $('#qJoin').setAttribute('aria-pressed', String(mine === 'join'));
+    $('#qLeave').setAttribute('aria-pressed', String(mine === 'watch'));
     document.body.classList.toggle('insession', !!s);
-    $('#qNext').hidden = !s || !(reader() === myId() || isOwner());
-    $('#qBegin').hidden = $('#qNext').hidden || s.running;
+    // Additional controls ONLY for the Host (both at top and when scrolled down)
+    $('#qBegin').hidden = !hostInSession || s.running;
+    $('#qNext').hidden = !hostInSession;
+    $('#qEnd').hidden = !hostInSession;
     $('#qTotal').hidden = !s;
     $('#qSurah').disabled = $('#qFind').disabled = !canSteer();
-    $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (!joined ? 'Listening: following the Host’s shared page' : reader() === myId() ? (s.running ? 'Your turn: reciting now' : 'Your turn: press Start Turn') : s.running ? 'Another participant is reciting' : 'Waiting for the reader to press Start Turn') : isOwner() ? 'Choose Recite or Listen, then press Start Session.' : 'Choose Recite or Listen. The Host will start the session.';
+    $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (!joined ? 'Your mode: Listen · Following the Host’s shared page' : reader() === myId() ? (s.running ? 'Your turn: reciting now' : owner ? 'Your turn: press Start Turn' : 'Your turn: waiting for Host to press Start Turn') : s.running ? 'Your mode: Recite · Another participant is reciting' : 'Your mode: Recite · Waiting for Host to press Start Turn') : owner ? 'Choose Recite or Listen, then press Start Session.' : 'Choose Recite or Listen. The Host will start the session.';
     $('#qInfo').textContent += myId() && myId() !== 'local' ? ` (${f4t.participants.length} connected)` : ' (Not connected to a Free4Talk room)';
     renderPeople();
     together();
@@ -1304,7 +1314,7 @@
     live.hidden = !s || live.dataset.off === String(s.n); // closed until the next turn
     document.body.classList.toggle('in-session', !!s);
     showMarks();
-    if (!s) { fxSeen = 0; seen = heard = ''; hostTarget = null; document.body.classList.remove('follow-lock'); $('#syncBadge').hidden = true; window.amSync?.(null); return; }
+    if (!s) { fxSeen = 0; seen = heard = ''; hostTarget = null; clearTimeout(fxTimer); $('#fxPop').hidden = true; $('#fxContent').replaceChildren(); document.body.classList.remove('follow-lock'); $('#syncBadge').hidden = true; window.amSync?.(null); return; }
     if ($('#liveWho').dataset.id !== reader()) {
       $('#liveWho').dataset.id = reader();
       $('#liveWho').replaceChildren(embedded ? profile('name', reader(), { color: '#EFE6D0', fontSize: '12px', fontWeight: '700', lineHeight: '20px' }) : el('b', '', 'You'));
@@ -1318,8 +1328,10 @@
     $('#liveBtns').hidden = reader() === myId() || !s.queue.includes(myId());
     if (s.fx && s.fx.n > fxSeen) {
       fxSeen = s.fx.n;
-      $('#liveFx').replaceChildren(...(embedded ? [profile('name', s.fx.id, { color: '#d4a64a', fontSize: '12px', lineHeight: '20px' })] : []), el('b', '', REACT[s.fx.r]));
-      clearTimeout(fxTimer); fxTimer = setTimeout(() => $('#liveFx').replaceChildren(), 5000);
+      const fxPop = $('#fxPop');
+      $('#fxContent').replaceChildren(...(embedded ? [profile('name', s.fx.id, { color: '#EFE6D0', fontSize: '12px', fontWeight: '600', lineHeight: '20px' })] : []), el('b', '', REACT[s.fx.r]));
+      fxPop.hidden = false;
+      clearTimeout(fxTimer); fxTimer = setTimeout(() => { fxPop.hidden = true; $('#fxContent').replaceChildren(); }, 5000);
     }
     const au = s.au, sig = au ? `${au.surah}|${au.r}|${au.on}|${au.by}` : '';
     if (au && au.by !== myId()) { window.amSync?.({ ...au, t: au.t + (au.on ? (Date.now() - au.at) / 1000 : 0), fresh: sig !== heard }); heard = sig; }
@@ -1330,9 +1342,24 @@
       syncToHostTarget(seeObj);
     }
   }
+  // Scroll ONLY inside this iframe window (never scrollIntoView, which moves Free4Talk's parent chat box on mobile)
+  function scrollSelfTo(elTarget, frac = 0.4, smooth = true) {
+    if (!elTarget) return;
+    const r = elTarget.getBoundingClientRect();
+    const top = Math.max(0, Math.round(window.scrollY + r.top - window.innerHeight * frac));
+    window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+  }
+  window.amScrollSelfTo = scrollSelfTo;
+  const isTypingOrKeyboard = () => {
+    const ae = document.activeElement;
+    if (ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) return true;
+    if (window.visualViewport && window.visualViewport.height < window.innerHeight * 0.82) return true;
+    return false;
+  };
   let hostTarget = null, programmaticScrollUntil = 0, snapTimer = 0, settleTimer = 0;
   async function syncToHostTarget(target) {
     hostTarget = target;
+    if (isTypingOrKeyboard()) return; // keep viewport completely still while typing or mobile keyboard is open
     try {
       let elTarget = null;
       if (target.k) {
@@ -1344,9 +1371,9 @@
         const pg = pageBox(target.p);
         if (pg) { await fillPage(pg, true); elTarget = pg; }
       }
-      if (elTarget && !isOwner() && Q.s) {
+      if (elTarget && !isOwner() && Q.s && !isTypingOrKeyboard()) {
         programmaticScrollUntil = Date.now() + 900;
-        elTarget.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        scrollSelfTo(elTarget, 0.38, true);
       }
     } catch {}
   }
@@ -1371,7 +1398,7 @@
       return;
     }
     // Non-host: if scrolled manually (e.g. scrollbar drag), snap back to Host's position
-    if (hostTarget && Date.now() > programmaticScrollUntil) {
+    if (hostTarget && !isTypingOrKeyboard() && Date.now() > programmaticScrollUntil) {
       clearTimeout(snapTimer);
       snapTimer = setTimeout(() => { if (Q.s && !isOwner() && hostTarget) syncToHostTarget(hostTarget); }, 180);
     }
@@ -1390,6 +1417,7 @@
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) e.preventDefault();
   });
   $('#liveClose').onclick = () => { live.dataset.off = Q.s ? String(Q.s.n) : ''; live.hidden = true; };
+  $('#fxClose').onclick = () => { clearTimeout(fxTimer); $('#fxPop').hidden = true; $('#fxContent').replaceChildren(); };
   let grab = null; // drag the reaction box anywhere on screen
   $('#live').onpointerdown = (e) => {
     if (e.target.closest('button')) return;
@@ -1524,7 +1552,8 @@
   };
   $('#group summary').onclick = (e) => e.preventDefault(); // Group Quran always stays open
   $('#group summary').tabIndex = -1;
-  $('#qBegin').onclick = () => act('begin', { n: Q.s.n });
+  $('#qBegin').onclick = () => { if (Q.s && isOwner()) act('begin', { n: Q.s.n }); };
+  $('#qEnd').onclick = () => { if (Q.s && isOwner()) act('end'); };
   $('#qAlert').onclick = () => { $('#qAlert').hidden = true; };
   $('#qJoin').onclick = () => act('join');
   $('#qLeave').onclick = () => act('watch');
@@ -1532,7 +1561,7 @@
     $('#qSolo').setAttribute('aria-pressed', String(document.body.classList.toggle('solo')));
     renderQuran();
   };
-  $('#qNext').onclick = () => act('next', { n: Q.s.n });
+  $('#qNext').onclick = () => { if (Q.s && isOwner()) act('next', { n: Q.s.n }); };
   $('#qSurah').onchange = (e) => selectSurah(Number(e.target.value));
   /* Reading settings: saved on this device */
   const pref = { lang: 'ar', theme: 'cream', size: 100 };
