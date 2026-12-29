@@ -457,17 +457,18 @@ body.in-session .app{padding-bottom:120px}
 /* Standalone Reaction Message Popup Box (separate from #live control bar) */
 #fxPop{
   position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:24;
-  display:flex;align-items:center;gap:8px;max-width:min(340px,calc(100vw - 24px));
-  padding:10px 34px 10px 14px;background:var(--surface);color:var(--text);
+  display:flex;align-items:center;gap:8px;
+  width:min(300px,calc(100vw - 24px));height:46px;
+  padding:0 34px 0 14px;background:var(--surface);color:var(--text);
   border:1.5px solid var(--brass);border-radius:12px;
   box-shadow:0 10px 28px rgba(0,0,0,.48);font-size:13px;font-weight:600;
-  animation:fxIn .22s ease-out;
+  animation:fxIn .22s ease-out;overflow:hidden;
 }
 #fxPop[hidden]{display:none}
-#fxContent{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#fxContent iframe.name{border:0;width:110px;height:20px;pointer-events:none;flex:none}
-#fxContent b{color:var(--brass)}
-#fxClose{position:absolute;top:5px;right:6px;width:24px;height:24px;background:none;border:0;color:var(--dim);font-size:18px;line-height:1;cursor:pointer}
+#fxContent{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:100%;min-width:0;overflow:hidden}
+#fxContent iframe.name{border:0;width:110px;height:20px;pointer-events:none;flex:0 0 110px}
+#fxContent b{color:var(--brass);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fxClose{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:24px;height:24px;background:none;border:0;color:var(--dim);font-size:18px;line-height:1;cursor:pointer}
 #fxClose:hover{color:var(--text)}
 @keyframes fxIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 
