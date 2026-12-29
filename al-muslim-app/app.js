@@ -903,12 +903,23 @@
     const s = Q.s;
     if (a === 'start' && from === ownerId() && !s && guestReady() && f4t.participants.length >= 2 && [120, 180, 240, 300].includes(v.dur) && v.surah >= 1 && v.surah <= 114) {
       const queue = readers();
-      Q.s = { surah: v.surah, ayah: 1, dur: v.dur, queue, turn: 0, n: 0, running: true, used: {}, gone: [], up: 0 };
+      const picked = {};
+      f4t.participants.forEach((p) => {
+        const c = choice(p.id);
+        if (c === 'join' || c === 'watch') picked[p.id] = c;
+      });
+      Q.s = { surah: v.surah, ayah: 1, dur: v.dur, queue, turn: 0, n: 0, running: true, used: {}, gone: [], up: 0, picked };
       Q.end = Date.now() + v.dur * 1000;
     } else if (a === 'join' || a === 'watch') {
-      (Q.lobby ||= {})[from] = a;
-      if (s && a === 'join' && !s.queue.includes(from)) s.queue.push(from);
-      if (s && a === 'watch' && s.queue.includes(from)) drop((id) => id !== from);
+      if (s) {
+        s.picked ||= {};
+        if (s.picked[from]) return; // Role locked once chosen until End Session
+        s.picked[from] = a;
+        (Q.lobby ||= {})[from] = a;
+        if (a === 'join' && !s.queue.includes(from)) s.queue.push(from);
+      } else {
+        (Q.lobby ||= {})[from] = a;
+      }
     } else if (!s) return;
     else if (a === 'end' && from === ownerId()) { Q.s = null; Q.end = 0; }
     else if (a === 'begin' && from === reader() && v.n === s.n && !s.running) { s.running = true; Q.end = Date.now() + s.dur * 1000; }
@@ -944,7 +955,9 @@
     if (isOwner()) { apply(myId(), a, v); return; }
     // Optimistic local state for Recite/Listen so mobile taps respond immediately
     if (a === 'join' || a === 'watch') {
+      if (Q.s && Q.s.picked && Q.s.picked[myId()]) return; // Already locked for this session
       (Q.lobby ||= {})[myId()] = a;
+      if (Q.s) { Q.s.picked ||= {}; Q.s.picked[myId()] = a; }
       renderQuran();
     }
     const host = ownerId();
@@ -953,7 +966,15 @@
   function onQuranMsg(from, d) {
     if (!d || d.app !== 'asq' || !f4t.participants.some((p) => p.id === from)) return;
     if (isOwner()) {
-      if (d.t === 'HELLO') post(from, { t: 'STATE', s: snapshot(), l: Q.lobby || {}, g: Q.guide });
+      if (d.t === 'HELLO') {
+        if (Q.s && Q.s.picked && Q.s.picked[from] === 'join' && !Q.s.queue.includes(from)) {
+          Q.s.queue.push(from);
+          broadcast();
+          renderQuran();
+        } else {
+          post(from, { t: 'STATE', s: snapshot(), l: Q.lobby || {}, g: Q.guide });
+        }
+      }
       if (d.t === 'REQ') apply(from, d.a, d.v || {});
     } else if (d.t === 'STATE' && from === ownerId()) {
       const rang = Q.s && d.s && d.s.up > Q.s.up;
@@ -966,9 +987,20 @@
     }
   }
   function onRoster() {
-    Object.keys(Q.lobby || {}).forEach((id) => { if (!f4t.participants.some((p) => p.id === id)) delete Q.lobby[id]; });
+    if (!Q.s) {
+      Object.keys(Q.lobby || {}).forEach((id) => { if (!f4t.participants.some((p) => p.id === id)) delete Q.lobby[id]; });
+    }
     if (isOwner()) { // also covers a guest being promoted to OWNER
-      if (Q.s) drop((id) => id === myId() || f4t.participants.some((p) => p.id === id));
+      if (Q.s) {
+        const online = new Set(f4t.participants.map((p) => p.id));
+        drop((id) => id === myId() || online.has(id));
+        // If a participant who already picked Recite rejoins after a net drop, auto-restore them in sequence
+        if (Q.s && Q.s.picked) {
+          f4t.participants.forEach((p) => {
+            if (Q.s.picked[p.id] === 'join' && !Q.s.queue.includes(p.id)) Q.s.queue.push(p.id);
+          });
+        }
+      }
       broadcast();
     } else if (!ownerId()) Q.s = null;
     renderQuran();
@@ -1292,9 +1324,11 @@
     $('#qStart').hidden = $('#qDur').hidden = !!s || !owner; // only the host starts
     $('#qStart').disabled = !guestReady();
     const mine = choice(myId());
-    // Show Recite & Listen before the session begins
-    $('#qJoin').hidden = !!s;
-    $('#qLeave').hidden = !!s;
+    const lockedPick = s && s.picked ? s.picked[myId()] : undefined;
+    // Show Recite & Listen before session starts, OR once for anyone joining mid-session without a locked choice
+    const showPick = !s || !lockedPick;
+    $('#qJoin').hidden = !showPick;
+    $('#qLeave').hidden = !showPick;
     $('#qJoin').setAttribute('aria-pressed', String(mine === 'join'));
     $('#qLeave').setAttribute('aria-pressed', String(mine === 'watch'));
     document.body.classList.toggle('insession', !!s);
@@ -1309,7 +1343,7 @@
     if ($('#pRec')) $('#pRec').disabled = !canRec;
     $('.recbtn')?.classList.toggle('is-disabled', !canRec);
     renderGuide();
-    $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (!joined ? 'Listening · Following the Active Reciter’s page' : reader() === myId() ? (s.running ? 'You are the Active Reciter · You control scrolling' : 'It is your turn · Press Start Reciting when ready') : s.running ? 'Following the Active Reciter’s page' : 'Waiting for the next participant to press Start Reciting') : owner ? 'Choose Recite or Listen, then press Start Session.' : 'Choose Recite or Listen. The Host will start the session.';
+    $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (!lockedPick ? 'Session is live · Choose Recite or Listen once for this session.' : !joined ? 'Listening · Following the Active Reciter’s page' : reader() === myId() ? (s.running ? 'You are the Active Reciter · You control scrolling' : 'It is your turn · Press Start Reciting when ready') : s.running ? 'Following the Active Reciter’s page' : 'Waiting for the next participant to press Start Reciting') : owner ? 'Choose Recite or Listen, then press Start Session.' : 'Choose Recite or Listen. The Host will start the session.';
     $('#qInfo').textContent += myId() && myId() !== 'local' ? ` (${f4t.participants.length} connected)` : ' (Not connected to a Free4Talk room)';
     renderPeople();
     together();
@@ -1627,7 +1661,7 @@
       const isActive = isTurn && s.running;
       const role = !s
         ? (pick === 'join' ? 'Recite' : pick === 'watch' ? 'Listen' : 'Choosing…') + (id === ownerId() ? ' · Host' : '')
-        : i < 0 ? 'Listening'
+        : i < 0 ? (s.picked && s.picked[id] === 'watch' ? 'Listening' : 'Choosing…')
         : isActive ? 'Active Reciter'
         : isTurn ? 'Up next'
         : i === (s.turn + 1) % s.queue.length ? 'Next' : 'Waiting';
