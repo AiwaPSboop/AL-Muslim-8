@@ -149,8 +149,8 @@ option{background:#0d211e;color:var(--text)}
 .switch input:checked::after{inset-inline-start:22px;background:#fff}
 
 /* Volume Sliders */
-.vol-wrap{display:inline-flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:0}
-.vol-wrap input[type=range]{width:110px;max-width:140px;accent-color:var(--brass);cursor:pointer;margin:0}
+.vol-wrap{display:inline-flex;align-items:center;gap:8px;flex:1 1 110px;justify-content:flex-end;min-width:0}
+.vol-wrap input[type=range]{flex:1 1 70px;min-width:64px;max-width:130px;width:auto;accent-color:var(--brass);cursor:pointer;margin:0}
 .vol-wrap b{font-size:11.5px;min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--brass)}
 #qPanel .vol-opt{flex-direction:column;align-items:stretch;gap:5px;padding-top:4px}
 #qPanel .vol-head{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%}
@@ -497,20 +497,18 @@ html[dir=rtl] .list li.next{--end:left}
   #navNext{flex:0 1 auto;padding:0 12px}
   #side{
     width:min(84vw,300px);
+    z-index:16;
     border-radius:0 24px 24px 0;
     transform:translateX(-104%);
     transition:transform .28s var(--ease);
     box-shadow:var(--shadow-lg);
   }
+  #shade{z-index:15}
   body.side-open #side{transform:none}
   body.side-open #shade{display:block}
   .app{padding:56px 10px calc(104px + env(safe-area-inset-bottom,0px))}
   #appTabBar{display:grid}
-  #jump{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-  #live{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-  #liveRestore{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-  body.in-session .app{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))}
 }
 
 /* Group Quran Lobby Card */
@@ -780,6 +778,12 @@ body.wp-dock #jump{right:198px}
 @media(min-width:900px){body:not(.noside) #liveRestore{left:270px}}
 @media(min-width:900px){body:not(.noside) #live{left:266px}}
 body.in-session .app{padding-bottom:126px}
+@media(max-width:899px){
+  #jump{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  #live{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  #liveRestore{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  body.in-session .app{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+}
 
 /* Time Over Alert Banner */
 #qAlert{
