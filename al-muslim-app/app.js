@@ -9,8 +9,7 @@
   });
   const COUNTRIES = [
     C('PK', 'Pakistan', 'پاکستان', 1, 1, 'Asia/Karachi', [
-      ['Faisalabad','فیصل آباد',31.4504,73.1350], ['Lahore','لاہور',31.5204,74.3587], ['Karachi','کراچی',24.8607,67.0011],
-      ['Islamabad','اسلام آباد',33.6844,73.0479], ['Rawalpindi','راولپنڈی',33.5651,73.0169], ['Multan','ملتان',30.1575,71.5249],
+      ['Islamabad','اسلام آباد',33.6844,73.0479], ['Faisalabad','فیصل آباد',31.4504,73.1350], ['Lahore','لاہور',31.5204,74.3587], ['Karachi','کراچی',24.8607,67.0011], ['Rawalpindi','راولپنڈی',33.5651,73.0169], ['Multan','ملتان',30.1575,71.5249],
       ['Peshawar','پشاور',34.0151,71.5249], ['Quetta','کوئٹہ',30.1798,66.9750], ['Sialkot','سیالکوٹ',32.4945,74.5229],
       ['Gujranwala','گوجرانوالہ',32.1877,74.1945], ['Hyderabad','حیدرآباد',25.3960,68.3578], ['Bahawalpur','بہاولپور',29.3956,71.6836],
       ['Sargodha','سرگودھا',32.0836,72.6711], ['Gilgit','گلگت',35.9208,74.3080], ['Skardu','سکردو',35.2971,75.6333]]),
@@ -845,7 +844,7 @@
   // Set to your deployed quran-proxy.js URL. The API secret stays on the proxy, never here.
   const QURAN_PROXY = '';
   // The room OWNER holds the session; guests send requests, the owner broadcasts snapshots. No Quran text is ever sent.
-  const Q = { s: null, end: 0, beat: 0, chapters: [], cache: new Map(), surah: 1, ayah: 1, translator: '', shown: '' };
+  const Q = { s: null, end: 0, beat: 0, chapters: [], cache: new Map(), surah: 1, ayah: 1, translator: '', shown: '', guide: { open: true, y: 0 } };
   const myId = () => f4t.me && f4t.me.id;
   const isOwner = () => !!f4t.me && f4t.me.role === 'OWNER';
   const ownerId = () => (isOwner() ? myId() : (f4t.participants.find((p) => p.role === 'OWNER') || {}).id);
@@ -855,6 +854,7 @@
   const isActiveReciter = () => !!(Q.s && Q.s.running && reader() === myId());
   const canScrollNow = () => !Q.s || (Q.s.running ? reader() === myId() : isOwner());
   const canSteer = () => !Q.s || isOwner() || isActiveReciter();
+  const canPlayRecitation = () => !embedded || myId() === 'local' || isOwner() || isActiveReciter();
   const post = (to, data) => { if (embedded && to) window.parent.postMessage({ cmd: 'MESSAGE', protocol: 'TCP', to, data: { app: 'asq', ...data } }, F4T_ORIGIN); };
   const remain = () => Q.s.running ? Math.max(0, Q.end - Date.now()) : Q.s.dur * 1000;
   const spent = (id) => (Q.s.used[id] || 0) + (Q.s.running && id === reader() ? Q.s.dur * 1000 - remain() : 0);
@@ -896,7 +896,7 @@
   }
   function broadcast() {
     Q.beat = Date.now();
-    post(f4t.participants.map((p) => p.id).filter((id) => id !== myId()).join('|'), { t: 'STATE', s: snapshot(), l: Q.lobby || {} });
+    post(f4t.participants.map((p) => p.id).filter((id) => id !== myId()).join('|'), { t: 'STATE', s: snapshot(), l: Q.lobby || {}, g: Q.guide });
   }
   function newTurn(i) { const s = Q.s; s.turn = i % s.queue.length; s.n += 1; s.running = false; s.marks = []; s.see = null; if (s.au) s.au.on = false; } // waits for Start
   function apply(from, a, v) { // owner only
@@ -919,7 +919,7 @@
       s.surah = v.surah; s.ayah = v.ayah; s.pick = !!v.pick;
     }
     else if (a === 'au' && (from === ownerId() || (s.running && from === reader())) && v.surah >= 1 && v.surah <= 114) s.au = { surah: v.surah, r: String(v.r), t: Number(v.t) || 0, on: !!v.on, by: from, at: Date.now() };
-    else if (a === 'see' && (s.running ? from === reader() : from === ownerId())) s.see = { k: String(v.k || ''), p: Number(v.p) || 0, f: Number.isFinite(Number(v.f)) ? Number(v.f) : null };
+    else if (a === 'see' && (s.running ? from === reader() : from === ownerId())) { s.see = { k: String(v.k || ''), p: Number(v.p) || 0, f: Number.isFinite(Number(v.f)) ? Number(v.f) : null }; broadcast(); together(); return; }
     else if (a === 'react' && s.queue.includes(from) && REACT[v.r]) s.fx = { id: from, r: v.r, n: ((s.fx && s.fx.n) || 0) + 1 };
     else if (a === 'mark' && s.queue.includes(from) && from !== reader()) { const m = String(v.w); s.marks = (s.marks || []).includes(m) ? s.marks.filter((x) => x !== m) : [...(s.marks || []), m].slice(-20); }
     else return;
@@ -953,13 +953,15 @@
   function onQuranMsg(from, d) {
     if (!d || d.app !== 'asq' || !f4t.participants.some((p) => p.id === from)) return;
     if (isOwner()) {
-      if (d.t === 'HELLO') post(from, { t: 'STATE', s: snapshot(), l: Q.lobby || {} });
+      if (d.t === 'HELLO') post(from, { t: 'STATE', s: snapshot(), l: Q.lobby || {}, g: Q.guide });
       if (d.t === 'REQ') apply(from, d.a, d.v || {});
     } else if (d.t === 'STATE' && from === ownerId()) {
       const rang = Q.s && d.s && d.s.up > Q.s.up;
       Q.lobby = d.l || {};
+      if (d.g && typeof d.g === 'object') Q.guide = { open: !!d.g.open, y: Number(d.g.y) || 0 };
       Q.s = d.s; if (d.s) { Q.end = Date.now() + d.s.left; if (d.s.au) d.s.au.at = Date.now(); }
       if (rang) timeUp();
+      renderGuide();
       renderQuran();
     }
   }
@@ -1302,6 +1304,11 @@
     $('#qEnd').hidden = !hostInSession;
     $('#qTotal').hidden = !s;
     $('#qSurah').disabled = $('#qFind').disabled = !canSteer();
+    const canRec = canPlayRecitation();
+    if ($('#pBtn')) $('#pBtn').disabled = !canRec;
+    if ($('#pRec')) $('#pRec').disabled = !canRec;
+    $('.recbtn')?.classList.toggle('is-disabled', !canRec);
+    renderGuide();
     $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (!joined ? 'Listening · Following the Active Reciter’s page' : reader() === myId() ? (s.running ? 'You are the Active Reciter · You control scrolling' : 'It is your turn · Press Start Reciting when ready') : s.running ? 'Following the Active Reciter’s page' : 'Waiting for the next participant to press Start Reciting') : owner ? 'Choose Recite or Listen, then press Start Session.' : 'Choose Recite or Listen. The Host will start the session.';
     $('#qInfo').textContent += myId() && myId() !== 'local' ? ` (${f4t.participants.length} connected)` : ' (Not connected to a Free4Talk room)';
     renderPeople();
@@ -1316,6 +1323,7 @@
   Object.entries(REACT).forEach(([r, text]) => { const b = el('button', 'chip', text); b.type = 'button'; b.onclick = () => act('react', { r }); $('#liveBtns').append(b); });
   window.amInSession = () => !!Q.s;
   window.amLeads = () => !Q.s || canSteer();
+  window.amCanPlayRecitation = canPlayRecitation;
   window.amShare = (a) => { if (Q.s && canSteer()) act('au', a); };
   function showMarks() {
     document.querySelectorAll('#qText .fix').forEach((e) => e.classList.remove('fix'));
@@ -1331,7 +1339,7 @@
     $('#liveRestore').hidden = !liveMinimized;
     document.body.classList.toggle('in-session', !!s);
     showMarks();
-    if (!s) { fxSeen = 0; seen = heard = ''; hostTarget = null; delete live.dataset.min; $('#liveRestore').hidden = true; clearTimeout(fxTimer); $('#fxPop').hidden = true; $('#fxContent').replaceChildren(); document.body.classList.remove('follow-lock'); $('#syncBadge').hidden = true; window.amSync?.(null); return; }
+    if (!s) { fxSeen = 0; seen = heard = ''; hostTarget = null; delete live.dataset.min; $('#liveRestore').hidden = true; clearTimeout(fxTimer); $('#fxPop').hidden = true; delete $('#fxContent').dataset.id; $('#fxContent').replaceChildren(); document.body.classList.remove('follow-lock'); $('#syncBadge').hidden = true; window.amSync?.(null); return; }
     if ($('#liveWho').dataset.id !== reader()) {
       $('#liveWho').dataset.id = reader();
       $('#liveWho').replaceChildren(embedded ? profile('name', reader(), { color: '#EFE6D0', fontSize: '12px', fontWeight: '700', lineHeight: '20px' }) : el('b', '', 'You'));
@@ -1355,10 +1363,29 @@
     $('#liveBtns').hidden = reader() === myId() || !s.queue.includes(myId());
     if (s.fx && s.fx.n > fxSeen) {
       fxSeen = s.fx.n;
-      const fxPop = $('#fxPop');
-      $('#fxContent').replaceChildren(...(embedded ? [profile('name', s.fx.id, { color: '#EFE6D0', fontSize: '12px', fontWeight: '600', lineHeight: '20px' })] : []), el('b', '', REACT[s.fx.r]));
+      const fxPop = $('#fxPop'), fxBox = $('#fxContent');
+      const senderId = String(s.fx.id || '');
+      let whoWrap = fxBox.querySelector('.fx-who');
+      let msgEl = fxBox.querySelector('.fx-msg');
+      if (!whoWrap || !msgEl) {
+        whoWrap = el('span', 'fx-who');
+        msgEl = el('b', 'fx-msg');
+        fxBox.replaceChildren(whoWrap, msgEl);
+      }
+      // Only rebuild the name iframe when a DIFFERENT person reacts (zero blink for same person)
+      if (fxBox.dataset.id !== senderId) {
+        fxBox.dataset.id = senderId;
+        whoWrap.replaceChildren(...(embedded && senderId && senderId !== 'local'
+          ? [profile('name', senderId, { color: '#EFE6D0', fontSize: '12px', fontWeight: '600', lineHeight: '20px' })]
+          : []));
+      }
+      msgEl.classList.remove('swap');
+      void msgEl.offsetWidth;
+      msgEl.textContent = REACT[s.fx.r] || '';
+      msgEl.classList.add('swap');
       fxPop.hidden = false;
-      clearTimeout(fxTimer); fxTimer = setTimeout(() => { fxPop.hidden = true; $('#fxContent').replaceChildren(); }, 5000);
+      clearTimeout(fxTimer);
+      fxTimer = setTimeout(() => { fxPop.hidden = true; delete fxBox.dataset.id; fxBox.replaceChildren(); }, 5000);
     }
     const au = s.au, sig = au ? `${au.surah}|${au.r}|${au.on}|${au.by}` : '';
     if (au && au.by !== myId()) { window.amSync?.({ ...au, t: au.t + (au.on ? (Date.now() - au.at) / 1000 : 0), fresh: sig !== heard }); heard = sig; }
@@ -1470,7 +1497,7 @@
   });
   $('#liveMin').onclick = () => { live.dataset.min = '1'; live.hidden = true; $('#liveRestore').hidden = false; };
   $('#liveRestore').onclick = () => { delete live.dataset.min; live.hidden = false; $('#liveRestore').hidden = true; };
-  $('#fxClose').onclick = () => { clearTimeout(fxTimer); $('#fxPop').hidden = true; $('#fxContent').replaceChildren(); };
+  $('#fxClose').onclick = () => { clearTimeout(fxTimer); $('#fxPop').hidden = true; delete $('#fxContent').dataset.id; $('#fxContent').replaceChildren(); };
   let grab = null; // drag the reaction box anywhere on screen
   $('#live').onpointerdown = (e) => {
     if (e.target.closest('button')) return;
@@ -1584,7 +1611,7 @@
         list.append(li);
         byId.set(id, li);
       }
-      li.style.order = String(i);
+      const ord = String(i); if (li.style.order !== ord) li.style.order = ord;
       const isTurn = !!Q.s && id === reader();
       li.classList.toggle('now', isTurn);
       li.classList.toggle('is-active', isTurn && Q.s.running);
@@ -1605,8 +1632,9 @@
         : isTurn ? 'Up next'
         : i === (s.turn + 1) % s.queue.length ? 'Next' : 'Waiting';
       const sm = li.querySelector('small');
-      sm.className = '';
-      sm.textContent = isActive ? '' : `${role}${id === myId() ? ' · You' : ''}`;
+      if (sm.className) sm.className = '';
+      const smTxt = isActive ? '' : `${role}${id === myId() ? ' · You' : ''}`;
+      if (sm.textContent !== smTxt) sm.textContent = smTxt;
       const turnEl = li.querySelector('.turn');
       if (!isTurn) {
         if (turnEl.dataset.state !== 'off') { turnEl.dataset.state = 'off'; turnEl.replaceChildren(); }
@@ -1618,7 +1646,8 @@
           turnEl.replaceChildren(tSpan, labelSpan);
         } else {
           const tSpan = turnEl.querySelector('.t-val');
-          if (tSpan) tSpan.textContent = mmss(remain() + 999);
+          const tVal = mmss(remain() + 999);
+          if (tSpan && tSpan.textContent !== tVal) tSpan.textContent = tVal;
         }
       } else {
         turnEl.dataset.state = 'wait';
@@ -1737,23 +1766,67 @@
   applyLang();                                          // static UI only; data loading waits for READY
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
-  /* ---------- User Manual (shown on first open to Host & all participants) ---------- */
-  const guideEl = $('#guide'), guideBtn = $('#guideBtn'), guideOk = $('#guideOk');
-  const openGuide = () => {
+  /* ---------- User Manual (visible to all, controlled ONLY by Host) ---------- */
+  const guideEl = $('#guide'), guideBtn = $('#guideBtn'), guideOk = $('#guideOk'), guideNote = $('#guideHostNote');
+  const guideScroll = guideEl?.querySelector('.guide-scroll');
+  const canControlGuide = () => !embedded || myId() === 'local' || isOwner();
+  let guideScrollTimer = 0, lastGuideY = -1;
+  function renderGuide() {
     if (!guideEl || !guideBtn) return;
-    guideEl.hidden = false;
-    guideBtn.hidden = true;
-    const sc = guideEl.querySelector('.guide-scroll');
-    if (sc) sc.scrollTop = 0;
+    const canCtrl = canControlGuide();
+    guideEl.hidden = !Q.guide.open;
+    guideBtn.hidden = !canCtrl || Q.guide.open;
+    if (guideOk) guideOk.hidden = !canCtrl;
+    if (guideNote) guideNote.hidden = canCtrl;
+    if (guideScroll) {
+      guideScroll.classList.toggle('locked', !canCtrl);
+      if (!canCtrl && Q.guide.open) {
+        const max = Math.max(0, guideScroll.scrollHeight - guideScroll.clientHeight);
+        const targetTop = Math.round(max * (Q.guide.y || 0));
+        if (Math.abs(guideScroll.scrollTop - targetTop) >= 3) {
+          guideScroll.scrollTo({ top: targetTop, behavior: 'smooth' });
+        }
+      }
+    }
+  }
+  const openGuide = () => {
+    if (!canControlGuide()) return;
+    Q.guide = { open: true, y: 0 };
+    if (guideScroll) guideScroll.scrollTop = 0;
+    lastGuideY = 0;
+    renderGuide();
+    if (embedded && isOwner()) broadcast();
   };
   const closeGuide = () => {
-    if (!guideEl || !guideBtn) return;
-    guideEl.hidden = true;
-    guideBtn.hidden = false;
+    if (!canControlGuide()) return;
+    Q.guide = { open: false, y: 0 };
+    renderGuide();
+    if (embedded && isOwner()) broadcast();
   };
   if (guideOk) guideOk.onclick = closeGuide;
   if (guideBtn) guideBtn.onclick = openGuide;
-  openGuide();
+  if (guideScroll) {
+    guideScroll.addEventListener('scroll', () => {
+      if (!canControlGuide() || !Q.guide.open) return;
+      if (guideScrollTimer) return;
+      guideScrollTimer = setTimeout(() => {
+        guideScrollTimer = 0;
+        const max = Math.max(0, guideScroll.scrollHeight - guideScroll.clientHeight);
+        const y = max > 0 ? Math.round((guideScroll.scrollTop / max) * 200) / 200 : 0;
+        if (y !== lastGuideY) {
+          lastGuideY = y;
+          Q.guide.y = y;
+          if (embedded && isOwner()) broadcast();
+        }
+      }, 90);
+    }, { passive: true });
+    const blockGuestGuideScroll = (e) => {
+      if (!canControlGuide() && Q.guide.open) e.preventDefault();
+    };
+    guideScroll.addEventListener('wheel', blockGuestGuideScroll, { passive: false });
+    guideScroll.addEventListener('touchmove', blockGuestGuideScroll, { passive: false });
+  }
+  renderGuide();
 
   if (embedded) {
     $('#group').open = true; // Group Quran comes first inside a room

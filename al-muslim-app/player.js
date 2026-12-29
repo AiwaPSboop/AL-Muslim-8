@@ -131,11 +131,12 @@
   window.amMute = (m) => { audio.muted = m; };
 
   btn.onclick = () => {
-    if (!window.amLeads?.()) { // listener: join or leave the shared audio on this device
-      optOut = !audio.paused;
-      if (optOut) window.amPausePlayer();
-      else if (last?.on) { const a = last; surah = 0; window.amSync({ ...a, t: a.t + (Date.now() - a.got) / 1000 }); }
-      else label('Waiting for the reader to play');
+    if (window.amCanPlayRecitation && !window.amCanPlayRecitation()) {
+      label('Only Host & Active Reciter can play');
+      return;
+    }
+    if (!window.amLeads?.()) {
+      label('Only Host & Active Reciter can play');
       return;
     }
     const playing = !audio.paused;
@@ -156,8 +157,8 @@
     const n = surah, at = audio.currentTime;
     setTimeout(() => { if (wanted && surah === n) start(n, at); }, 2000);
   };
-  sel.onchange = () => { clear(); if (surah && wanted && window.amLeads?.() !== false) { start(surah); window.amShare?.({ surah, r: sel.value, t: 0, on: true }); return; } run++; audio.onloadedmetadata = null; audio.removeAttribute('src'); surah = 0; source(chosen(), Number($('#qSurah').value) || 1).catch(() => {}); };
-  window.amPlaySurah = (n) => { start(n); window.amShare?.({ surah: n, r: sel.value, t: 0, on: true }); };
+  sel.onchange = () => { if (window.amCanPlayRecitation && !window.amCanPlayRecitation()) { if (last?.r) sel.value = last.r; label('Only Host & Active Reciter can play'); return; } clear(); if (surah && wanted && window.amLeads?.() !== false) { start(surah); window.amShare?.({ surah, r: sel.value, t: 0, on: true }); return; } run++; audio.onloadedmetadata = null; audio.removeAttribute('src'); surah = 0; source(chosen(), Number($('#qSurah').value) || 1).catch(() => {}); };
+  window.amPlaySurah = (n) => { if (window.amCanPlayRecitation && !window.amCanPlayRecitation()) return; start(n); window.amShare?.({ surah: n, r: sel.value, t: 0, on: true }); };
   fill();
   icon('play');
   source(LUHAIDAN, 1).catch(() => {}); // ready before the first tap
