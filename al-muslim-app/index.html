@@ -2,53 +2,73 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0F2623">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#081715">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AL Muslim">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>AL Muslim App</title>
-  <link rel="icon" href="icon.png?v=84">
-  <link rel="apple-touch-icon" href="icon.png?v=84">
+  <link rel="icon" href="icon.png?v=85">
+  <link rel="apple-touch-icon" href="icon.png?v=85">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://api.quran.com" crossorigin>
   <link rel="preconnect" href="https://verses.quran.foundation" crossorigin>
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
   <link rel="dns-prefetch" href="https://api.aladhan.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=Amiri+Quran&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=84">
+  <link rel="stylesheet" href="style.css?v=85">
   <script src="words.js?v=84" defer></script>
   <script src="app.js?v=84" defer></script>
   <script src="player.js?v=84" defer></script>
 </head>
 <body>
   <header id="topbar" dir="ltr">
-    <button id="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Toggle menu">☰</button>
-    <div id="navNext" title="Next Prayer Timer">
+    <button id="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h11"/></svg>
+    </button>
+    <div id="navNext" title="Next Prayer Timer" role="button" tabindex="0">
+      <span class="nav-dot" aria-hidden="true"></span>
       <span class="nav-label">Next</span>
       <b id="navName">—</b>
       <b id="navLeft" dir="ltr">--:--:--</b>
     </div>
   </header>
+
   <div id="shade"></div>
+
   <aside id="side" dir="ltr" aria-label="Navigation sidebar">
     <div id="sideHead" aria-hidden="true"></div>
     <div id="sideBody">
       <div class="side-group">
         <p class="side-title">Prayer &amp; Alerts</p>
         <nav class="nav" dir="ltr">
-          <button id="prayerOpen" class="chip" type="button" aria-haspopup="dialog">Prayer Times</button>
-          <button id="alarmOpen" class="chip" type="button" aria-haspopup="dialog">Adhan &amp; Volume</button>
+          <button id="prayerOpen" class="chip side-row-btn" type="button" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Prayer Times</span>
+            <span class="chev" aria-hidden="true">›</span>
+          </button>
+          <button id="alarmOpen" class="chip side-row-btn" type="button" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Adhan &amp; Volume</span>
+            <span class="chev" aria-hidden="true">›</span>
+          </button>
         </nav>
       </div>
 
       <div class="side-group">
         <p class="side-title">Quran Navigation</p>
         <div id="surahBox">
-          <input id="qFind" type="search" placeholder="Search Surah…" aria-label="Search Surah" autocomplete="off">
+          <div class="search-field">
+            <svg class="sf-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="qFind" type="search" placeholder="Search Surah…" aria-label="Search Surah" autocomplete="off">
+          </div>
           <ul id="qHits"></ul>
           <div class="row"><select id="qSurah" aria-label="Select Surah"></select></div>
         </div>
-        <div id="viewBox" role="group" aria-label="Page layout">
+        <div id="viewBox" class="ios-segment" role="group" aria-label="Page layout">
           <button id="v1" class="chip" type="button">Single Page</button>
           <button id="v2" class="chip" type="button">Double Page</button>
         </div>
@@ -64,7 +84,7 @@
           <p id="needTwo" hidden></p>
         </div>
         <button id="qSet" type="button" aria-expanded="false" aria-controls="qPanel">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Reading Settings
         </button>
         <div id="qPanel" hidden>
@@ -77,11 +97,20 @@
       </div>
     </div>
   </aside>
+
   <main class="app">
+    <div class="brand-card">
+      <div class="brand">
+        <div class="brand-icon-wrap">
+          <img src="icon.png?v=85" alt="AL Muslim App" width="38" height="38" onerror="this.style.display='none'">
+        </div>
+        <div class="brand-meta">
+          <p class="app-title">AL Muslim</p>
+          <p class="credit" dir="auto">Developed by ایوا PS</p>
+        </div>
+      </div>
+    </div>
 
-    <div class="brand"><img src="icon.png?v=84" alt="AL Muslim App" width="32" height="32" onerror="this.style.display='none'"><p class="app-title">AL Muslim App</p></div>
-
-    <p class="credit" dir="auto">Developed by ایوا PS</p>
     <p id="soundHint" class="notice hint" role="status" hidden>Alerts are on. Tap anywhere once to enable sound.</p>
 
     <div id="groupSlot"><details id="group" open><summary><img src="quran-icon.png" alt="" width="20" height="20" onerror="this.style.display='none'">Group Quran Lobby</summary>
@@ -111,90 +140,90 @@
 
     <section id="prayer" class="sheet" role="dialog" aria-label="Prayer Times" hidden>
       <div class="sheet-in">
-      <div class="row panel-head"><h2>Prayer Times</h2><button id="prayerClose" class="icon-btn" type="button" aria-label="Close">×</button></div>
-    <header class="top">
-      <div class="row">
-        <select id="country" aria-label="Country"></select>
-        <button id="gear" class="icon-btn" type="button" aria-expanded="false" aria-controls="settings" data-i18n-title="settings" title="Calculation Settings">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>
-        </button>
-      </div>
-      <div class="row">
-        <select id="city" aria-label="City"></select>
-      </div>
-    </header>
-    <section id="search" class="search" hidden>
-      <div class="row">
-        <input id="q" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="City name">
-        <button id="closeSearch" class="icon-btn" type="button" aria-label="Close">×</button>
-      </div>
-      <ul id="results"></ul>
-    </section>
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="row panel-head"><h2>Prayer Times</h2><button id="prayerClose" class="icon-btn" type="button" aria-label="Close">×</button></div>
+        <header class="top">
+          <div class="row">
+            <select id="country" aria-label="Country"></select>
+            <button id="gear" class="icon-btn" type="button" aria-expanded="false" aria-controls="settings" data-i18n-title="settings" title="Calculation Settings">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>
+            </button>
+          </div>
+          <div class="row">
+            <select id="city" aria-label="City"></select>
+          </div>
+        </header>
+        <section id="search" class="search" hidden>
+          <div class="row">
+            <input id="q" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="City name">
+            <button id="closeSearch" class="icon-btn" type="button" aria-label="Close">×</button>
+          </div>
+          <ul id="results"></ul>
+        </section>
 
-    <section id="settings" class="settings" hidden>
-      <label>
-        <span data-i18n="method">Calculation Method</span>
-        <select id="method"></select>
-      </label>
-      <label>
-        <span data-i18n="asr">Asr Method</span>
-        <select id="school">
-          <option value="1" data-i18n="hanafi">Hanafi</option>
-          <option value="0" data-i18n="shafi">Shafi</option>
-        </select>
-      </label>
-    </section>
+        <section id="settings" class="settings" hidden>
+          <label>
+            <span data-i18n="method">Calculation Method</span>
+            <select id="method"></select>
+          </label>
+          <label>
+            <span data-i18n="asr">Asr Method</span>
+            <select id="school">
+              <option value="1" data-i18n="hanafi">Hanafi</option>
+              <option value="0" data-i18n="shafi">Shafi</option>
+            </select>
+          </label>
+        </section>
 
-    <section class="hero" aria-live="off">
-      <p class="eyebrow" id="nextLabel"></p>
-      <h1 id="nextName">—</h1>
-      <p class="at" id="nextAt"></p>
-      <div class="arc" dir="ltr"><svg id="arc" viewBox="0 0 360 132" role="img" aria-label="Day progress"></svg></div>
-    </section>
+        <section class="hero" aria-live="off">
+          <p class="eyebrow" id="nextLabel"></p>
+          <h1 id="nextName">—</h1>
+          <p class="at" id="nextAt"></p>
+          <div class="arc" dir="ltr"><svg id="arc" viewBox="0 0 360 132" role="img" aria-label="Day progress"></svg></div>
+        </section>
 
-    <ol id="list" class="list"></ol>
+        <ol id="list" class="list"></ol>
 
-    <footer class="foot">
-      <span id="dates"></span>
-      <span id="status"></span>
-    </footer>
-
+        <footer class="foot">
+          <span id="dates"></span>
+          <span id="status"></span>
+        </footer>
       </div>
     </section>
 
     <div id="alarm" class="modal" role="dialog" aria-label="Adhan & Volume" hidden>
       <div class="box">
-      <div class="row panel-head"><h2>Adhan &amp; Volume</h2><button id="alarmClose" class="icon-btn" type="button" aria-label="Close">×</button></div>
-      <div class="settings">
-      <label class="switch">
-        <span data-i18n="alert">Prayer Alerts</span>
-        <input id="notify" type="checkbox" role="switch">
-      </label>
-      <label class="vol-row">
-        <span>Alert Volume</span>
-        <span class="vol-wrap"><input id="alertVol" type="range" min="0" max="100" step="1" value="5" aria-label="Turn alert volume"><b id="alertVolVal">5%</b></span>
-      </label>
-      <label class="vol-row">
-        <span>Prayer Alarm Volume</span>
-        <span class="vol-wrap"><input id="prayerVol" type="range" min="0" max="100" step="1" value="10" aria-label="Prayer alarm volume"><b id="prayerVolVal">10%</b></span>
-      </label>
-      <div class="tests">
-        <button id="testSound" class="chip" type="button" data-i18n="testAdhan">Test Adhan</button>
-        <button id="testSound2" class="chip" type="button" data-i18n="testAlarm">Test Reminder</button>
-      </div>
-      </div>
-    <div class="notice below note">
-      <p id="noteText" class="clip">Note: Keep AL Muslim App open and the Free4Talk panel expanded to receive prayer alerts. Audio may not play if the panel is minimized. After reopening or refreshing the app, tap once to enable audio. Alerts may also be missed if your phone screen is locked or the browser is running in the background.</p>
-      <button id="noteMore" type="button" aria-expanded="false" aria-controls="noteText">more</button>
-    </div>
-
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="row panel-head"><h2>Adhan &amp; Volume</h2><button id="alarmClose" class="icon-btn" type="button" aria-label="Close">×</button></div>
+        <div class="settings">
+          <label class="switch">
+            <span data-i18n="alert">Prayer Alerts</span>
+            <input id="notify" type="checkbox" role="switch">
+          </label>
+          <label class="vol-row">
+            <span>Alert Volume</span>
+            <span class="vol-wrap"><input id="alertVol" type="range" min="0" max="100" step="1" value="5" aria-label="Turn alert volume"><b id="alertVolVal">5%</b></span>
+          </label>
+          <label class="vol-row">
+            <span>Prayer Alarm Volume</span>
+            <span class="vol-wrap"><input id="prayerVol" type="range" min="0" max="100" step="1" value="10" aria-label="Prayer alarm volume"><b id="prayerVolVal">10%</b></span>
+          </label>
+          <div class="tests">
+            <button id="testSound" class="chip" type="button" data-i18n="testAdhan">Test Adhan</button>
+            <button id="testSound2" class="chip" type="button" data-i18n="testAlarm">Test Reminder</button>
+          </div>
+        </div>
+        <div class="notice below note">
+          <p id="noteText" class="clip">Note: Keep AL Muslim App open and the Free4Talk panel expanded to receive prayer alerts. Audio may not play if the panel is minimized. After reopening or refreshing the app, tap once to enable audio. Alerts may also be missed if your phone screen is locked or the browser is running in the background.</p>
+          <button id="noteMore" type="button" aria-expanded="false" aria-controls="noteText">more</button>
+        </div>
       </div>
     </div>
 
     <div id="live" hidden><div class="live-ctrl"><button id="liveMin" type="button" aria-label="Minimize" title="Minimize">−</button></div><div class="lr"><span id="liveWho"></span><span id="liveHint"></span></div><div id="liveBtns" class="lr"></div></div>
     <button id="liveRestore" type="button" aria-label="Open live controls" title="Open live controls" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h4"/></svg></button>
     <div id="fxPop" role="status" aria-live="polite" hidden><div id="fxContent"></div><button id="fxClose" type="button" aria-label="Close">×</button></div>
-    <button id="jump" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    <button id="jump" type="button" aria-label="Scroll to top or bottom"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     <button id="qAlert" type="button" hidden>⏰ Time is over — Next reader’s turn (tap to dismiss)</button>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden>
       <span id="toastText"></span>
@@ -203,6 +232,29 @@
     </div>
   </main>
 
+  <nav id="appTabBar" dir="ltr" aria-label="App navigation">
+    <button type="button" class="tab-item active" data-tab="quran">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Quran</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="solo">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Solo</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="prayer">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>Prayer</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="adhan">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Adhan</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
   <button id="guideBtn" type="button" aria-label="Open user guide" title="How to use AL Muslim App" hidden>
     <span class="gd"></span><span class="gd"></span><span class="gd"></span>
   </button>
@@ -210,6 +262,7 @@
   <div id="guide" class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
     <div class="box guide-box">
       <div class="guide-head">
+        <div class="sheet-grab" aria-hidden="true"></div>
         <h2 id="guideTitle">How to Use AL Muslim App</h2>
         <p class="guide-sub">A Simple Guide for Hosts and Participants</p>
       </div>
@@ -279,7 +332,7 @@
         </section>
         <section class="guide-sec">
           <h3>8. Prayer Times and Personal Settings</h3>
-          <p>Tap the menu icon (<b>☰</b>) to access Prayer Times and personal settings.</p>
+          <p>Tap the menu icon or the bottom bar to access Prayer Times and personal settings.</p>
           <ul>
             <li><b>Prayer Times:</b> View prayer times for your selected country and city.</li>
             <li><b>Alert Volume:</b> Adjust the alert volume (default: 5%).</li>
@@ -302,6 +355,79 @@
       </div>
     </div>
   </div>
-  </div>
+
+  <script>
+    (function () {
+      const tabBar = document.getElementById('appTabBar');
+      const navNext = document.getElementById('navNext');
+      if (navNext) {
+        navNext.addEventListener('click', () => document.getElementById('prayerOpen')?.click());
+        navNext.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            document.getElementById('prayerOpen')?.click();
+          }
+        });
+      }
+      if (!tabBar) return;
+
+      const tabs = [...tabBar.querySelectorAll('.tab-item')];
+      const setActive = (key) => tabs.forEach((b) => b.classList.toggle('active', b.dataset.tab === key));
+
+      const syncState = () => {
+        const prayerOpen = !document.getElementById('prayer')?.hidden;
+        const alarmOpen = !document.getElementById('alarm')?.hidden;
+        const sideOpen = document.body.classList.contains('side-open');
+        const soloOn = document.getElementById('qSolo')?.getAttribute('aria-pressed') === 'true';
+        if (prayerOpen) setActive('prayer');
+        else if (alarmOpen) setActive('adhan');
+        else if (sideOpen) setActive('menu');
+        else if (soloOn) setActive('solo');
+        else setActive('quran');
+      };
+
+      tabBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-item');
+        if (!btn) return;
+        const key = btn.dataset.tab;
+        const prayerEl = document.getElementById('prayer');
+        const alarmEl = document.getElementById('alarm');
+        const closeSheets = () => {
+          if (prayerEl && !prayerEl.hidden) document.getElementById('prayerClose')?.click();
+          if (alarmEl && !alarmEl.hidden) document.getElementById('alarmClose')?.click();
+          if (document.body.classList.contains('side-open')) document.getElementById('menu')?.click();
+        };
+
+        if (key === 'quran') {
+          closeSheets();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (key === 'solo') {
+          closeSheets();
+          document.getElementById('qSolo')?.click();
+        } else if (key === 'prayer') {
+          if (alarmEl && !alarmEl.hidden) document.getElementById('alarmClose')?.click();
+          if (prayerEl && prayerEl.hidden) document.getElementById('prayerOpen')?.click();
+          else document.getElementById('prayerClose')?.click();
+        } else if (key === 'adhan') {
+          if (prayerEl && !prayerEl.hidden) document.getElementById('prayerClose')?.click();
+          if (alarmEl && alarmEl.hidden) document.getElementById('alarmOpen')?.click();
+          else document.getElementById('alarmClose')?.click();
+        } else if (key === 'menu') {
+          if (prayerEl && !prayerEl.hidden) document.getElementById('prayerClose')?.click();
+          if (alarmEl && !alarmEl.hidden) document.getElementById('alarmClose')?.click();
+          document.getElementById('menu')?.click();
+        }
+        setTimeout(syncState, 30);
+      });
+
+      const obs = new MutationObserver(syncState);
+      ['prayer', 'alarm', 'qSolo'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, { attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
+      });
+      obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      window.addEventListener('DOMContentLoaded', syncState);
+    })();
+  </script>
 </body>
 </html>
