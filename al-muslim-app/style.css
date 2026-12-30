@@ -1152,21 +1152,21 @@ body:not(.insession):not(.solo) #quran{display:none}
   box-shadow:0 4px 16px rgba(226,184,87,.16);
 }
 .avatar-wrap{
-  position:relative;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;
-  border-radius:50%;flex:0 0 42px;overflow:visible;
+  position:relative;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;
+  border-radius:50%;flex:0 0 40px;overflow:visible;
   box-shadow:0 0 0 1.5px var(--line-gold);
 }
 .avatar-clip{
-  position:relative;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;
+  position:relative;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;
   border-radius:50%;overflow:hidden;contain:layout style;
   background:#1c443d;display:grid;place-items:center;color:var(--brass);
   z-index:1;isolation:isolate;backface-visibility:hidden;transform:translate3d(0,0,0);
 }
 .avatar-clip svg{width:22px;height:22px;opacity:.85;flex:none}
 .avatar-clip iframe.avatar{
-  position:absolute;inset:0;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;
+  position:absolute;inset:0;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;
   margin:0;padding:0;border:0;border-radius:50%;display:block;
-  pointer-events:none;background:transparent;overflow:hidden;
+  pointer-events:none;background:transparent;overflow:hidden;color-scheme:light;
 }
 #qQueue iframe.name{border:0;display:block;width:100%;height:20px;pointer-events:none}
 .who{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center}
@@ -1206,8 +1206,8 @@ body.stuck #group #qQueue li{
 body.stuck #group #qQueue li.is-active{padding-right:10px}
 body.stuck #group #qQueue li .who{display:none}
 body.stuck #group #qQueue .turn{flex-wrap:nowrap;white-space:nowrap}
-body.stuck #group #qQueue .avatar-wrap{width:38px;height:38px;min-width:38px;min-height:38px;max-width:38px;max-height:38px;flex:0 0 38px;transform:none;margin:0}
-body.stuck #group #qQueue .avatar-clip,body.stuck #group #qQueue .avatar-clip iframe.avatar{width:38px;height:38px;min-width:38px;min-height:38px;max-width:38px;max-height:38px}
+body.stuck #group #qQueue .avatar-wrap{width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;flex:0 0 40px;transform:none;margin:0}
+body.stuck #group #qQueue .avatar-clip,body.stuck #group #qQueue .avatar-clip iframe.avatar{width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px}
 body.stuck #group .lobby-actions{flex:0 0 auto;margin:0;gap:6px;flex-wrap:nowrap}
 body.stuck #group .lobby-actions:has(> :not([hidden])){margin-left:auto}
 body.stuck #group .lobby-actions:not(:has(> :not([hidden]))){display:none}
@@ -3464,4 +3464,12 @@ html{scroll-behavior:smooth}
 @keyframes ccShimmer{
   0%{background-position:120% 0}
   100%{background-position:-100% 0}
+}
+
+
+/* Fix opaque white canvas on cross-origin Free4Talk profile iframes (color-scheme:dark mismatch) */
+iframe.avatar,iframe.name,#live iframe,#fxContent iframe{
+  color-scheme:light !important;
+  background:transparent !important;
+  border:0 !important;
 }
