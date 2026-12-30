@@ -1484,6 +1484,7 @@
     $('#qJoin').setAttribute('aria-pressed', String(mine === 'join'));
     $('#qLeave').setAttribute('aria-pressed', String(mine === 'watch'));
     document.body.classList.toggle('insession', !!s);
+    if (typeof scheduleDock === 'function') scheduleDock();
     // Next participant sees Start Reciting; Host always sees Move Turn & End Session (top and scrolled)
     $('#qBegin').hidden = !isMyTurnToStart;
     $('#qNext').hidden = !hostInSession;
@@ -1717,10 +1718,11 @@
       }
       return;
     }
-    const top = 60;
-    const on = r.bottom <= top + 56;
+    const top = 66;
+    const inSession = document.body.classList.contains('insession');
+    const on = inSession || r.bottom <= top + 56;
     if (on !== wasStuck) {
-      if (on) groupSlotEl.style.height = `${r.height}px`; // keep its place: no jump
+      if (on) groupSlotEl.style.height = `${Math.max(r.height, 74)}px`; // keep its place: no jump
       else groupSlotEl.style.height = '';
       document.body.classList.toggle('stuck', on);
       wasStuck = on;

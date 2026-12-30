@@ -3473,3 +3473,66 @@ iframe.avatar,iframe.name,#live iframe,#fxContent iframe{
   background:transparent !important;
   border:0 !important;
 }
+
+
+/* v174: Static Topbar (Next Prayer Remaining Time always visible) + Static Active Reciter & Participant Bar */
+body.header-hidden #topbar{
+  transform:translateX(-50%) !important;
+  opacity:1 !important;
+  pointer-events:auto !important;
+}
+#navNext{
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  flex-shrink:0;
+}
+#navLeft{
+  min-width:62px;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+body.stuck #group{
+  position:fixed !important;
+  top:66px !important;
+  z-index:11 !important;
+  margin:0 !important;
+  border-radius:16px !important;
+  padding:6px 10px !important;
+  background:rgba(9,24,21,.94) !important;
+  backdrop-filter:blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%) !important;
+  border:1px solid var(--line-gold) !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.48) !important;
+  overflow:visible !important;
+}
+@media(max-width:899px){
+  body.stuck #group{
+    top:60px !important;
+    padding:5px 8px !important;
+  }
+}
+body.stuck #group #qQueue{
+  padding:8px 6px !important;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  align-items:center !important;
+}
+body.stuck #group #qQueue li{
+  min-height:52px;
+  padding:5px 8px !important;
+}
+body.stuck #group #qQueue li.is-active{
+  padding-right:12px !important;
+  border-color:var(--brass) !important;
+  box-shadow:0 0 0 1px var(--brass),0 4px 14px rgba(34,197,94,.22) !important;
+}
+body.stuck #group #qQueue .turn{
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:5px !important;
+  font-size:13px !important;
+  font-weight:700 !important;
+  color:var(--brass) !important;
+  font-variant-numeric:tabular-nums !important;
+}
