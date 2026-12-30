@@ -216,9 +216,40 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
 
+  const TZ_ALIAS = {
+    'Asia/Dacca': 'Asia/Dhaka',
+    'Asia/Calcutta': 'Asia/Kolkata',
+    'Asia/Saigon': 'Asia/Ho_Chi_Minh',
+    'Asia/Katmandu': 'Asia/Kathmandu',
+    'Asia/Rangoon': 'Asia/Yangon',
+    'Asia/Ujung_Pandang': 'Asia/Makassar',
+    'Europe/Kiev': 'Europe/Kyiv',
+    'US/Eastern': 'America/New_York',
+    'US/Central': 'America/Chicago',
+    'US/Pacific': 'America/Los_Angeles',
+    'Canada/Eastern': 'America/Toronto',
+    'Canada/Pacific': 'America/Vancouver',
+    'Australia/ACT': 'Australia/Sydney'
+  };
+  function detectByTimezone() {
+    try {
+      const raw = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (!raw) return null;
+      const tz = TZ_ALIAS[raw] || raw;
+      for (const c of COUNTRIES) {
+        const hit = c.cities.find((ct) => ct.tz === tz);
+        if (hit) return { country: c.id, cityId: hit.id, method: c.m, school: c.s, tz };
+      }
+    } catch {}
+    return null;
+  }
+
+  const savedSettings = store.get('nt:settings', {});
+  const autoTz = !savedSettings.manualLoc ? detectByTimezone() : null;
   const S = Object.assign(
-    { lang:'en', country:'PK', cityId:'Islamabad', method:1, school:1, alerts:false, alertsSince:0, alertVol:0.05, prayerVol:0.10, volVer:2, custom:null },
-    store.get('nt:settings', {})
+    { lang:'en', country:'PK', cityId:'Islamabad', method:1, school:1, alerts:false, alertsSince:0, alertVol:0.05, prayerVol:0.10, volVer:2, custom:null, manualLoc:false },
+    savedSettings,
+    autoTz ? { country: autoTz.country, cityId: autoTz.cityId, method: autoTz.method, school: autoTz.school, custom: null } : {}
   );
   S.lang = 'en'; // English only
   if (S.volVer !== 2) { S.alertVol = 0.05; S.prayerVol = 0.10; S.volVer = 2; }
@@ -233,6 +264,7 @@
   const T2 = () => TEXT[S.lang === 'ur' ? 'en' : 'ur'];
 
   let place = null, today = null, tomorrow = null, loadedYmd = null, usedCache = false, retryTimer = null;
+  window.amPlace = () => place;
   let audioCtx = null, master = null, toastTimer = null;
   let displayMode = 'NORMAL'; // Free4Talk DISPLAY_MODE: NORMAL | MINIMIZED (MINIMIZED => all audio muted)
   const isMinimized = () => displayMode === 'MINIMIZED';
@@ -387,14 +419,32 @@
         <time>${fmt(today.times[n])}</time>
       </li>`).join('');
 
-    // arc skeleton
+    // Professional Islamic solar arc with glow fill, horizon line, and prayer labels
     const f = (t) => (t - today.times.Fajr) / (today.times.Isha - today.times.Fajr);
-    const dots = PRAYERS.map((n) => { const p = pt(f(today.times[n])); return `<circle class="dot" data-n="${n}" cx="${p.x}" cy="${p.y}" r="6"/>`; }).join('');
+    const dots = PRAYERS.map((n, i) => {
+      const p = pt(f(today.times[n]));
+      const lx = Number(p.x) + (i === 0 ? 4 : i === 4 ? -4 : 0);
+      const ly = Number(p.y) + (i === 0 || i === 4 ? 17 : -11);
+      return `<circle class="dot" data-n="${n}" cx="${p.x}" cy="${p.y}" r="5.5"/><text class="arc-lbl" x="${lx}" y="${ly}" text-anchor="middle">${n}</text>`;
+    }).join('');
     $('#arc').innerHTML = `
+      <defs>
+        <linearGradient id="arcFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e2b857" stop-opacity=".22"/>
+          <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="arcStroke" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#10b981"/>
+          <stop offset="55%" stop-color="#e2b857"/>
+          <stop offset="100%" stop-color="#f7e2a8"/>
+        </linearGradient>
+      </defs>
+      <path d="M30 118 A150 96 0 0 1 330 118 Z" fill="url(#arcFill)"/>
+      <line x1="18" y1="118" x2="342" y2="118" stroke="rgba(255,255,255,.14)" stroke-width="1" stroke-dasharray="3 4"/>
       <path class="track" d="M30 118 A150 96 0 0 1 330 118" fill="none" stroke-width="3" stroke-linecap="round"/>
-      <path id="prog" class="prog" d="M30 118 A150 96 0 0 1 330 118" fill="none" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1"/>
+      <path id="prog" class="prog" d="M30 118 A150 96 0 0 1 330 118" fill="none" stroke="url(#arcStroke)" stroke-width="3.6" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1"/>
       ${dots}
-      <circle id="sun" class="sun" cx="30" cy="118" r="9"/>`;
+      <circle id="sun" class="sun" cx="30" cy="118" r="8.5"/>`;
   }
 
   function pt(f) {
@@ -736,13 +786,22 @@
 
   $('#country').addEventListener('change', (e) => {
     S.country = e.target.value;
+    S.manualLoc = true;
     const c = countryObj();
     if (c) { S.method = c.m; S.school = c.s; S.cityId = c.cities[0].id; syncMethodUI(); }
     save(); fillCities(); load();
   });
   $('#city').addEventListener('change', (e) => {
     if (e.target.value === '__search') { fillCities(); openSearch(); return; }
-    S.cityId = e.target.value; save(); closeSearch(); load();
+    S.cityId = e.target.value; S.manualLoc = true; save(); closeSearch(); load();
+  });
+  $('#autoLoc')?.addEventListener('click', () => {
+    const tzHit = detectByTimezone();
+    if (!tzHit) { showToast(T().locFail); return; }
+    S.country = tzHit.country; S.cityId = tzHit.cityId; S.method = tzHit.method; S.school = tzHit.school;
+    S.custom = null; S.manualLoc = false;
+    save(); fillCountries(); fillCities(); syncMethodUI(); closeSearch(); load();
+    showToast(`Detected: ${tzHit.cityId}`);
   });
   $('#q').addEventListener('input', () => {
     clearTimeout(qTimer);
@@ -761,7 +820,7 @@
       label: [r.name, r.country].filter(Boolean).join(', '),
       lat: r.latitude, lng: r.longitude, tz: r.timezone || null
     };
-    S.cityId = 'custom';
+    S.cityId = 'custom'; S.manualLoc = true;
     if (known) { S.country = known.id; S.method = known.m; S.school = known.s; syncMethodUI(); }
     else S.country = 'OTHER';
     save(); fillCountries(); fillCities(); closeSearch(); load();
@@ -822,6 +881,7 @@
     if (mode !== 'NORMAL' && mode !== 'MINIMIZED') return;
     displayMode = mode;
     Object.values(players).forEach((p) => { p.muted = isMinimized(); }); // MINIMIZED => mute ALL audio (spec)
+    if (isMinimized()) { try { window.speechSynthesis?.cancel(); } catch {} }
     if (master) master.gain.value = isMinimized() ? 0 : S.alertVol;
     window.amMute?.(isMinimized()); window.amMuteWord?.(isMinimized());
   }
@@ -844,7 +904,30 @@
   // Set to your deployed quran-proxy.js URL. The API secret stays on the proxy, never here.
   const QURAN_PROXY = '';
   // The room OWNER holds the session; guests send requests, the owner broadcasts snapshots. No Quran text is ever sent.
-  const Q = { s: null, end: 0, beat: 0, chapters: [], cache: new Map(), surah: 1, ayah: 1, translator: '', shown: '', guide: { open: true, y: 0 } };
+  const Q = { s: null, end: 0, beat: 0, chapters: [], cache: new Map(), surah: 1, ayah: 1, translator: '', shown: '', guide: { open: false, y: 0 }, view: 'home' };
+  let hostSyncedId = '', helloRetryTimer = 0, helloTries = 0, lastHostView = '';
+  window.amHostView = (v) => {
+    if (!v || !embedded || !isOwner()) return;
+    if (Q.view === v) return;
+    Q.view = v;
+    broadcast();
+  };
+  function updateSyncPill() {
+    const pill = $('#hostSyncPill');
+    if (!pill) return;
+    if (!embedded || myId() === 'local') { pill.hidden = true; return; }
+    pill.hidden = false;
+    if (isOwner()) {
+      pill.textContent = 'Host · Live';
+      pill.dataset.state = 'host';
+    } else if (ownerId() && hostSyncedId === ownerId()) {
+      pill.textContent = 'Host Synced';
+      pill.dataset.state = 'synced';
+    } else {
+      pill.textContent = 'Syncing…';
+      pill.dataset.state = 'syncing';
+    }
+  }
   const myId = () => f4t.me && f4t.me.id;
   const isOwner = () => !!f4t.me && f4t.me.role === 'OWNER';
   const ownerId = () => (isOwner() ? myId() : (f4t.participants.find((p) => p.role === 'OWNER') || {}).id);
@@ -896,7 +979,7 @@
   }
   function broadcast() {
     Q.beat = Date.now();
-    post(f4t.participants.map((p) => p.id).filter((id) => id !== myId()).join('|'), { t: 'STATE', s: snapshot(), l: Q.lobby || {}, g: Q.guide });
+    post(f4t.participants.map((p) => p.id).filter((id) => id !== myId()).join('|'), { t: 'STATE', s: snapshot(), l: Q.lobby || {}, g: Q.guide, v: Q.view });
   }
   function newTurn(i) { const s = Q.s; s.turn = i % s.queue.length; s.n += 1; s.running = false; s.marks = []; s.see = null; if (s.au) s.au.on = false; } // waits for Start
   function apply(from, a, v) { // owner only
@@ -964,7 +1047,7 @@
     if (host) post(host, { t: 'REQ', a, v });
   }
   function onQuranMsg(from, d) {
-    if (!d || d.app !== 'asq' || !f4t.participants.some((p) => p.id === from)) return;
+    if (!d || d.app !== 'asq' || !from) return;
     if (isOwner()) {
       if (d.t === 'HELLO') {
         if (Q.s && Q.s.picked && Q.s.picked[from] === 'join' && !Q.s.queue.includes(from)) {
@@ -972,16 +1055,35 @@
           broadcast();
           renderQuran();
         } else {
-          post(from, { t: 'STATE', s: snapshot(), l: Q.lobby || {}, g: Q.guide });
+          post(from, { t: 'STATE', s: snapshot(), l: Q.lobby || {}, g: Q.guide, v: Q.view });
         }
+        return;
       }
+      if (!f4t.participants.some((p) => p.id === from)) return;
       if (d.t === 'REQ') apply(from, d.a, d.v || {});
-    } else if (d.t === 'STATE' && from === ownerId()) {
+    } else if (d.t === 'STATE' && (from === ownerId() || !ownerId())) {
+      hostSyncedId = from;
+      clearTimeout(helloRetryTimer);
+      helloRetryTimer = 0;
+      helloTries = 0;
       const rang = Q.s && d.s && d.s.up > Q.s.up;
       Q.lobby = d.l || {};
       if (d.g && typeof d.g === 'object') Q.guide = { open: !!d.g.open, y: Number(d.g.y) || 0 };
-      Q.s = d.s; if (d.s) { Q.end = Date.now() + d.s.left; if (d.s.au) d.s.au.at = Date.now(); }
+      Q.s = d.s;
+      if (d.s) {
+        Q.end = Date.now() + d.s.left;
+        if (d.s.au) d.s.au.at = Date.now();
+        window.amExitHome?.('group', true);
+      } else if (d.v && d.v !== lastHostView) {
+        lastHostView = d.v;
+        Q.view = d.v;
+        if (d.v === 'home') window.amGoHome?.(true);
+        else if (d.v === 'solo' || d.v === 'recite') window.amExitHome?.('solo', true);
+        else if (d.v === 'group') window.amExitHome?.('group', true);
+        else if (d.v === 'hadith') window.amExitHome?.('hadith', true);
+      }
       if (rang) timeUp();
+      updateSyncPill();
       renderGuide();
       renderQuran();
     }
@@ -991,6 +1093,9 @@
       Object.keys(Q.lobby || {}).forEach((id) => { if (!f4t.participants.some((p) => p.id === id)) delete Q.lobby[id]; });
     }
     if (isOwner()) { // also covers a guest being promoted to OWNER
+      hostSyncedId = myId() || '';
+      clearTimeout(helloRetryTimer);
+      helloRetryTimer = 0;
       if (Q.s) {
         const online = new Set(f4t.participants.map((p) => p.id));
         drop((id) => id === myId() || online.has(id));
@@ -1002,10 +1107,32 @@
         }
       }
       broadcast();
-    } else if (!ownerId()) Q.s = null;
+    } else {
+      const host = ownerId();
+      if (!host) {
+        Q.s = null;
+        hostSyncedId = '';
+      } else if (hostSyncedId !== host) {
+        helloOwner();
+      }
+    }
+    updateSyncPill();
+    renderGuide();
     renderQuran();
   }
-  const helloOwner = () => { if (!isOwner()) post(ownerId(), { t: 'HELLO' }); };
+  const helloOwner = () => {
+    if (isOwner()) return;
+    const host = ownerId();
+    if (!host) return;
+    post(host, { t: 'HELLO' });
+    clearTimeout(helloRetryTimer);
+    if (hostSyncedId !== host && helloTries < 4) {
+      helloTries += 1;
+      helloRetryTimer = setTimeout(() => {
+        if (!isOwner() && ownerId() && hostSyncedId !== ownerId()) helloOwner();
+      }, helloTries * 1500);
+    }
+  };
   function qTick() {
     const s = Q.s;
     if (!s) return;
@@ -1063,8 +1190,9 @@
   const pageBox = (p) => $(`#qText .pg[data-p="${p}"]`);
   function markNow() {
     const k = Q.s ? `${Q.s.surah}:${Q.s.ayah}` : `${Q.surah}:${Q.ayah}`;
-    const picked = !!(Q.s ? Q.s.pick : Q.pick); // nothing is highlighted until someone taps a word
-    document.querySelectorAll('#qText [data-k]').forEach((e) => e.classList.toggle('now', picked && e.dataset.k === k));
+    const picked = !!(Q.s ? Q.s.pick : Q.pick);
+    document.querySelectorAll('#qText .now').forEach((e) => { if (!picked || e.dataset.k !== k) e.classList.remove('now'); });
+    if (picked) document.querySelectorAll(`#qText [data-k="${k}"]`).forEach((e) => e.classList.add('now'));
   }
   // Active Surah: whichever line crosses the middle of the screen, first in reading order.
   const inView = new Set();
@@ -1095,9 +1223,8 @@
   try { setView(localStorage.getItem('am:view') === '2'); } catch { setView(false); }
   /* page text is kept in memory and on the device, so a page is downloaded only once */
   const pages = new Map();
-  const inFlight = new Map(); // page -> AbortController for off-screen cancellation
   const visiblePages = new Set();
-  let prefetchTimer = null;
+  let prefetchTimer = null, hydrateTimer = null;
   function pagePath(p, lang = pref.lang) {
     const tr = lang === 'en' ? '&translations=20' : lang === 'ur' && Q.urdu ? `&translations=${Q.urdu}` : '';
     return `/verses/by_page/${p}?mushaf=5&words=true&word_fields=text_qpc_hafs,page_number${tr}&per_page=50`;
@@ -1105,30 +1232,46 @@
   function pageData(p, { high = false, lang = pref.lang } = {}) {
     const path = pagePath(p, lang);
     if (!pages.has(path)) {
-      const ac = new AbortController();
-      inFlight.set(path, ac);
       pages.set(path, (async () => {
         const id = `https://quran.cache${path}`;
         let store;
         try { store = await caches.open('am-quran-v1'); const hit = await store.match(id); if (hit) return await hit.json(); } catch {}
-        if (ac.signal.aborted) throw new DOMException('Aborted', 'AbortError');
-        const opts = { signal: ac.signal };
+        const opts = {};
         try { opts.priority = high ? 'high' : 'low'; } catch {}
         const d = await qGet(path, false, opts);
         try { if (store) await store.put(id, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } })); } catch {}
         return d;
-      })().finally(() => { inFlight.delete(path); }).catch((e) => { pages.delete(path); throw e; }));
+      })().catch((e) => { pages.delete(path); throw e; }));
     }
     return pages.get(path);
   }
   function schedulePrefetch(centerPage) {
     clearTimeout(prefetchTimer);
     prefetchTimer = setTimeout(() => {
-      [centerPage + 1, centerPage + 2, centerPage - 1, centerPage + 3, centerPage - 2]
+      [centerPage + 1, centerPage + 2, centerPage + 3, centerPage - 1, centerPage + 4, centerPage + 5, centerPage - 2, centerPage + 6]
         .filter((n) => n >= 1 && n <= 604)
         .forEach((n) => pageData(n, { high: false }).catch(() => {}));
-    }, 220);
+    }, 60);
   }
+  function hydrateVisiblePages() {
+    if (document.body.classList.contains('on-home')) return;
+    const qBox = $('#qText');
+    if (!qBox || !qBox.children.length) return;
+    const topBuf = -1200, botBuf = innerHeight + 1600;
+    for (let i = 0; i < qBox.children.length; i++) {
+      const pg = qBox.children[i];
+      const r = pg.getBoundingClientRect();
+      if (r.bottom < topBuf) continue;
+      if (r.top > botBuf) break;
+      if (!pg.classList.contains('ready') || (pref.lang !== 'ar' && pg.dataset.lang !== pref.lang)) {
+        fillPage(pg, true);
+      }
+    }
+  }
+  addEventListener('scroll', () => {
+    clearTimeout(hydrateTimer);
+    hydrateTimer = setTimeout(hydrateVisiblePages, 90);
+  }, { passive: true });
   function fillPage(box, high = true) {
     const lang = pref.lang;
     if (box.classList.contains('ready') && (lang === 'ar' || box.dataset.lang === lang)) return Promise.resolve();
@@ -1218,7 +1361,7 @@
     const wPos = word.dataset.w ? Number(word.dataset.w) : 0;
     if (Q.s && reader() !== myId() && wPos) act('mark', { w: `${key}:${wPos}` });
     else goTo(s, n, true);
-    if (wPos) window.amWord?.(s, n, wPos, word.textContent);
+    if (wPos) window.amWord?.(s, n, wPos, word.textContent, word);
   });
   const versePageCache = new Map();
   async function pageForVerse(key) {
@@ -1248,10 +1391,8 @@
         }
       } else {
         visiblePages.delete(elPg);
-        const ac = inFlight.get(pagePath(p));
-        if (ac) { ac.abort(); inFlight.delete(pagePath(p)); }
       }
-    }), { rootMargin: '600px 0px' });
+    }), { rootMargin: '1800px 0px' });
     const frag = document.createDocumentFragment();
     for (let i = 1; i <= 604; i++) {
       const d = el('article', 'pg', `Loading Page ${i}…`);
@@ -1261,6 +1402,17 @@
     box.replaceChildren(frag);
     [...box.children].forEach((d) => io.observe(d));
   }
+  window.amWarmQuran = () => {
+    loadChapters().then(() => {
+      if (!basmala) {
+        qGet('/verses/by_key/1:1?fields=text_qpc_hafs', true)
+          .then((d) => { basmala = d.verse.text_qpc_hafs.replace(/[\s\u00a0]*[\u0660-\u0669\u06F0-\u06F9]+\s*$/, ''); })
+          .catch(() => {});
+      }
+      [1, 2, 3, 4].forEach((p) => pageData(p, { high: false }).catch(() => {}));
+    }).catch(() => {});
+  };
+  window.amHydratePages = hydrateVisiblePages;
   async function renderText() {
     const n = Q.s ? Q.s.surah : Q.surah, a = Q.s ? Q.s.ayah : Q.ayah;
     const key = `${n}:${a}`;
@@ -1448,6 +1600,7 @@
   async function syncToHostTarget(target) {
     hostTarget = target;
     if (isTypingOrKeyboard()) return; // keep viewport completely still while typing or mobile keyboard is open
+    window.amExitHome?.('group');
     try {
       const hasFrac = target.p && typeof target.f === 'number' && Number.isFinite(target.f);
       if (hasFrac) {
@@ -1552,7 +1705,19 @@
   function dockBar() {
     dockRaf = 0;
     const r = groupSlotEl.getBoundingClientRect();
-    const top = (innerWidth < 900 || document.body.classList.contains('noside')) ? 48 : 0;
+    if (document.body.classList.contains('on-home') || document.body.classList.contains('solo') || r.width === 0) {
+      if (wasStuck || groupSlotEl.style.height || lastDockLeft || lastDockWidth) {
+        groupSlotEl.style.height = '';
+        groupEl.style.left = '';
+        groupEl.style.width = '';
+        lastDockLeft = '';
+        lastDockWidth = '';
+        document.body.classList.remove('stuck');
+        wasStuck = false;
+      }
+      return;
+    }
+    const top = 60;
     const on = r.bottom <= top + 56;
     if (on !== wasStuck) {
       if (on) groupSlotEl.style.height = `${r.height}px`; // keep its place: no jump
@@ -1565,6 +1730,7 @@
     if (left !== lastDockLeft) { groupEl.style.left = left; lastDockLeft = left; }
     if (width !== lastDockWidth) { groupEl.style.width = width; lastDockWidth = width; }
   }
+  window.amResetDock = dockBar;
   const scheduleDock = () => { if (!dockRaf) dockRaf = requestAnimationFrame(dockBar); };
   addEventListener('scroll', scheduleDock, { passive: true });
   addEventListener('resize', scheduleDock, { passive: true });
@@ -1727,7 +1893,7 @@
     renderQuran();
   };
   $('#qNext').onclick = () => { if (Q.s && isOwner()) act('next', { n: Q.s.n }); };
-  $('#qSurah').onchange = (e) => selectSurah(Number(e.target.value));
+  $('#qSurah').onchange = (e) => { window.amExitHome?.('solo'); selectSurah(Number(e.target.value)); };
   /* Reading settings: saved on this device */
   const pref = { lang: 'ar', theme: 'cream', size: 100 };
   try { Object.assign(pref, JSON.parse(localStorage.getItem('am:read'))); } catch {}
@@ -1752,11 +1918,10 @@
   applyPref();
 
   const drawer = (open) => {
-    const wide = matchMedia('(min-width:900px)').matches;
-    document.body.classList.toggle(wide ? 'noside' : 'side-open', wide ? !open : open);
-    $('#menu').setAttribute('aria-expanded', open);
+    document.body.classList.toggle('side-open', open);
+    $('#menu').setAttribute('aria-expanded', String(open));
   };
-  $('#menu').onclick = () => drawer(matchMedia('(min-width:900px)').matches ? document.body.classList.contains('noside') : !document.body.classList.contains('side-open'));
+  $('#menu').onclick = () => drawer(!document.body.classList.contains('side-open'));
   $('#shade').onclick = () => drawer(false);
   ['#prayerOpen', '#alarmOpen'].forEach((id) => $(id).addEventListener('click', () => document.body.classList.remove('side-open')));
   $('#qFind').oninput = async (e) => {
@@ -1767,6 +1932,7 @@
       b.onclick = () => {
         $('#qFind').value = ''; $('#qHits').replaceChildren();
         document.body.classList.remove('side-open');
+        window.amExitHome?.('solo');
         Q.shown = '-'; // scroll even if this Surah is already the selected one
         selectSurah(c.id);
       };
@@ -1778,7 +1944,8 @@
     if (started) return;
     started = true;
     load();
-    renderQuran(); // Group Quran is the home screen
+    renderQuran();
+    setTimeout(() => { if (!document.body.classList.contains('ios-locked') && !document.body.classList.contains('ios-unlocking')) window.amWarmQuran?.(); }, 4500);
     // A worker timer is throttled much less than a page timer in background tabs.
     try {
       const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 1000)'])));
@@ -1800,21 +1967,23 @@
   applyLang();                                          // static UI only; data loading waits for READY
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
-  /* ---------- User Manual (visible to all, controlled ONLY by Host) ---------- */
+  /* ---------- Rules / User Manual (opens via Rules button; Host syncs when Host opens) ---------- */
   const guideEl = $('#guide'), guideBtn = $('#guideBtn'), guideOk = $('#guideOk'), guideNote = $('#guideHostNote');
   const guideScroll = guideEl?.querySelector('.guide-scroll');
   const canControlGuide = () => !embedded || myId() === 'local' || isOwner();
-  let guideScrollTimer = 0, lastGuideY = -1;
+  let guideScrollTimer = 0, lastGuideY = -1, localRulesOpen = false;
   function renderGuide() {
-    if (!guideEl || !guideBtn) return;
+    if (!guideEl) return;
     const canCtrl = canControlGuide();
-    guideEl.hidden = !Q.guide.open;
-    guideBtn.hidden = !canCtrl || Q.guide.open;
-    if (guideOk) guideOk.hidden = !canCtrl;
-    if (guideNote) guideNote.hidden = canCtrl;
+    const hostForced = !canCtrl && Q.guide.open;
+    const isOpen = canCtrl ? Q.guide.open : (Q.guide.open || localRulesOpen);
+    guideEl.hidden = !isOpen;
+    if (guideBtn) guideBtn.hidden = isOpen;
+    if (guideOk) guideOk.hidden = hostForced;
+    if (guideNote) guideNote.hidden = !hostForced;
     if (guideScroll) {
-      guideScroll.classList.toggle('locked', !canCtrl);
-      if (!canCtrl && Q.guide.open) {
+      guideScroll.classList.toggle('locked', hostForced);
+      if (hostForced) {
         const max = Math.max(0, guideScroll.scrollHeight - guideScroll.clientHeight);
         const targetTop = Math.round(max * (Q.guide.y || 0));
         if (Math.abs(guideScroll.scrollTop - targetTop) >= 3) {
@@ -1824,21 +1993,34 @@
     }
   }
   const openGuide = () => {
-    if (!canControlGuide()) return;
-    Q.guide = { open: true, y: 0 };
-    if (guideScroll) guideScroll.scrollTop = 0;
-    lastGuideY = 0;
-    renderGuide();
-    if (embedded && isOwner()) broadcast();
+    if (canControlGuide()) {
+      Q.guide = { open: true, y: 0 };
+      if (guideScroll) guideScroll.scrollTop = 0;
+      lastGuideY = 0;
+      renderGuide();
+      if (embedded && isOwner()) broadcast();
+    } else {
+      localRulesOpen = true;
+      if (guideScroll) guideScroll.scrollTop = 0;
+      renderGuide();
+    }
   };
   const closeGuide = () => {
-    if (!canControlGuide()) return;
-    Q.guide = { open: false, y: 0 };
-    renderGuide();
-    if (embedded && isOwner()) broadcast();
+    if (canControlGuide()) {
+      Q.guide = { open: false, y: 0 };
+      renderGuide();
+      if (embedded && isOwner()) broadcast();
+    } else if (!Q.guide.open) {
+      localRulesOpen = false;
+      renderGuide();
+    }
   };
+  window.amOpenRules = openGuide;
+  window.amCloseRules = closeGuide;
   if (guideOk) guideOk.onclick = closeGuide;
   if (guideBtn) guideBtn.onclick = openGuide;
+  if (guideEl) guideEl.onclick = (e) => { if (e.target.id === 'guide') closeGuide(); };
+  document.querySelectorAll('[data-open-rules]').forEach((b) => b.addEventListener('click', openGuide));
   if (guideScroll) {
     guideScroll.addEventListener('scroll', () => {
       if (!canControlGuide() || !Q.guide.open) return;

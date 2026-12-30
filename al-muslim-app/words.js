@@ -47,11 +47,11 @@
 
   const box = document.createElement('div');
   box.id = 'wp'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Word meaning');
-  box.innerHTML = `<div class="wh" title="Drag to move. Double tap to dock right."><span>⠿ Word</span><button id="wpX" class="chip" type="button" aria-label="Close">×</button></div>
+  box.innerHTML = `<div class="wh" title="Drag to move"><span>✦ Word Options</span><span id="wpRef" class="wp-ref"></span><button id="wpX" class="chip" type="button" aria-label="Close">×</button></div>
     <b id="wpWord" lang="ar" dir="rtl"></b><p id="wpMean" aria-live="polite" dir="ltr"></p>
-    <div class="wr"><select id="wpRec" aria-label="Reciter">${Object.entries(RECITERS).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select>
+    <div class="wr wp-acts"><button id="wpOne" class="chip" type="button">▶ Word</button><button id="wpAyah" class="chip" type="button">▶ Ayah</button><button id="wpStop" class="chip" type="button">■ Stop</button><button id="wpCopy" class="chip" type="button">Copy</button></div>
+    <div class="wr wp-sels"><select id="wpRec" aria-label="Reciter">${Object.entries(RECITERS).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select>
     <select id="wpSpeed" aria-label="Speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option></select></div>
-    <div class="wr"><button id="wpOne" class="chip" type="button">▶ Play Word</button><button id="wpAyah" class="chip" type="button">▶ Play Ayah</button><button id="wpStop" class="chip" type="button">■ Stop</button></div>
     <p id="wpNote" role="status"></p>`;
   document.body.append(box);
 
@@ -165,39 +165,61 @@
     }
   }
 
-  /* Docked as a right sidebar until the user drags it; position is remembered */
-  let pos = null, grip = null;
-  try { pos = JSON.parse(localStorage.getItem('am:wpos')); } catch {}
-  function place() {
-    box.classList.toggle('float', !!pos);
-    document.body.classList.toggle('wp-dock', !pos && !box.hidden);
-    if (!pos) { box.style.left = box.style.top = ''; return; }
-    box.style.left = `${Math.max(0, Math.min(pos.x, innerWidth - box.offsetWidth))}px`;
-    box.style.top = `${Math.max(0, Math.min(pos.y, innerHeight - box.offsetHeight))}px`;
+  /* Anchored Liquid Glass Popover right on the clicked word (draggable too) */
+  let pos = null, grip = null, activeWordEl = null;
+  function placeAtWord(targetEl) {
+    box.classList.add('float');
+    document.body.classList.remove('wp-dock');
+    const padX = 12, padY = 12;
+    const bw = box.offsetWidth || 276;
+    const bh = box.offsetHeight || 220;
+    if (targetEl && targetEl.getBoundingClientRect) {
+      const r = targetEl.getBoundingClientRect();
+      let left = r.left + r.width / 2 - bw / 2;
+      left = Math.max(padX, Math.min(left, innerWidth - bw - padX));
+      let top = r.top - bh - 12;
+      if (top < 62) top = r.bottom + 12;
+      top = Math.max(padY, Math.min(top, innerHeight - bh - padY));
+      pos = { x: Math.round(left), y: Math.round(top) };
+    } else if (!pos) {
+      pos = { x: Math.round((innerWidth - bw) / 2), y: Math.round(Math.max(70, (innerHeight - bh) / 2)) };
+    }
+    box.style.left = `${Math.max(padX, Math.min(pos.x, innerWidth - bw - padX))}px`;
+    box.style.top = `${Math.max(padY, Math.min(pos.y, innerHeight - bh - padY))}px`;
   }
-  const keep = () => { try { localStorage.setItem('am:wpos', JSON.stringify(pos)); } catch {} };
   const head = box.querySelector('.wh');
   head.onpointerdown = (e) => {
     if (e.target.closest('button')) return;
     const r = box.getBoundingClientRect();
-    grip = { dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY };
+    grip = { dx: e.clientX - r.left, dy: e.clientY - r.top };
     head.setPointerCapture(e.pointerId);
   };
   head.onpointermove = (e) => {
-    if (!grip || (!pos && Math.hypot(e.clientX - grip.x, e.clientY - grip.y) < 5)) return;
+    if (!grip) return;
     pos = { x: e.clientX - grip.dx, y: e.clientY - grip.dy };
-    place();
+    placeAtWord(null);
   };
-  head.onpointerup = head.onpointercancel = () => { if (grip) keep(); grip = null; };
-  head.ondblclick = () => { pos = null; keep(); place(); };
-  addEventListener('resize', () => { if (!box.hidden) place(); }, { passive: true });
+  head.onpointerup = head.onpointercancel = () => { grip = null; };
+  addEventListener('resize', () => { if (!box.hidden) placeAtWord(activeWordEl); }, { passive: true });
 
-  window.amWord = (s, a, p, text) => {
+  const clearWordHl = () => {
+    if (activeWordEl) { activeWordEl.classList.remove('w-active'); activeWordEl = null; }
+  };
+  const close = () => { stop(); clearWordHl(); box.hidden = true; document.body.classList.remove('wp-dock'); };
+
+  window.amWord = (s, a, p, text, targetEl) => {
     stop(); note('');
-    cur = { s, a, p, wordAudio: '' };
+    clearWordHl();
+    cur = { s, a, p, text, wordAudio: '' };
     wordEl.textContent = text;
+    const refEl = $('#wpRef');
+    if (refEl) refEl.textContent = `${s}:${a}`;
+    if (targetEl) { activeWordEl = targetEl; activeWordEl.classList.add('w-active'); }
     box.hidden = false;
-    place();
+    box.classList.remove('wp-pop');
+    void box.offsetWidth;
+    box.classList.add('wp-pop');
+    placeAtWord(targetEl);
     meaning();
     track(reciter, s, a, p).catch(() => {}); // warm up
   };
@@ -208,7 +230,16 @@
   $('#wpOne').onclick = () => play('word');
   $('#wpAyah').onclick = () => play('ayah');
   $('#wpStop').onclick = () => { stop(); note(''); };
-  const close = () => { stop(); box.hidden = true; document.body.classList.remove('wp-dock'); };
+  $('#wpCopy').onclick = async () => {
+    if (!cur) return;
+    const str = `${cur.text} — ${meanEl.textContent} (${cur.s}:${cur.a})`;
+    try { await navigator.clipboard.writeText(str); note('Copied!'); setTimeout(() => { if (noteEl.textContent === 'Copied!') note(''); }, 1200); } catch { note('Copy unavailable'); }
+  };
   $('#wpX').onclick = close;
+  document.addEventListener('pointerdown', (e) => {
+    if (box.hidden) return;
+    if (e.target.closest('#wp') || e.target.closest('#qText span[data-k]')) return;
+    close();
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
 })();

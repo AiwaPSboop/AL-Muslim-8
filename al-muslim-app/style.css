@@ -1,283 +1,1170 @@
 :root{
-  --bg:#0F2623;
-  --surface:#163631;
-  --line:#2A524B;
-  --text:#EFE6D0;
-  --dim:#93ADA4;
-  --brass:#D4A64A;
-  --ink:#10201D;
-  --radius:10px;
+  color-scheme:dark;
+  --bg:#071513;
+  --bg-elev:#0d211e;
+  --surface:rgba(20,49,44,.72);
+  --surface-strong:#14312c;
+  --glass:rgba(12,31,28,.76);
+  --glass-hi:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.09);
+  --line-gold:rgba(226,184,87,.28);
+  --text:#f3ecda;
+  --dim:#8faea4;
+  --brass:#e2b857;
+  --brass-soft:rgba(226,184,87,.16);
+  --emerald:#22c55e;
+  --ink:#091815;
+  --radius:16px;
+  --radius-sm:12px;
+  --radius-pill:999px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --shadow-sm:0 4px 14px rgba(0,0,0,.28);
+  --shadow-md:0 12px 32px rgba(0,0,0,.44);
+  --shadow-lg:0 22px 54px rgba(0,0,0,.58);
 }
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);overscroll-behavior:none}
-body{font-family:'Instrument Sans',system-ui,sans-serif;font-size:13px;line-height:1.5;min-height:100vh;min-height:100dvh}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.32) #071513}
+}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:5px;height:5px;background:#071513}
+html::-webkit-scrollbar-button,body::-webkit-scrollbar-button,*::-webkit-scrollbar-button{display:none;width:0;height:0}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track,*::-webkit-scrollbar-track{background:#071513}
+html::-webkit-scrollbar-corner,body::-webkit-scrollbar-corner,*::-webkit-scrollbar-corner{background:#071513}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb{
+  background:rgba(255,255,255,.28);
+  border-radius:999px;
+}
+html::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:hover{
+  background:rgba(255,255,255,.55);
+}
+html::-webkit-scrollbar-thumb:active,body::-webkit-scrollbar-thumb:active,*::-webkit-scrollbar-thumb:active{
+  background:rgba(255,255,255,.82);
+}
+@media(max-width:899px){
+  html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:3px;height:3px}
+}
+html,body{
+  margin:0;
+  background:
+    radial-gradient(120% 70% at 15% -15%,rgba(34,118,96,.42),transparent 58%),
+    radial-gradient(90% 60% at 92% 4%,rgba(226,184,87,.14),transparent 55%),
+    radial-gradient(80% 60% at 50% 105%,rgba(16,74,64,.30),transparent 60%),
+    var(--bg);
+  color:var(--text);
+  overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Instrument Sans',system-ui,sans-serif;
+  font-size:13.5px;
+  line-height:1.5;
+  min-height:100vh;
+  min-height:100dvh;
+}
 html[lang=ur] body{font-family:'Noto Nastaliq Urdu','Instrument Sans',serif;line-height:2}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 
-.app{max-width:664px;margin:0 auto;padding:12px 16px 32px}
+.app{max-width:680px;margin:0 auto;padding:14px 14px 40px}
 
-/* top bar inside prayer sheet */
-.top{display:flex;flex-direction:column;gap:8px}
-.row{display:flex;align-items:center;gap:6px}
+/* Native-style inputs & selects */
+.top{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:8px}
 .row select{flex:1;min-width:0}
 select{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:7px 10px;min-height:38px;max-width:100%;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:9px 12px;
+  min-height:42px;
+  max-width:100%;
+  box-shadow:inset 0 1px 0 var(--glass-hi);
+  transition:border-color .18s var(--ease),background .18s var(--ease);
 }
+select:focus{border-color:var(--brass)}
+
+/* Tactile iOS-style buttons & chips */
 .icon-btn,.chip{
-  background:#16363199;border:1px solid #d4a64a77;border-radius:8px;
-  color:var(--text);cursor:pointer;min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  padding:6px 11px;font-family:'Instrument Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:.01em;line-height:1.2;
-  transition:background .15s,border-color .15s,transform .1s;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  color:var(--text);
+  cursor:pointer;
+  min-width:38px;
+  min-height:38px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:7px 13px;
+  font-family:-apple-system,BlinkMacSystemFont,'Instrument Sans',sans-serif;
+  font-weight:600;
+  font-size:12.5px;
+  letter-spacing:-.005em;
+  line-height:1.2;
+  box-shadow:inset 0 1px 0 var(--glass-hi);
+  transition:background .18s var(--ease),border-color .18s var(--ease),transform .14s var(--ease),box-shadow .18s var(--ease);
 }
-.icon-btn{padding:0;width:36px;height:36px;display:grid;place-items:center}
-.icon-btn svg{width:16px;height:16px}
-.icon-btn:hover,.chip:hover{background:var(--surface);border-color:var(--brass)}
-.chip:active{transform:scale(.98)}
-.chip.primary{background:var(--brass);color:var(--ink);border-color:var(--brass)}
-.chip.primary:hover{background:#e0b55d;border-color:#e0b55d}
-.chip.danger{background:#7f2626cc;border-color:#d97373;color:#fff5f5}
-.chip.danger:hover{background:#9b2f2f;border-color:#f09595}
-.mode-pill{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border-radius:8px;background:#163631;border:1px solid var(--brass);color:var(--brass);font-size:12px;font-weight:700;white-space:nowrap}
-.icon-btn[aria-expanded=true]{border-color:var(--brass);color:var(--brass)}
-option{background:var(--bg);color:var(--text)}
+.icon-btn{
+  padding:0;width:36px;height:36px;min-width:36px;min-height:36px;
+  border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.07);
+}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn:hover,.chip:hover{background:rgba(28,67,60,.88);border-color:var(--line-gold)}
+.icon-btn:active,.chip:active{transform:scale(.95)}
+.chip.primary{
+  background:linear-gradient(180deg,#edd07a,var(--brass));
+  color:var(--ink);
+  border-color:rgba(255,244,209,.45);
+  box-shadow:0 4px 14px rgba(226,184,87,.26),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.chip.primary:hover{filter:brightness(1.06)}
 
-/* settings */
-.settings{margin-top:10px;border:1px solid var(--line);border-radius:var(--radius);padding:6px 14px}
+/* Floating iOS 27 Liquid Glass Quran Zoom Pill (A+ / % / A-) */
+.zoom-pill{
+  position:fixed;right:16px;bottom:calc(146px + env(safe-area-inset-bottom,0px));z-index:13;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:4px;border-radius:999px;
+  background:linear-gradient(165deg,rgba(20,54,47,.84),rgba(8,23,20,.90));
+  backdrop-filter:blur(26px) saturate(210%);-webkit-backdrop-filter:blur(26px) saturate(210%);
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:0 12px 28px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.26);
+  transition:opacity .24s var(--ease),transform .18s var(--ease),bottom .24s var(--ease);
+}
+body.header-hidden .zoom-pill{
+  transform:translateX(calc(100% + 24px));
+  opacity:0;pointer-events:none;
+}
+body.header-hidden #jump{
+  transform:translateX(calc(100% + 24px));
+  opacity:0;pointer-events:none;
+}
+.zoom-pill:hover,.zoom-pill:focus-within{opacity:1!important}
+.zoom-pill button{
+  width:38px;height:36px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(255,255,255,.08);color:#fff6df;
+  font-size:13px;font-weight:700;display:grid;place-items:center;
+  transition:background .16s var(--ease),color .16s var(--ease),transform .12s var(--ease);
+}
+.zoom-pill button:hover:not(:disabled){background:rgba(226,184,87,.24);color:#ffe9aa}
+.zoom-pill button:active:not(:disabled){transform:scale(.90)}
+.zoom-pill button:disabled{opacity:.35;cursor:not-allowed}
+.zoom-pill span{
+  font-size:10px;font-weight:700;color:var(--brass);
+  font-variant-numeric:tabular-nums;padding:1px 0;user-select:none;
+}
+body.wp-dock .zoom-pill{right:198px}
+@media(min-width:900px){
+  .zoom-pill{bottom:136px}
+}
+@media(max-width:899px){
+  .zoom-pill{right:10px;bottom:calc(126px + env(safe-area-inset-bottom,0px));padding:3px}
+  .zoom-pill button{width:32px;height:30px;font-size:11.5px}
+}
+
+/* Final Authoritative Separation & GPU Performance Optimizations (v140) */
+#qText .pg{
+  contain:layout style;
+  content-visibility:auto;
+  contain-intrinsic-size:auto 580px;
+}
+#topbar,#side,#appTabBar,#homeDock,.sheet,.modal,#wp.float{
+  backdrop-filter:blur(10px) saturate(155%)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(155%)!important;
+}
+/* Zero-overdraw performance: static cards & inner modal boxes use crisp translucent gradients without GPU blur passes */
+.sheet-in,.modal .box,#jump,.zoom-pill,.reader-head,.home-prayer-hero,.prayer-tracker,.daily-verse,.qibla-card,.desk-quick{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+
+/* Full-Height Extending Prayer Hero on Home Screen (fills space cleanly to footer dock) */
+body.on-home .app{
+  min-height:100dvh;
+  display:flex;flex-direction:column;
+}
+body.on-home #homeScreen{
+  flex:1;min-height:0;
+  display:flex;flex-direction:column;gap:10px;
+}
+body.on-home .home-prayer-hero{
+  flex:1;min-height:220px;
+  justify-content:space-between;
+  padding:16px 18px;
+}
+body.on-home .hph-mid{flex:1;align-items:center}
+body.on-home .hph-arc-wrap{max-width:300px}
+body.on-home .hph-arc-wrap svg{max-height:108px}
+body.on-home .hp-item{padding:11px 6px}
+body.on-home .hp-t{font-size:14.5px}
+@media(max-width:640px){
+  body.on-home .home-prayer-hero{padding:14px 12px}
+  body.on-home .hph-arc-wrap{max-width:210px}
+  body.on-home .hph-arc-wrap svg{max-height:78px}
+  body.on-home .hp-item{padding:9px 2px}
+  body.on-home .hp-t{font-size:12px}
+}
+
+/* iOS 27 Quran Mode Picker Popup (#quranModeModal) */
+#quranModeModal,#prayerModeModal{z-index:34}
+#quranModeModal:not([hidden]),#prayerModeModal:not([hidden]){animation:iosFadeIn .22s var(--ease) both}
+#quranModeModal:not([hidden]) .box,#prayerModeModal:not([hidden]) .box{animation:iosModalIn .32s var(--ease) both}
+.qm-box{width:min(92vw,400px)!important;padding:14px 16px 18px!important}
+.qm-choices{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.qm-card{
+  cursor:pointer;width:100%;text-align:left;
+  display:flex;align-items:center;gap:14px;
+  padding:12px 14px;border-radius:20px;
+  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 8px 22px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.22);
+  color:var(--text);
+  transition:transform .16s var(--ease),background .18s var(--ease),border-color .18s var(--ease);
+}
+.qm-card:hover{
+  background:linear-gradient(155deg,rgba(226,184,87,.18),rgba(16,185,129,.12));
+  border-color:rgba(226,184,87,.52);
+  transform:translateY(-2px);
+}
+.qm-card:active{transform:scale(.97)}
+.qm-ico{
+  width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none;
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 6px 16px rgba(0,0,0,.38);
+}
+.qm-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.qm-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.qm-copy strong{font-size:15.5px;font-weight:700;color:#fff8e5;line-height:1.2}
+.qm-copy small{font-size:11.5px;color:#a8c7bc;line-height:1.3}
+.qm-chev{font-size:22px;color:var(--brass);flex:none;transition:transform .16s var(--ease)}
+.qm-card:hover .qm-chev{transform:translateX(3px)}
+#jump{
+  width:42px;height:42px;right:16px;
+  bottom:calc(22px + env(safe-area-inset-bottom,0px))!important;
+}
+.zoom-pill{
+  right:16px!important;
+  bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+}
+@media(max-width:899px){
+  body.on-home #homeBtn{width:28px;padding:0}
+  #group{padding:10px 10px 12px;margin:2px auto 8px}
+  #group summary{font-size:16px}
+  .lobby-steps{padding:6px 6px;gap:4px;margin:4px 0 8px}
+  .lstep{font-size:10px;gap:4px}
+  .lstep b{width:17px;height:17px;font-size:9.5px}
+  .lstep-line{flex:0 1 12px}
+  #qInfo{padding:7px 10px;font-size:11.5px;margin:4px 0}
+  #jump{
+    width:40px;height:40px;right:10px;
+    bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;
+  }
+  .zoom-pill{
+    right:10px!important;
+    bottom:calc(126px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+.chip.danger{
+  background:rgba(185,48,48,.82);
+  border-color:rgba(255,154,154,.38);
+  color:#fff6f6;
+}
+.chip.danger:hover{background:rgba(205,56,56,.95)}
+.mode-pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:5px 11px;border-radius:var(--radius-pill);
+  background:var(--brass-soft);border:1px solid var(--line-gold);
+  color:var(--brass);font-size:12px;font-weight:700;white-space:nowrap;
+}
+.icon-btn[aria-expanded=true]{border-color:var(--brass);color:var(--brass);background:var(--brass-soft)}
+option{background:#0d211e;color:var(--text)}
+
+/* Grouped iOS Settings Cards */
+.settings{
+  margin-top:12px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:4px 14px;
+  box-shadow:inset 0 1px 0 var(--glass-hi);
+}
 .settings[hidden]{display:none}
-.settings label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.settings label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0}
 .settings label+label{border-top:1px solid var(--line)}
-.settings select{min-width:150px}
-.switch input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;flex:none}
-.switch input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--text);transition:inset-inline-start .2s}
-.switch input:checked{background:var(--brass)}
-.switch input:checked::after{inset-inline-start:21px;background:var(--ink)}
+.settings select{min-width:150px;min-height:36px;padding:6px 10px}
 
-/* volume slider */
-.vol-wrap{display:inline-flex;align-items:center;gap:6px;flex:1;justify-content:flex-end;min-width:0}
-.vol-wrap input[type=range]{width:100px;max-width:130px;accent-color:var(--brass);cursor:pointer;margin:0}
-.vol-wrap b{font-size:11px;min-width:30px;text-align:right;font-variant-numeric:tabular-nums;color:var(--brass)}
-#qPanel .vol-opt{flex-direction:column;align-items:stretch;gap:4px;padding-top:2px}
+/* Native iOS Toggle Switch */
+.switch input{
+  appearance:none;width:48px;height:28px;border-radius:999px;
+  background:rgba(255,255,255,.16);
+  position:relative;cursor:pointer;flex:none;
+  transition:background .24s var(--ease);
+}
+.switch input::after{
+  content:"";position:absolute;top:2px;inset-inline-start:2px;
+  width:24px;height:24px;border-radius:50%;
+  background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.35);
+  transition:inset-inline-start .24s var(--ease),transform .18s var(--ease);
+}
+.switch input:active::after{transform:scale(.94)}
+.switch input:checked{background:var(--emerald)}
+.switch input:checked::after{inset-inline-start:22px;background:#fff}
+
+/* Volume Sliders */
+.vol-wrap{display:inline-flex;align-items:center;gap:8px;flex:1 1 110px;justify-content:flex-end;min-width:0}
+.vol-wrap input[type=range]{flex:1 1 70px;min-width:64px;max-width:130px;width:auto;accent-color:var(--brass);cursor:pointer;margin:0}
+.vol-wrap b{font-size:11.5px;min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--brass)}
+#qPanel .vol-opt{flex-direction:column;align-items:stretch;gap:5px;padding-top:4px}
 #qPanel .vol-head{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%}
-#qPanel .vol-head b{font-size:11px;font-variant-numeric:tabular-nums;color:var(--brass)}
+#qPanel .vol-head b{font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--brass)}
 #qPanel .vol-opt input[type=range]{width:100%;max-width:none;accent-color:var(--brass);cursor:pointer;margin:0}
 
-/* hero */
-.hero{padding:22px 0 4px;text-align:center}
-.eyebrow{margin:0;color:var(--dim);font-size:11.5px}
-h1{margin:2px 0 0;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:28px;letter-spacing:-.01em;line-height:1.3}
+/* Prayer Hero Card */
+.hero{
+  margin-top:14px;
+  padding:20px 16px 10px;
+  text-align:center;
+  background:linear-gradient(180deg,rgba(25,62,55,.55),rgba(13,33,30,.55));
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow-sm);
+}
+.eyebrow{margin:0;color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+h1{margin:4px 0 0;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:30px;letter-spacing:-.015em;line-height:1.25;color:#fff7e2}
 html[lang=ur] h1{font-family:'Noto Nastaliq Urdu',serif;font-size:29.5px;line-height:1.9}
-.at{margin:6px 0 0;color:var(--dim)}
-.arc{margin:14px auto 0;max-width:360px}
+.at{margin:6px 0 0;color:var(--brass);font-weight:600;font-size:13.5px}
+.arc{margin:14px auto 0;max-width:340px}
 .arc svg{display:block;width:100%;height:auto;overflow:visible}
-.arc .track{stroke:var(--line)}
+.arc .track{stroke:rgba(255,255,255,.14)}
 .arc .prog{stroke:var(--brass)}
 .arc .dot{fill:var(--bg);stroke:var(--dim);stroke-width:2}
 .arc .dot.done{fill:var(--brass);stroke:var(--brass)}
-.arc .dot.next{stroke:var(--text);stroke-width:3}
+.arc .dot.next{stroke:#fff;stroke-width:3}
 .arc .sun{fill:var(--brass);stroke:var(--bg);stroke-width:3}
 .arc .sun.night{fill:var(--bg);stroke:var(--dim)}
 
-/* prayer list */
-.list{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line)}
+/* iOS Grouped Prayer List */
+.list{
+  list-style:none;margin:14px 0 0;padding:0;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+}
 .list li{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:10px 12px;border-bottom:1px solid var(--line);border-inline-start:3px solid transparent;
+  padding:13px 16px;
+  border-bottom:1px solid var(--line);
+  border-inline-start:3px solid transparent;
   transition:color .2s,background .2s;
 }
+.list li:last-child{border-bottom:0}
 .list .nm{display:flex;flex-direction:column;line-height:1.35}
 .list .p{font-size:15px;font-weight:600}
-.list time{font-variant-numeric:tabular-nums;font-size:15px;font-family:'Instrument Sans',sans-serif;direction:ltr}
-.list li.minor .p{font-size:12.5px;font-weight:400}
-.list li.minor{padding-block:5px}
+.list time{font-variant-numeric:tabular-nums;font-size:15px;font-family:-apple-system,BlinkMacSystemFont,'Instrument Sans',sans-serif;direction:ltr}
+.list li.minor .p{font-size:12.5px;font-weight:500;color:var(--dim)}
+.list li.minor{padding-block:8px;background:rgba(0,0,0,.12)}
 .list li.done{color:var(--dim)}
-.list li.done .p{font-weight:400}
-.list li.next{border-inline-start-color:var(--brass);background:linear-gradient(to var(--end,right),rgba(212,166,74,.14),transparent 70%)}
+.list li.done .p{font-weight:500}
+.list li.next{
+  border-inline-start-color:var(--brass);
+  background:linear-gradient(to var(--end,right),rgba(226,184,87,.18),transparent 78%);
+}
 html[dir=rtl] .list li.next{--end:left}
-.list li.next time{color:var(--brass);font-weight:600}
+.list li.next time{color:var(--brass);font-weight:700}
 
-.foot{margin-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--dim);font-size:11.5px}
+.foot{margin-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--dim);font-size:11.5px;padding:0 4px}
 .foot button{background:none;border:0;color:var(--brass);text-decoration:underline;cursor:pointer;padding:0}
 .foot .err{color:#f0a58f}
 
-/* toast */
+/* Native Pill Toast */
 .toast{
-  position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:340px;margin:0 auto;z-index:20;
-  background:var(--brass);color:var(--ink);border-radius:var(--radius);
-  padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:12.5px;line-height:1.35;
-  box-shadow:0 6px 20px rgba(0,0,0,.35);
-  animation:pop .2s ease-out;
+  position:fixed;inset-inline:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  max-width:360px;margin:0 auto;z-index:26;
+  background:rgba(226,184,87,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  color:var(--ink);border-radius:var(--radius-pill);
+  padding:10px 14px 10px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-weight:600;font-size:12.5px;line-height:1.35;
+  box-shadow:var(--shadow-md);
+  animation:pop .24s var(--ease);
 }
 .toast[hidden]{display:none}
-.toast button{background:none;border:0;font-size:18px;line-height:1;cursor:pointer;color:var(--ink);flex:none;min-width:28px;min-height:32px;padding:0}
+.toast button{background:none;border:0;font-size:18px;line-height:1;cursor:pointer;color:var(--ink);flex:none;min-width:28px;min-height:28px;padding:0}
 #toastText{flex:1;min-width:0;overflow-wrap:anywhere}
-.toast .stop{font-size:11.5px;font-weight:600;border-radius:6px;min-height:32px;padding:4px 10px;background:var(--ink);color:var(--brass);white-space:nowrap}
+.toast .stop{font-size:11.5px;font-weight:700;border-radius:999px;min-height:28px;padding:4px 12px;background:var(--ink);color:var(--brass);white-space:nowrap}
 .toast .stop[hidden]{display:none}
-@keyframes pop{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* city search */
-.search{margin-top:10px;border:1px solid var(--line);border-radius:var(--radius);padding:10px}
+/* City Search */
+.search{margin-top:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:var(--radius);padding:10px}
 .search[hidden]{display:none}
 .search input{
-  flex:1;min-width:0;min-height:38px;padding:7px 12px;background:var(--surface);
-  border:1px solid var(--line);border-radius:var(--radius);
+  flex:1;min-width:0;min-height:40px;padding:8px 14px;
+  background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:var(--radius-pill);
 }
 .search input::placeholder{color:var(--dim)}
-#results{list-style:none;margin:6px 0 0;padding:0}
+#results{list-style:none;margin:8px 0 0;padding:0}
 #results li{border-top:1px solid var(--line)}
 #results li:first-child{border-top:0}
 #results button{
-  width:100%;background:none;border:0;cursor:pointer;text-align:start;padding:9px 4px;
-  display:flex;flex-direction:column;line-height:1.4;
+  width:100%;background:none;border:0;cursor:pointer;text-align:start;
+  padding:10px 8px;border-radius:10px;display:flex;flex-direction:column;line-height:1.4;
 }
-#results button:hover{background:var(--surface)}
-#results button span{font-size:11px;color:var(--dim)}
-#results .note{padding:9px 4px;color:var(--dim);font-size:11.5px}
+#results button:hover{background:rgba(255,255,255,.06)}
+#results button span{font-size:11.5px;color:var(--dim)}
+#results .note{padding:9px 6px;color:var(--dim);font-size:11.5px}
 
-/* sound test buttons */
-.tests{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}
-.tests .chip{flex:1 1 90px;min-height:36px;padding:6px 8px;font-size:11.5px}
+/* Sound Test Buttons */
+.tests{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 6px;border-top:1px solid var(--line)}
+.tests .chip{flex:1 1 100px;min-height:40px;padding:8px 10px;font-size:12px;border-radius:var(--radius-sm)}
 .tests .chip.playing{background:var(--brass);border-color:var(--brass);color:var(--ink)}
 
-/* app header */
-.brand{display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
-.brand img{width:30px;height:30px;object-fit:contain;border-radius:6px}
-.app-title{margin:0;color:var(--brass);font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:25px;line-height:1.2;letter-spacing:.01em}
-.credit{margin:2px 0 8px;text-align:center;color:var(--dim);font-size:11px}
-.notice{margin:0 0 10px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--radius);color:var(--dim);font-size:11.5px;line-height:1.45;text-align:center}
-.notice.below{margin:10px 0 0}
+/* Compact Native App Header Brand Card */
+.brand-card{
+  display:flex;justify-content:center;margin:2px 0 10px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:11px;
+  padding:7px 16px 7px 9px;
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid var(--line);
+  border-radius:var(--radius-pill);
+  box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow-sm);
+}
+.brand-icon-wrap{
+  width:38px;height:38px;border-radius:11px;overflow:hidden;flex:none;
+  background:linear-gradient(145deg,#1c4a41,#0d2521);
+  border:1px solid var(--line-gold);
+  display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(0,0,0,.3);
+}
+.brand img{width:100%;height:100%;object-fit:cover;display:block}
+.brand-meta{display:flex;flex-direction:column;align-items:flex-start}
+.app-title{
+  margin:0;color:#fff6df;
+  font-family:'Fraunces',Georgia,serif;font-weight:600;
+  font-size:18px;line-height:1.15;letter-spacing:-.01em;
+}
+.credit{margin:1px 0 0;color:var(--dim);font-size:10.5px;line-height:1.2}
+
+.notice{
+  margin:0 0 10px;padding:10px 14px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);border-radius:var(--radius-sm);
+  color:var(--dim);font-size:12px;line-height:1.45;text-align:center;
+}
+.notice.below{margin:12px 0 0}
 .notice[hidden]{display:none}
-.notice.hint{color:var(--brass);border-color:var(--brass)}
+.notice.hint{color:var(--brass);border-color:var(--line-gold);background:var(--brass-soft)}
 .note{display:flex;align-items:flex-start;gap:8px;text-align:start}
 .note p{margin:0;flex:1;min-width:0}
 .note p.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note button{flex:none;background:none;border:0;padding:0;color:var(--brass);font-weight:600;font-size:inherit;cursor:pointer}
 
-/* Pinned Topbar & Next Prayer Timer (never scrolls away on desktop or mobile) */
-#topbar{
-  position:fixed;top:0;left:0;z-index:12;
-  height:48px;width:230px;padding:0 10px;
-  display:flex;align-items:center;gap:8px;
-  background:var(--bg);border-bottom:1px solid #d4a64a44;border-right:1px solid #d4a64a44;
+/* iOS 27 / macOS Floating Liquid Glass Back Pill (always available during Quran reading) */
+#iosBackBtn{
+  position:fixed;top:14px;left:14px;z-index:15;
+  height:40px;padding:0 14px 0 10px;
+  display:inline-flex;align-items:center;gap:4px;
+  background:linear-gradient(180deg,rgba(20,52,46,.82),rgba(9,25,22,.88));
+  backdrop-filter:blur(26px) saturate(210%);
+  -webkit-backdrop-filter:blur(26px) saturate(210%);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;
+  color:#fff6df;font-size:13px;font-weight:600;letter-spacing:-.01em;
+  cursor:pointer;
+  box-shadow:0 10px 26px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.24);
+  transition:opacity .24s var(--ease),transform .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease);
 }
-#menu{
-  cursor:pointer;background:var(--surface);border:1px solid #d4a64a88;border-radius:8px;
-  min-width:34px;height:34px;display:grid;place-items:center;font-size:15px;flex:none;
+#iosBackBtn:hover{
+  opacity:1!important;
+  background:rgba(226,184,87,.22);
+  border-color:rgba(226,184,87,.52);
+  color:#ffe9aa;
+  transform:translateX(-2px);
 }
-#menu:hover{border-color:var(--brass)}
-#navNext{
-  flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;
-  white-space:nowrap;font-size:12px;line-height:1.2;height:34px;padding:0 8px;
-  background:var(--surface);border:1px solid #d4a64a88;border-radius:8px;overflow:hidden;
+#iosBackBtn:active{transform:scale(.94)}
+#iosBackBtn[hidden],
+body.on-home #iosBackBtn{
+  display:none!important;
 }
-.nav-label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
-#navName{color:var(--brass);font-weight:700}
-#navLeft{font-weight:700;font-variant-numeric:tabular-nums}
+body.header-hidden #iosBackBtn{
+  opacity:.85;
+  transform:none;
+  pointer-events:auto;
+}
+body.solo .workspace-bar,
+body.in-session .workspace-bar{display:none!important}
+body.in-session #topbar,
+body.in-session #appTabBar{
+  opacity:.18;
+}
+body.in-session #topbar:hover,
+body.in-session #appTabBar:hover{
+  opacity:1;
+}
+@media(max-width:899px){
+  #iosBackBtn{top:10px;left:10px;height:36px;padding:0 11px 0 8px;font-size:12px}
+  body:not(.header-hidden) #iosBackBtn{display:none!important}
+  body.header-hidden:not(.on-home) #iosBackBtn{display:inline-flex!important}
+  body:not(.on-home):not(.header-hidden) #topbar{top:8px}
+}
 
-/* Sidebar: fixed header spacer + independent scrollable body so timer stays pinned */
-#side{
-  position:fixed;inset:0 auto 0 0;width:230px;z-index:10;
-  display:flex;flex-direction:column;overflow:hidden;
-  background:var(--bg);border-right:1px solid #d4a64a44;
+/* iOS 27 Compact Centered Floating Dynamic-Island Header (auto-hides on scroll down) */
+#topbar{
+  position:fixed;top:12px;left:50%;right:auto;z-index:13;
+  transform:translateX(-50%);
+  height:48px;width:fit-content;max-width:calc(100vw - 24px);padding:0 8px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,rgba(18,48,43,.80),rgba(9,25,22,.88));
+  backdrop-filter:blur(28px) saturate(210%);
+  -webkit-backdrop-filter:blur(28px) saturate(210%);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:999px;
+  box-shadow:0 12px 32px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.24);
+  transition:transform .28s var(--ease),opacity .24s var(--ease);
 }
-#sideHead{flex:none;height:48px}
+body.header-hidden #topbar{
+  transform:translate(-50%,calc(-100% - 22px));
+  opacity:0;
+  pointer-events:none;
+}
+.topbar-left,.topbar-right{display:flex;align-items:center;gap:6px;flex:none}
+#menu,#homeBtn{
+  cursor:pointer;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:var(--radius-pill);
+  min-width:34px;height:34px;padding:0 10px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  color:var(--text);font-size:12px;font-weight:600;flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  transition:background .18s var(--ease),border-color .18s var(--ease),transform .12s var(--ease);
+}
+#menu{padding:0;width:34px}
+#menu:hover,#homeBtn:hover{border-color:var(--line-gold);background:rgba(255,255,255,.14)}
+#menu:active,#homeBtn:active{transform:scale(.94)}
+body.on-home #homeBtn{background:rgba(226,184,87,.18);border-color:var(--line-gold);color:var(--brass)}
+#navNext{
+  flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;
+  white-space:nowrap;font-size:12px;line-height:1.2;height:34px;padding:0 13px;
+  background:rgba(255,255,255,.07);
+  border:1px solid var(--line-gold);
+  border-radius:var(--radius-pill);
+  overflow:hidden;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+  transition:background .18s var(--ease),transform .12s var(--ease);
+}
+#navNext:hover{background:rgba(226,184,87,.16)}
+#navNext:active{transform:scale(.97)}
+.nav-dot{
+  width:7px;height:7px;border-radius:50%;flex:none;
+  background:var(--emerald);
+  box-shadow:0 0 8px rgba(34,197,94,.8);
+}
+.nav-label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+#navName{color:var(--brass);font-weight:700}
+#navLeft{font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
+
+.rules-pill{
+  cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;
+  height:34px;padding:0 12px;border-radius:var(--radius-pill);
+  background:linear-gradient(180deg,rgba(237,208,122,.22),rgba(226,184,87,.12));
+  border:1px solid rgba(226,184,87,.42);
+  color:#f9e6b2;font-size:12px;font-weight:600;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  transition:background .18s var(--ease),transform .12s var(--ease),border-color .18s var(--ease);
+}
+.rules-pill:hover{background:rgba(226,184,87,.26);border-color:var(--brass)}
+.rules-pill:active{transform:scale(.95)}
+
+.sync-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  height:30px;padding:0 10px;border-radius:var(--radius-pill);
+  font-size:11px;font-weight:700;letter-spacing:.02em;
+  background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.42);color:#9bf4b8;
+  white-space:nowrap;
+}
+.sync-pill[hidden]{display:none}
+.sync-pill[data-state="host"]{background:rgba(226,184,87,.18);border-color:rgba(226,184,87,.48);color:#f7df9d}
+.sync-pill[data-state="syncing"]{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:var(--dim)}
+
+/* iOS 27 / macOS Slide-Over Floating Liquid Glass Sidebar (hidden by default; opens via menu button) */
+#side{
+  position:fixed;top:12px;left:12px;bottom:12px;width:min(84vw,300px);z-index:16;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg,rgba(14,39,35,.88),rgba(7,21,18,.94));
+  backdrop-filter:blur(32px) saturate(210%);
+  -webkit-backdrop-filter:blur(32px) saturate(210%);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:26px;
+  box-shadow:0 22px 54px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.22);
+  transform:translateX(calc(-100% - 24px));
+  transition:transform .28s var(--ease);
+}
+#shade{z-index:15}
+body.side-open #side{transform:none}
+body.side-open #shade{display:block}
+#sideHead{
+  flex:none;padding:14px 14px 10px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.side-brand{display:flex;align-items:center;gap:10px}
+.side-brand img{border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.side-brand-text{display:flex;flex-direction:column;min-width:0}
+.side-brand-text strong{font-family:'Fraunces',Georgia,serif;font-size:16px;font-weight:600;color:#fff6df;line-height:1.15}
+.side-brand-text span{font-size:11px;color:var(--dim)}
+.side-row-btn.active-nav{
+  background:rgba(226,184,87,.18)!important;
+  border-color:rgba(226,184,87,.44)!important;
+  color:#f9e6b2!important;
+}
 #sideBody{
   flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-  padding:10px 10px 20px;display:flex;flex-direction:column;gap:12px;
-  scrollbar-width:thin;scrollbar-color:#d4a64a55 transparent;
+  padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:14px;
 }
-#sideBody::-webkit-scrollbar{width:5px}
+#sideBody::-webkit-scrollbar{width:4px}
 #sideBody::-webkit-scrollbar-track{background:transparent}
-#sideBody::-webkit-scrollbar-thumb{background:#d4a64a55;border-radius:99px}
-.side-group{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid #2A524B88}
-.side-group:last-child{border-bottom:0;padding-bottom:0}
-.side-title{margin:0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
-#side .nav{display:flex;flex-direction:column;gap:6px;margin:0}
+#sideBody::-webkit-scrollbar-thumb{background:rgba(226,184,87,.35);border-radius:99px}
+
+.side-group{
+  display:flex;flex-direction:column;gap:8px;
+  padding:12px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+}
+.side-title{
+  margin:0 0 2px;font-size:10.5px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--dim);
+}
+#side .nav{display:flex;flex-direction:column;gap:7px;margin:0}
 #side .chip,#side select{width:100%}
 #side [hidden]{display:none!important}
-#side p{font-size:11px;margin:2px 0}
-#surahBox{display:flex;flex-direction:column;gap:6px}
-#qFind{width:100%;min-height:34px;padding:5px 10px;font-size:12px;background:var(--surface);border:1px solid #d4a64a77;border-radius:8px;color:var(--text)}
+#side p{font-size:11.5px;margin:2px 0}
+
+.side-row-btn{
+  justify-content:flex-start;padding:9px 12px;min-height:40px;
+}
+.side-row-btn svg{color:var(--brass);flex:none}
+.side-row-btn .chev{margin-left:auto;font-size:16px;color:var(--dim);line-height:1}
+
+#surahBox{display:flex;flex-direction:column;gap:8px}
+.search-field{position:relative;display:flex;align-items:center}
+.sf-icon{position:absolute;left:11px;color:var(--dim);pointer-events:none}
+#qFind{
+  width:100%;min-height:38px;padding:7px 12px 7px 32px;font-size:12.5px;
+  background:rgba(0,0,0,.24);border:1px solid var(--line);
+  border-radius:var(--radius-pill);color:var(--text);
+  transition:border-color .18s var(--ease);
+}
+#qFind:focus{border-color:var(--brass);outline:none}
 #qFind::placeholder{color:var(--dim)}
-#qHits{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
-#qHits .chip{justify-content:flex-start;text-align:left;min-height:30px;font-size:11.5px}
-#viewBox{display:flex;gap:6px}
-#viewBox .chip{flex:1;padding:6px 4px;font-size:11.5px}
-#viewBox [aria-pressed=true]{background:#d4a64a38;border-color:var(--brass);color:var(--brass)}
-#play{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-#side #pBtn{width:38px;min-width:38px;flex:none;padding:0}
-#play .recbtn{position:relative;flex:1;display:inline-flex;align-items:center;justify-content:center}
+#qHits{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#qHits .chip{justify-content:flex-start;text-align:left;min-height:34px;font-size:12px}
+
+/* iOS Segmented Control */
+#viewBox.ios-segment{
+  display:flex;gap:3px;padding:3px;
+  background:rgba(0,0,0,.28);
+  border:1px solid var(--line);
+  border-radius:11px;
+}
+#viewBox.ios-segment .chip{
+  flex:1;padding:6px 4px;min-height:32px;font-size:11.5px;
+  background:transparent;border:0;border-radius:8px;box-shadow:none;color:var(--dim);
+}
+#viewBox.ios-segment [aria-pressed=true]{
+  background:rgba(226,184,87,.22);color:var(--brass);
+  box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+#play{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#side #pBtn{width:40px;min-width:40px;flex:none;padding:0;border-radius:50%}
+#play .recbtn{position:relative;flex:1;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-pill)}
 #play .recbtn #pRec{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #play .recbtn:focus-within{outline:2px solid var(--brass);outline-offset:2px}
 #pInfo{font-size:11px;color:var(--dim);flex:1 1 100%}#pInfo:empty{display:none}
 #side #needTwo{flex:1 1 100%;color:var(--brass)}
 #pBtn:disabled{opacity:.45;cursor:not-allowed}
 
-/* Reading settings */
+/* Reading Settings */
 #qSet{
-  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
-  min-height:34px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;
-  background:var(--surface);color:var(--text);border:1px solid #d4a64a77;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+  min-height:38px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;
+  background:var(--surface);color:var(--text);
+  border:1px solid var(--line);border-radius:var(--radius-sm);
+  transition:border-color .18s var(--ease),color .18s var(--ease);
 }
-#qSet:hover,#qSet[aria-expanded=true]{border-color:var(--brass);color:var(--brass)}
-#qPanel{display:flex;flex-direction:column;gap:6px;padding:8px;background:#132f2b;border:1px solid var(--line);border-radius:8px}
-#qPanel .opt{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px}
-#side #qPanel select,#side #qPanel .chip{width:auto;flex:none;min-height:28px;padding:2px 8px;font-size:11.5px}
-#qPanel .sz{display:flex;gap:4px}
+#qSet:hover,#qSet[aria-expanded=true]{border-color:var(--line-gold);color:var(--brass)}
+#qPanel{
+  display:flex;flex-direction:column;gap:8px;padding:10px;
+  background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:var(--radius-sm);
+}
+#qPanel .opt{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
+#side #qPanel select,#side #qPanel .chip{width:auto;flex:none;min-height:30px;padding:3px 9px;font-size:11.5px}
+#qPanel .sz{display:flex;gap:5px}
 
-#shade{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9}
+#shade{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  z-index:10;
+}
+
+/* iOS 27 / macOS Floating Liquid Glass Dock (shown on both laptop & mobile) */
+#appTabBar{
+  display:grid;
+  position:fixed;
+  left:50%;right:auto;
+  transform:translateX(-50%);
+  bottom:calc(6px + env(safe-area-inset-bottom,0px));
+  z-index:14;
+  width:min(330px,calc(100vw - 20px));
+  padding:4px 6px;
+  overflow:visible;
+  background:linear-gradient(180deg,rgba(16,44,39,.86),rgba(8,22,20,.94));
+  backdrop-filter:blur(28px) saturate(210%);
+  -webkit-backdrop-filter:blur(28px) saturate(210%);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:22px;
+  box-shadow:0 12px 30px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.24);
+  grid-template-columns:repeat(5,1fr);
+  gap:2px;
+  transition:transform .32s var(--ease),opacity .26s var(--ease);
+}
+body.dock-hidden #appTabBar{
+  transform:translate(-50%,calc(100% + 26px));
+  opacity:0;
+  pointer-events:none;
+}
+#appTabBar .tab-item{
+  appearance:none;background:transparent;border:1px solid transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:4px 2px;border-radius:16px;
+  color:#dce8e2;font-size:9.5px;font-weight:700;letter-spacing:.01em;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+  cursor:pointer;
+  transition:color .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease),transform .16s var(--ease);
+}
+#appTabBar .tab-item:hover{color:#fff8e3;background:rgba(255,255,255,.07)}
+#appTabBar .tab-item:hover .tab-ico-wrap{transform:translateY(-2px) scale(1.08)}
+#appTabBar .tab-item:active{transform:scale(.92)}
+#appTabBar .tab-item.active{
+  color:#ffffff;
+  background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07));
+  border-color:rgba(255,255,255,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 16px rgba(0,0,0,.28);
+}
+#appTabBar .tab-ico-wrap{
+  width:24px;height:24px;border-radius:7px;overflow:hidden;display:block;
+  border:1px solid rgba(255,255,255,.26);
+  box-shadow:0 3px 8px rgba(0,0,0,.40);
+  transform-origin:center bottom;
+  will-change:transform;
+  transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .2s var(--ease),box-shadow .2s var(--ease);
+}
+#appTabBar .tab-ico-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+#appTabBar .tab-item.active .tab-ico-wrap{
+  transform:translateY(-2px) scale(1.06);
+  border-color:rgba(255,255,255,.55);
+  box-shadow:0 6px 16px rgba(0,0,0,.45);
+}
+
 @media(min-width:900px){
-  body{padding-left:230px}
-  body.noside{padding-left:0}
-  body.noside #side{display:none}
-  body.noside #topbar{width:100%;border-right:0}
-  body.noside #navNext{flex:0 1 auto;padding:0 12px}
-  body.noside .app{padding-top:58px}
+  .app{max-width:1080px;padding:70px 28px 64px}
+  #appTabBar{
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    left:10px;top:50%;bottom:auto;right:auto;
+    transform:translateY(-50%);
+    width:56px;max-width:none;
+    padding:6px 4px;border-radius:20px;
+  }
+  body.dock-hidden #appTabBar{
+    transform:translate(calc(-100% - 24px),-50%);
+    opacity:0;pointer-events:none;
+  }
+  #appTabBar .tab-item{
+    flex-direction:column;gap:2px;width:46px;min-width:0;
+    padding:4px 2px;border-radius:13px;
+    font-size:9px;white-space:nowrap;
+  }
+  #appTabBar .tab-ico-wrap{
+    width:24px;height:24px;border-radius:7px;
+    transform-origin:left center;
+  }
+  #appTabBar .tab-item:hover .tab-ico-wrap{border-color:rgba(255,255,255,.5);box-shadow:0 8px 18px rgba(0,0,0,.5)}
+  #appTabBar .tab-item.active .tab-ico-wrap{border-color:rgba(255,255,255,.55);transform:scale(1.06)}
+  #jump,#live,#liveRestore,.toast{bottom:20px}
+  .zoom-pill{bottom:78px}
+  body.in-session .app{padding-bottom:120px}
 }
 @media(max-width:899px){
-  #topbar{width:100%;border-right:0}
-  #navNext{flex:0 1 auto;padding:0 12px}
-  #side{transform:translateX(-100%);transition:transform .2s ease}
-  body.side-open #side{transform:none}
-  body.side-open #shade{display:block}
-  .app{padding:56px 6px 28px}
+  #topbar{
+    top:8px;left:50%;right:auto;
+    max-width:calc(100vw - 18px);
+    height:46px;padding:0 7px;
+    border-radius:999px;gap:6px;
+  }
+  .home-btn-label{display:none}
+  #homeBtn{width:34px;padding:0}
+  #navNext{padding:0 10px;font-size:11.5px;gap:5px}
+  .nav-label{display:none}
+  .rules-pill{padding:0 10px;font-size:11.5px}
+  .sync-pill{display:none}
+  #side{
+    top:0;left:0;bottom:0;
+    border-radius:0 28px 28px 0;
+  }
+  .app{padding:66px 12px calc(108px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 }
 
-/* Group Quran Lobby */
-#group{max-width:660px;margin:6px auto 4px;padding:8px 10px;background:#132f2b;border:1px solid #d4a64a44;border-radius:var(--radius);overflow-anchor:none}
-#group summary{list-style:none;font:600 20px Fraunces,serif;color:var(--brass);display:flex;gap:8px;align-items:center;justify-content:center;cursor:default;user-select:none}
+/* Home Screen, Group Lobby & Solo Mode Visibility */
+.workspace-bar{display:none!important}
+body.on-home #groupSlot,
+body.on-home #quran,
+body.on-home #jump,
+body.on-home #quranZoom,
+body.on-home #quranAudioBar,
+body.on-home #appTabBar{display:none!important}
+body:not(.solo):not(.in-session) #quranZoom,
+body:not(.solo):not(.in-session) #jump{display:none!important}
+@media(min-width:760px){
+  body.on-home{min-height:100dvh;overflow-y:auto}
+  body.on-home .app{
+    min-height:100dvh;max-width:980px;
+    padding:56px 18px 72px!important;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;
+  }
+  body.on-home #homeScreen{
+    width:100%;max-width:940px;margin:0 auto;gap:8px;
+  }
+  body.on-home #soundHint{width:100%;max-width:940px;margin:0 auto;padding:6px 12px;font-size:11.5px}
+  body.on-home .daily-verse{padding:8px 14px;border-radius:16px}
+  body.on-home .dv-head{margin-bottom:2px}
+  body.on-home .dv-badge{font-size:9.5px;padding:2px 8px}
+  body.on-home .dv-next{font-size:10px;padding:2px 8px}
+  body.on-home .dv-text{font-size:12.5px;line-height:1.3}
+  body.on-home .dv-ref{font-size:10.5px;margin-top:2px}
+  body.on-home .home-prayer-hero{padding:14px 16px 14px;gap:10px;border-radius:22px}
+  body.on-home .hph-dates{font-size:12px;font-weight:600;color:#b8d4ca}
+  body.on-home .hph-loc{padding:5px 12px;font-size:11.5px}
+  body.on-home .hph-mid{gap:14px}
+  body.on-home .hph-eyebrow{font-size:10.5px}
+  body.on-home .hph-name{font-size:28px}
+  body.on-home .hph-left{font-size:16px}
+  body.on-home .hph-arc-wrap{max-width:240px}
+  body.on-home .hph-arc-wrap svg{max-height:76px}
+  body.on-home .home-prayer-hero .home-prayers{padding:6px;gap:7px;border-radius:16px}
+  body.on-home .hp-item{padding:9px 6px;border-radius:12px;gap:3px}
+  body.on-home .hp-name{font-size:11px;color:#b8d4ca}
+  body.on-home .hp-t{font-size:14px;color:#ffffff}
+  body.on-home .prayer-tracker{
+    flex-direction:row;align-items:center;justify-content:space-between;
+    padding:8px 14px;gap:12px;border-radius:16px;
+  }
+  body.on-home .pt-sub{display:none}
+  body.on-home .pt-row{gap:8px}
+  body.on-home .pt-btn{flex-direction:row;gap:5px;padding:2px 4px}
+  body.on-home .pt-dot{width:24px;height:24px;font-size:12px}
+  body.on-home .pt-btn small{font-size:11px}
+  body.on-home .home-dock{
+    width:min(258px,calc(100vw - 24px));
+    padding:4px 6px;bottom:6px;border-radius:20px;
+  }
+  body.on-home .hd-ico{width:24px;height:24px;border-radius:7px}
+  body.on-home .hd-item{font-size:9.5px;gap:2px;padding:3px 2px;border-radius:13px}
+}
+body:not(.on-home) #homeScreen{display:none}
+body.solo #groupSlot{display:none!important}
+body.on-home #qSolo[aria-pressed="true"]{
+  background:rgba(255,255,255,.06)!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+  box-shadow:none!important;
+}
+
+/* Workspace Bar (inside active app) */
+.workspace-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  max-width:740px;margin:0 auto 12px;padding:12px 16px;
+  border-radius:22px;
+}
+.workspace-actions{display:flex;align-items:center;gap:8px;flex:none}
+.workspace-actions .chip{min-height:34px;padding:5px 13px;font-size:12px}
+
+/* iOS 27 App Launcher Home Screen */
+#homeScreen{
+  max-width:960px;margin:6px auto 0;
+  display:flex;flex-direction:column;gap:20px;
+}
+#homeScreen.page-anim .home-hero{
+  animation:iosPageIn .42s var(--ease) both;
+}
+#homeScreen.page-anim .home-prayers{
+  animation:iosPageIn .40s var(--ease) .05s both;
+}
+#homeScreen.page-anim .daily-verse{
+  animation:iosPageIn .40s var(--ease) .09s both;
+}
+#homeScreen.page-anim .home-section-label{
+  animation:iosPageIn .36s var(--ease) .12s both;
+}
+#homeScreen.page-anim .app-tile{
+  animation:iosTileIn .42s var(--ease) both;
+}
+#homeScreen.page-anim .app-tile:nth-child(1){animation-delay:.12s}
+#homeScreen.page-anim .app-tile:nth-child(2){animation-delay:.16s}
+#homeScreen.page-anim .app-tile:nth-child(3){animation-delay:.20s}
+#homeScreen.page-anim .app-tile:nth-child(4){animation-delay:.24s}
+#homeScreen.page-anim .app-tile:nth-child(5){animation-delay:.28s}
+#homeScreen.page-anim .app-tile:nth-child(6){animation-delay:.32s}
+
+/* Live 5-Prayer Times Strip on Home Page */
+.home-prayers{
+  cursor:pointer;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
+  padding:8px;border-radius:22px;
+  background:linear-gradient(160deg,rgba(16,44,39,.74),rgba(8,23,20,.84));
+  backdrop-filter:blur(26px) saturate(200%);-webkit-backdrop-filter:blur(26px) saturate(200%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 12px 30px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.20);
+  transition:border-color .18s var(--ease),transform .18s var(--ease);
+}
+.home-prayers:hover{border-color:rgba(226,184,87,.42);transform:translateY(-1px)}
+.hp-item{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:8px 6px;border-radius:15px;
+  background:rgba(255,255,255,.04);border:1px solid transparent;
+  transition:background .18s var(--ease),border-color .18s var(--ease);
+}
+.hp-name{font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.02em}
+.hp-t{font-size:13px;font-weight:700;color:#fff8e5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hp-item.is-done{opacity:.62}
+.hp-item.is-next{
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(16,185,129,.18));
+  border-color:rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 12px rgba(0,0,0,.24);
+}
+.hp-item.is-next .hp-name{color:#a7f3d0;font-weight:700}
+.hp-item.is-next .hp-t{color:#ffffff}
+@media(max-width:600px){
+  .home-prayers{gap:4px;padding:6px;border-radius:18px}
+  .hp-item{padding:6px 3px;border-radius:12px}
+  .hp-name{font-size:10px}
+  .hp-t{font-size:11px}
+}
+
+.page-anim{animation:iosPageIn .38s var(--ease) both}
+
+#prayer:not([hidden]){animation:iosFadeIn .26s var(--ease) both}
+#prayer:not([hidden]) .sheet-in{animation:iosSheetIn .38s var(--ease) both}
+#alarm:not([hidden]),#guide:not([hidden]){animation:iosFadeIn .24s var(--ease) both}
+#alarm:not([hidden]) .box,#guide:not([hidden]) .box{animation:iosModalIn .36s var(--ease) both}
+
+@keyframes iosFadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes iosPageIn{
+  from{opacity:0;transform:translateY(18px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+@keyframes iosTileIn{
+  from{opacity:0;transform:translateY(20px) scale(.94)}
+  to{opacity:1;transform:none}
+}
+@keyframes iosSheetIn{
+  0%{opacity:0;transform:translate3d(0,22px,0) scale(.94)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes iosModalIn{
+  0%{opacity:0;transform:translate3d(0,16px,0) scale(.93)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+
+.home-hero{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  padding:22px 24px;
+  background:linear-gradient(135deg,rgba(24,66,58,.72),rgba(10,29,26,.82));
+  backdrop-filter:blur(28px) saturate(210%);
+  -webkit-backdrop-filter:blur(28px) saturate(210%);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:30px;
+  box-shadow:0 20px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.24);
+}
+.home-hero-brand{display:flex;align-items:center;gap:16px;min-width:0}
+.home-app-badge{
+  width:68px;height:68px;border-radius:20px;flex:none;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(226,184,87,.28),rgba(16,52,45,.8));
+  border:1px solid rgba(226,184,87,.45);
+  box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.home-app-badge img{border-radius:14px}
+.home-hero-copy{min-width:0}
+.home-eyebrow{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--brass);margin-bottom:3px;
+}
+.home-title{
+  margin:0;font-family:'Fraunces',Georgia,serif;
+  font-size:clamp(24px,3.2vw,32px);font-weight:600;line-height:1.12;color:#fff8e5;
+}
+.home-credit{margin:4px 0 0;font-size:12.5px;color:var(--dim)}
+
+.home-prayer-widget{
+  cursor:pointer;text-align:left;
+  display:flex;flex-direction:column;gap:3px;
+  min-width:190px;padding:14px 18px;border-radius:22px;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(226,184,87,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20);
+  transition:transform .16s var(--ease),background .18s var(--ease),border-color .18s var(--ease);
+}
+.home-prayer-widget:hover{background:rgba(226,184,87,.14);border-color:var(--brass);transform:translateY(-2px)}
+.home-prayer-widget:active{transform:scale(.97)}
+.hpw-label{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+.home-prayer-widget strong{font-family:'Fraunces',Georgia,serif;font-size:20px;color:#fff6df;line-height:1.2}
+.hpw-time{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--brass)}
+
+.home-section-label{
+  margin:2px 6px -8px;font-size:11.5px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--dim);
+}
+
+.home-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+}
+.app-tile{
+  cursor:pointer;text-align:left;
+  display:flex;flex-direction:column;align-items:flex-start;gap:14px;
+  padding:20px;border-radius:28px;
+  background:linear-gradient(160deg,rgba(20,52,46,.72),rgba(10,27,24,.80));
+  backdrop-filter:blur(26px) saturate(200%);
+  -webkit-backdrop-filter:blur(26px) saturate(200%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 14px 34px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease);
+}
+.app-tile:hover{
+  transform:translateY(-4px);
+  border-color:rgba(226,184,87,.48);
+  box-shadow:0 22px 44px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.30);
+}
+.app-tile:active{transform:scale(.96)}
+
+.tile-icon{
+  width:64px;height:64px;border-radius:18px;
+  display:grid;place-items:center;flex:none;
+  overflow:hidden;position:relative;
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 12px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.34);
+}
+.tile-icon img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .25s var(--ease);
+}
+.app-tile:hover .tile-icon img{transform:scale(1.06)}
+.side-app-ico{
+  width:20px;height:20px;border-radius:6px;object-fit:cover;flex:none;
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+
+.tile-meta{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tile-meta strong{font-size:16px;font-weight:700;color:#fff7e3;line-height:1.2}
+.tile-meta small{font-size:12px;line-height:1.4;color:var(--dim)}
+
+@media(max-width:780px){
+  .home-hero{padding:18px;border-radius:26px}
+  .home-prayer-widget{width:100%;flex-direction:row;align-items:center;justify-content:space-between;padding:12px 16px}
+  .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .app-tile{padding:16px;border-radius:24px;gap:12px;align-items:center;text-align:center}
+  .tile-icon{width:54px;height:54px;border-radius:17px}
+  .tile-meta strong{font-size:14.5px}
+  .tile-meta small{font-size:11px}
+}
+
+/* Group Quran Lobby Card */
+#group{
+  max-width:660px;margin:6px auto 10px;padding:14px;
+  background:var(--glass);
+  backdrop-filter:blur(20px) saturate(165%);
+  -webkit-backdrop-filter:blur(20px) saturate(165%);
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:var(--shadow-sm),inset 0 1px 0 var(--glass-hi);
+  overflow-anchor:none;
+}
+#group summary{
+  list-style:none;font:600 18px 'Fraunces',serif;color:#fff6df;
+  display:flex;gap:9px;align-items:center;justify-content:center;
+  cursor:default;user-select:none;
+}
 #group summary::-webkit-details-marker{display:none}
 #group [hidden]{display:none!important}
 #group .q-wrap{padding:0}
 #group #qInfo,#group #qTotal{text-align:center;margin:6px 0;font-size:12px;color:var(--dim)}
-#group .lobby-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
-#group .lobby-actions>*{flex:1 1 92px;min-height:38px;padding:6px 10px;font-size:12.5px}
-#qJoin[aria-pressed=true],#qLeave[aria-pressed=true],#qSolo[aria-pressed=true]{background:var(--brass);color:var(--ink);border-color:var(--brass)}
+#group .lobby-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+#group .lobby-actions>*{flex:1 1 96px;min-height:42px;padding:8px 12px;font-size:13px;border-radius:13px}
+#qJoin[aria-pressed=true],#qLeave[aria-pressed=true],#qSolo[aria-pressed=true]{
+  background:linear-gradient(180deg,#edd07a,var(--brass));
+  color:var(--ink);border-color:rgba(255,244,209,.45);
+}
 body:not(.insession):not(.solo) #quran{display:none}
 
-/* Participants & Avatars (with reliable placeholder underneath iframe) */
-#qQueue{list-style:none;display:flex;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;gap:8px;margin:8px 0;padding:2px 0;-webkit-overflow-scrolling:touch}
-#qQueue li{
-  flex:0 0 108px;width:108px;display:flex;flex-direction:column;align-items:center;text-align:center;
-  gap:4px;padding:8px 6px;border:1px solid #d4a64a55;border-radius:10px;background:var(--bg);
+/* Participants & Avatars */
+#qQueue{
+  list-style:none;display:flex;flex-wrap:nowrap;justify-content:flex-start;
+  overflow-x:auto;overflow-y:hidden;gap:10px;margin:10px 0;padding:8px 6px;
+  -webkit-overflow-scrolling:touch;
 }
-#qQueue li.now{border-color:var(--brass);background:var(--surface);box-shadow:0 0 0 1px var(--brass)}
+#qQueue::-webkit-scrollbar{height:4px;width:0}
+#qQueue::-webkit-scrollbar-track{background:transparent}
+#qQueue::-webkit-scrollbar-thumb{background:rgba(226,184,87,.35);border-radius:99px}
+#qQueue li:first-child{margin-left:auto}
+#qQueue li:last-child{margin-right:auto}
+#qQueue li{
+  flex:0 0 110px;width:110px;display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:5px;padding:10px 7px;
+  border:1px solid var(--line);border-radius:16px;
+  background:rgba(255,255,255,.04);
+  box-shadow:inset 0 1px 0 var(--glass-hi);
+  transition:border-color .2s var(--ease),background .2s var(--ease);
+}
+#qQueue li.now{
+  border-color:var(--brass);
+  background:rgba(226,184,87,.12);
+  box-shadow:0 4px 16px rgba(226,184,87,.16);
+}
 .avatar-wrap{
-  position:relative;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;
-  border-radius:50%;flex:0 0 40px;overflow:visible;
-  box-shadow:0 0 0 1.5px #d4a64a88;
+  position:relative;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;
+  border-radius:50%;flex:0 0 42px;overflow:visible;
+  box-shadow:0 0 0 1.5px var(--line-gold);
 }
 .avatar-clip{
-  position:relative;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;
+  position:relative;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;
   border-radius:50%;overflow:hidden;contain:layout style;
   background:#1c443d;display:grid;place-items:center;color:var(--brass);
   z-index:1;isolation:isolate;backface-visibility:hidden;transform:translate3d(0,0,0);
 }
 .avatar-clip svg{width:22px;height:22px;opacity:.85;flex:none}
 .avatar-clip iframe.avatar{
-  position:absolute;inset:0;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;
+  position:absolute;inset:0;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;
   margin:0;padding:0;border:0;border-radius:50%;display:block;
   pointer-events:none;background:transparent;overflow:hidden;
 }
@@ -288,22 +1175,19 @@ body:not(.insession):not(.solo) #quran{display:none}
 #qQueue li.now small{color:var(--brass);font-weight:600}
 #qQueue .turn{flex:none;font-size:12.5px;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;line-height:1.2}
 #qQueue .turn .rec-txt{font-size:10.5px;font-weight:600;color:var(--text)}
+#qQueue li .who small:empty{display:none}
+#qQueue .turn .t-val{display:inline-block;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
 
-/* Clean thin horizontal scrollbar for avatar strip (no ugly white vertical scrollbar) */
-#qQueue{
-  overflow-x:auto;overflow-y:hidden;
-  scrollbar-width:thin;scrollbar-color:#d4a64a66 transparent;
-  padding:8px 6px;
-}
-#qQueue::-webkit-scrollbar{height:4px;width:0}
-#qQueue::-webkit-scrollbar-track{background:transparent}
-#qQueue::-webkit-scrollbar-thumb{background:#d4a64a66;border-radius:99px}
-
-/* Sticky compact lobby bar when scrolled down (auto-balances avatars & buttons at any count) */
+/* Sticky Compact Frosted Lobby Bar */
 body.stuck #group{
-  position:fixed;top:0;z-index:8;margin:0;max-width:none;border-radius:0 0 var(--radius) var(--radius);
-  padding:4px 10px;background:var(--bg);border-top:0;border-bottom:1px solid #d4a64a66;
-  box-shadow:0 4px 16px rgba(0,0,0,.35);overflow:hidden;
+  position:fixed;top:0;z-index:8;margin:0;max-width:none;
+  border-radius:0 0 18px 18px;
+  padding:5px 10px;
+  background:rgba(9,24,21,.88);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  border-top:0;border-bottom:1px solid var(--line-gold);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);overflow:hidden;
 }
 @media(max-width:899px){body.stuck #group{top:48px}}
 @media(min-width:900px){body.noside.stuck #group{top:48px}}
@@ -311,47 +1195,52 @@ body.stuck #group summary,body.stuck #group #qInfo,body.stuck #group #qTotal{dis
 body.stuck #group .q-wrap{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
 body.stuck #group #qQueue{
   flex:1 1 0;min-width:0;max-width:100%;
-  justify-content:flex-start;margin:0;padding:8px 6px;gap:6px;
+  justify-content:flex-start;margin:0;padding:6px 4px;gap:6px;
   overflow-x:auto;overflow-y:hidden;
 }
+body.stuck #group #qQueue li:first-child,body.stuck #group #qQueue li:last-child{margin-left:0;margin-right:0}
 body.stuck #group #qQueue li{
   flex:0 0 auto;width:auto;flex-direction:row;align-items:center;
-  padding:4px 6px;gap:6px;white-space:nowrap;
+  padding:4px 7px;gap:6px;white-space:nowrap;border-radius:999px;
 }
 body.stuck #group #qQueue li.is-active{padding-right:10px}
 body.stuck #group #qQueue li .who{display:none}
 body.stuck #group #qQueue .turn{flex-wrap:nowrap;white-space:nowrap}
-body.stuck #group #qQueue .avatar-wrap{width:40px;height:40px;transform:none;margin:0}
-body.stuck #group #qQueue .avatar-clip,body.stuck #group #qQueue .avatar-clip iframe.avatar{width:40px;height:40px}
-body.stuck #group .lobby-actions{
-  flex:0 0 auto;margin:0;gap:6px;flex-wrap:nowrap;
-}
+body.stuck #group #qQueue .avatar-wrap{width:38px;height:38px;min-width:38px;min-height:38px;max-width:38px;max-height:38px;flex:0 0 38px;transform:none;margin:0}
+body.stuck #group #qQueue .avatar-clip,body.stuck #group #qQueue .avatar-clip iframe.avatar{width:38px;height:38px;min-width:38px;min-height:38px;max-width:38px;max-height:38px}
+body.stuck #group .lobby-actions{flex:0 0 auto;margin:0;gap:6px;flex-wrap:nowrap}
 body.stuck #group .lobby-actions:has(> :not([hidden])){margin-left:auto}
 body.stuck #group .lobby-actions:not(:has(> :not([hidden]))){display:none}
-body.stuck #group .lobby-actions>*{flex:0 0 auto;min-height:34px;padding:6px 12px;font-size:12px;white-space:nowrap}
+body.stuck #group .lobby-actions>*{flex:0 0 auto;min-height:34px;padding:6px 12px;font-size:12px;white-space:nowrap;border-radius:999px}
 @media(max-width:640px){
-  body.stuck #group .q-wrap{flex-direction:column;align-items:stretch;gap:4px}
-  body.stuck #group #qQueue{flex:0 0 auto;width:100%;padding:7px 4px}
+  body.stuck #group .q-wrap{flex-direction:column;align-items:stretch;gap:5px}
+  body.stuck #group #qQueue{flex:0 0 auto;width:100%;padding:6px 4px}
   body.stuck #group .lobby-actions{width:100%;margin-left:0;justify-content:stretch}
   body.stuck #group .lobby-actions>*{flex:1 1 0;min-width:0;padding:6px 8px;font-size:11.5px}
 }
-#qQueue li .who small:empty{display:none}
 
-/* Quran Mushaf pages */
+/* Quran Mushaf Pages */
 #quran [hidden]{display:none}
 #quran .q-wrap{padding:0 0 96px}
 .q-wrap button:disabled,.q-wrap select:disabled{opacity:.45;cursor:not-allowed}
-#vbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 2px}
-#syncBadge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:#163631;border:1px solid #d4a64a88;color:var(--brass)}
+#vbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 4px}
+#syncBadge{
+  font-size:11px;font-weight:600;padding:4px 10px;border-radius:var(--radius-pill);
+  background:var(--brass-soft);border:1px solid var(--line-gold);color:var(--brass);
+}
 #qNow{color:var(--brass);font-weight:700;font-size:13.5px;white-space:nowrap;margin-left:auto}
-#qCredit{color:var(--dim);font-size:11px;margin-top:12px}
+#qCredit{color:var(--dim);font-size:11px;margin-top:14px;text-align:center}
 
 @font-face{font-family:Hafs;src:url(https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2);font-display:swap}
 .pg{
   container-type:inline-size;contain:layout style;
   display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:2/3;
-  margin:10px 2px;padding:10px;background:#f6eed7;color:#17150f;
-  border:5px double #b08d3c;outline:2px solid #1d5a45;scroll-margin-top:116px;
+  margin:12px 2px;padding:12px;
+  background:#f7f0dc;color:#17150f;
+  border:4px double #b6923f;outline:1.5px solid #1d5a45;
+  border-radius:14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.35);
+  scroll-margin-top:116px;
 }
 .pg:not(.ready){justify-content:center;align-items:center;color:#7a6c4f;font-size:13px}
 .pg.ready{aspect-ratio:auto;justify-content:flex-start}
@@ -359,147 +1248,189 @@ body.stuck #group .lobby-actions>*{flex:0 0 auto;min-height:34px;padding:6px 12p
 .pg .ph strong{font-weight:700;text-align:right;color:#1d5a45}
 .pg .ln{direction:rtl;text-align:right;font:calc(clamp(20px,5.4cqw,30px) * var(--as,1))/1.9 Hafs,'Amiri Quran',serif}
 .pg .ln.basmala,.pg .ln.short{text-align:center}
-.pg .ln span{cursor:pointer}
+.pg .ln span{cursor:pointer;border-radius:4px;transition:background .12s}
 .pg .ln span.now{background:#d4a64a66}
 .pg .ln span.rec{background:var(--brass);color:#10201d;border-radius:4px}
 .pg .ln span.fix{text-decoration:underline wavy #c0392b;text-underline-offset:6px;background:#c0392b22}
-.pg .sura{text-align:center;border:2px solid #b08d3c;font:5cqw/1.8 Hafs,'Amiri Quran',serif;margin:4px 0}
-.pg .num{text-align:center;font-size:11px;margin-top:6px}
+.pg .sura{text-align:center;border:2px solid #b6923f;border-radius:8px;font:5cqw/1.8 Hafs,'Amiri Quran',serif;margin:5px 0}
+.pg .num{text-align:center;font-size:11px;margin-top:6px;opacity:.75}
 .pg .tr{display:none}.pg .tr p{margin:4px 0;font-size:12px}
 .pg .en{direction:ltr;text-align:left}
 .pg .ur{direction:rtl;text-align:right;font-family:'Noto Nastaliq Urdu',serif}.pg .ur p{line-height:2.4}
 #quran[data-tr=en] .pg .en,#quran[data-tr=ur] .pg .ur{display:block}
 #quran[data-theme=light] .pg{background:#fff;color:#111}
-#quran[data-theme=dark] .pg{background:#122a26;color:#efe6d0}
+#quran[data-theme=dark] .pg{background:#0f2420;color:#f3ecda;border-color:#7a632c;outline-color:#234c43}
 #quran[data-theme=dark] .pg .ph strong{color:var(--brass)}
 
-/* Double page layout */
-body.double #qText{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;direction:rtl}
+/* Double Page Layout */
+body.double #qText{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;direction:rtl}
 body.double .pg{direction:ltr;width:auto;min-width:0}
 body.double .pg .ln{font-size:calc(clamp(13px,6cqw,30px) * var(--as,1))}
-@media(max-width:899px){body.double #qText{column-gap:4px}body.double .pg{margin:8px 0;padding:5px;border-width:3px;outline-width:1px}}
+@media(max-width:899px){body.double #qText{column-gap:5px}body.double .pg{margin:8px 0;padding:6px;border-width:3px;outline-width:1px;border-radius:10px}}
 @media(min-width:900px){body.double .app{max-width:1340px}}
-
-/* Host-locked scrolling for listeners */
 body.follow-lock #jump{display:none}
 
-/* Modals & Sheets */
-.sheet,.modal{position:fixed;inset:0;z-index:15;overflow-y:auto;overscroll-behavior:contain}
-.sheet{background:var(--bg)}
-.sheet-in{max-width:460px;margin:0 auto;padding:18px 18px 90px}
-.modal{background:rgba(0,0,0,.62);display:flex;padding:16px}
-.modal .box{width:100%;max-width:360px;margin:auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+/* iOS 27 Liquid Glass Blurred Floating Popups (Prayer Times, Adhan, Rules) */
+.sheet,.modal{
+  position:fixed;inset:0;z-index:22;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;
+  overflow-y:auto;overscroll-behavior:contain;
+  background:rgba(3,10,9,.46);
+  backdrop-filter:blur(22px) saturate(185%);
+  -webkit-backdrop-filter:blur(22px) saturate(185%);
+}
+.sheet-in{
+  width:min(94vw,480px);max-height:86vh;overflow-y:auto;margin:auto;
+  padding:14px 18px 22px;
+  background:linear-gradient(160deg,rgba(16,44,39,.78),rgba(8,22,20,.88));
+  backdrop-filter:blur(32px) saturate(220%);
+  -webkit-backdrop-filter:blur(32px) saturate(220%);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:30px;
+  box-shadow:0 28px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.26);
+}
+.sheet-grab{
+  width:40px;height:4.5px;border-radius:999px;
+  background:rgba(255,255,255,.24);
+  margin:0 auto 12px;
+}
+.modal .box{
+  width:min(94vw,420px);max-height:86vh;margin:auto;
+  background:linear-gradient(160deg,rgba(16,44,39,.80),rgba(8,22,20,.90));
+  backdrop-filter:blur(32px) saturate(220%);
+  -webkit-backdrop-filter:blur(32px) saturate(220%);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:30px;
+  padding:14px 18px 20px;
+  box-shadow:0 28px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.26);
+}
 .sheet[hidden],.modal[hidden]{display:none}
-.panel-head{justify-content:space-between;margin-bottom:10px}
-.panel-head h2{margin:0;color:var(--brass);font-family:'Fraunces',Georgia,serif;font-size:18px}
+.panel-head{justify-content:space-between;margin-bottom:12px}
+.panel-head h2{margin:0;color:#fff6df;font-family:'Fraunces',Georgia,serif;font-size:20px;font-weight:600}
 
-/* Word panel */
-#wp{position:fixed;top:0;right:0;bottom:0;z-index:14;width:170px;padding:8px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--text);border-left:1px solid var(--brass)}
-#wp.float{right:auto;bottom:auto;max-height:90dvh;border:1px solid var(--brass);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+/* Word Panel */
+#wp{
+  position:fixed;top:0;right:0;bottom:0;z-index:15;width:184px;padding:10px;
+  overflow-y:auto;overscroll-behavior:contain;
+  background:rgba(10,27,24,.94);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  color:var(--text);border-left:1px solid var(--line-gold);
+}
+#wp.float{right:auto;bottom:auto;max-height:90dvh;border:1px solid var(--line-gold);border-radius:18px;box-shadow:var(--shadow-lg)}
 #wp .wh{cursor:move;touch-action:none;user-select:none;font-size:11px;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
-@media(min-width:900px){body.wp-dock{padding-right:170px}}
+@media(min-width:900px){body.wp-dock{padding-right:184px}}
 #wp[hidden]{display:none}
 #wp p{margin:4px 0;text-align:center;font-size:13.5px}
 #wp #wpNote{font-size:10.5px;color:var(--dim)}#wpNote:empty{display:none}
 #wpWord{display:block;font:28px/1.7 Hafs,'Amiri Quran',serif;color:var(--brass);text-align:center}
-#wp .wr{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+#wp .wr{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 #wp select,#wp .wr .chip{width:100%;min-width:0}
 
-/* Jump to top / end */
+/* iOS 27 Liquid Glass Floating Scroll Orb (#jump) */
 #jump{
-  position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:7;
-  width:42px;height:42px;display:grid;place-items:center;border-radius:50%;
-  border:1px solid var(--brass);background:var(--bg);color:var(--brass);cursor:pointer;
-  box-shadow:0 4px 12px rgba(0,0,0,.35);
+  position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:13;
+  width:46px;height:46px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(160deg,rgba(22,58,51,.80),rgba(9,25,22,.88));
+  backdrop-filter:blur(26px) saturate(210%);-webkit-backdrop-filter:blur(26px) saturate(210%);
+  color:#ffe9aa;cursor:pointer;
+  box-shadow:0 12px 28px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .2s var(--ease),background .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease);
 }
+#jump:hover{
+  transform:translateY(-2px) scale(1.06);
+  border-color:rgba(226,184,87,.65);
+  background:linear-gradient(160deg,rgba(32,78,68,.88),rgba(12,34,29,.92));
+  box-shadow:0 16px 34px rgba(0,0,0,.54),0 0 18px rgba(226,184,87,.22),inset 0 1px 0 rgba(255,255,255,.34);
+}
+#jump:active{transform:scale(.92)}
+#jump svg{transition:transform .26s var(--ease)}
 #jump.down svg{transform:rotate(180deg)}
-body.wp-dock #jump{right:184px}
+body.wp-dock #jump{right:198px}
 
-/* Live session bar (viewport-stabilized for mobile keyboard & fast scroll) */
+/* Live Session Floating Bar */
 #live{
-  position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:8;
-  max-width:min(360px,calc(100vw - 72px));padding:8px 36px 8px 10px;
-  background:var(--bg);color:var(--text);border:1px solid var(--brass);border-radius:10px;font-size:11.5px;
-  cursor:move;touch-action:none;user-select:none;box-shadow:0 6px 20px rgba(0,0,0,.4);
+  position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9;
+  max-width:min(360px,calc(100vw - 74px));padding:10px 38px 10px 12px;
+  background:rgba(11,29,26,.90);
+  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  color:var(--text);border:1px solid var(--line-gold);border-radius:18px;font-size:12px;
+  cursor:move;touch-action:none;user-select:none;box-shadow:var(--shadow-md);
 }
 #live[hidden],#live .lr[hidden]{display:none}
 #live .lr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #live iframe{border:0;width:110px;height:20px;pointer-events:none}
-#live .chip{padding:4px 8px;min-height:30px;font-size:11px}
-.live-ctrl{position:absolute;top:4px;right:4px;display:flex;align-items:center;gap:2px}
-#liveMin{width:25px;height:25px;display:grid;place-items:center;background:#16363199;border:1px solid #d4a64a55;border-radius:6px;color:var(--text);font-size:16px;line-height:1;cursor:pointer;padding:0}
-#liveMin:hover{border-color:var(--brass);background:var(--surface);color:var(--brass)}
+#live .chip{padding:5px 10px;min-height:32px;font-size:11.5px;border-radius:999px}
+.live-ctrl{position:absolute;top:6px;right:6px;display:flex;align-items:center;gap:2px}
+#liveMin{width:26px;height:26px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:50%;color:var(--text);font-size:16px;line-height:1;cursor:pointer;padding:0}
+#liveMin:hover{border-color:var(--brass);color:var(--brass)}
 #liveRestore{
-  position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;
+  position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10;
   width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
-  background:var(--brass);color:var(--ink);border:2px solid #f7e2a8;
-  box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 3px rgba(212,166,74,.25);
-  transition:transform .15s ease,box-shadow .15s ease;
+  background:linear-gradient(180deg,#edd07a,var(--brass));
+  color:var(--ink);border:2px solid rgba(255,244,209,.75);
+  box-shadow:var(--shadow-md),0 0 0 4px rgba(226,184,87,.22);
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease);
 }
-#liveRestore:hover{transform:scale(1.08);box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 5px rgba(212,166,74,.32)}
-#liveRestore:active{transform:scale(.96)}
+#liveRestore:hover{transform:scale(1.06)}
+#liveRestore:active{transform:scale(.94)}
 #liveRestore[hidden]{display:none}
-@media(min-width:900px){body:not(.noside) #liveRestore{left:242px}}
-@media(min-width:900px){body:not(.noside) #live{left:238px}}
-body.in-session .app{padding-bottom:120px}
+@media(min-width:900px){#liveRestore{left:18px}}
+@media(min-width:900px){#live{left:16px}}
+body.in-session .app{padding-bottom:172px}
+#jump,#live,#liveRestore{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 
-/* Time over alert */
+/* Time Over Alert Banner */
 #qAlert{
-  position:fixed;top:56px;left:12px;right:12px;max-width:460px;margin:0 auto;z-index:22;
-  padding:14px 16px;border:0;border-radius:var(--radius);
-  background:var(--brass);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;
-  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  position:fixed;top:58px;left:12px;right:12px;max-width:440px;margin:0 auto;z-index:25;
+  padding:14px 18px;border:0;border-radius:var(--radius-pill);
+  background:linear-gradient(180deg,#edd07a,var(--brass));
+  color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;
+  box-shadow:var(--shadow-lg);
   animation:qblink 1s ease-in-out infinite alternate;
 }
 #qAlert[hidden]{display:none}
-@keyframes qblink{from{opacity:1}to{opacity:.7}}
+@keyframes qblink{from{opacity:1}to{opacity:.75}}
 
-/* Standalone Reaction Message Popup Box (separate from #live control bar) */
+/* Reaction Pill Popup */
 #fxPop{
-  position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:24;
+  position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:24;
   display:flex;align-items:center;gap:8px;
-  width:min(300px,calc(100vw - 24px));height:46px;
-  padding:0 34px 0 14px;background:var(--surface);color:var(--text);
-  border:1.5px solid var(--brass);border-radius:12px;
-  box-shadow:0 10px 28px rgba(0,0,0,.48);font-size:13px;font-weight:600;
-  animation:fxIn .22s ease-out;overflow:hidden;
+  width:min(310px,calc(100vw - 24px));height:46px;
+  padding:0 36px 0 14px;
+  background:rgba(16,42,37,.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  color:var(--text);border:1.5px solid var(--brass);border-radius:var(--radius-pill);
+  box-shadow:var(--shadow-md);font-size:13px;font-weight:600;
+  animation:fxIn .22s var(--ease);overflow:hidden;
 }
 #fxPop[hidden]{display:none}
 #fxContent{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:100%;min-width:0;overflow:hidden}
 #fxContent iframe.name{border:0;width:110px;height:20px;pointer-events:none;flex:0 0 110px}
 #fxContent b{color:var(--brass);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fxClose{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:24px;height:24px;background:none;border:0;color:var(--dim);font-size:18px;line-height:1;cursor:pointer}
+#fxClose{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.08);border:0;color:var(--dim);font-size:16px;line-height:1;cursor:pointer}
 #fxClose:hover{color:var(--text)}
-@keyframes fxIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes fxIn{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 
 #qQueue li.now .turn iframe.name{display:inline-block;width:auto;max-width:90px;height:18px;border:0;pointer-events:none}
 
-/* Professional rotating yellow & green halo ring around the Active Reciter's avatar */
+/* Rotating Active Reciter Halo */
 #qQueue li.is-active .avatar-wrap{
   overflow:visible;
-  box-shadow:0 0 0 2px #0F2623,0 0 14px rgba(34,197,94,.45),0 0 22px rgba(246,211,101,.32);
+  box-shadow:0 0 0 2px #071513,0 0 16px rgba(34,197,94,.48),0 0 24px rgba(246,211,101,.34);
 }
 #qQueue li.is-active .avatar-wrap::before{
-  content:"";
-  position:absolute;
-  inset:-4px;
-  border-radius:50%;
+  content:"";position:absolute;inset:-4px;border-radius:50%;
   background:conic-gradient(from 0deg,#22c55e,#facc15,#16a34a,#fde047,#10b981,#eab308,#22c55e);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
   mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
-  animation:reciterRingSpin 2.4s linear infinite;
-  pointer-events:none;
-  z-index:2;
+  animation:reciterRingSpin 2.4s linear infinite;pointer-events:none;z-index:2;
 }
 #qQueue li.is-active .avatar-wrap::after{
-  content:"";
-  position:absolute;
-  inset:-6px;
-  border-radius:50%;
+  content:"";position:absolute;inset:-6px;border-radius:50%;
   border:1.5px solid rgba(250,204,21,.45);
-  animation:reciterRingPulse 2s ease-in-out infinite;
-  pointer-events:none;
-  z-index:1;
+  animation:reciterRingPulse 2s ease-in-out infinite;pointer-events:none;z-index:1;
 }
 #qQueue li.is-active .avatar-clip{z-index:1;border-radius:50%;overflow:hidden}
 @keyframes reciterRingSpin{to{transform:rotate(360deg)}}
@@ -512,100 +1443,2025 @@ body.in-session .app{padding-bottom:120px}
   #qQueue li.is-active .avatar-wrap::after{animation:none}
 }
 
-
-/* User Manual modal (green bg + yellow headings) & animated top-right 3-dots button */
+/* User Guide Native Sheet Modal */
 #guide{z-index:30}
 .guide-box{
-  max-width:460px;width:min(94vw,460px);max-height:82vh;
-  display:flex;flex-direction:column;padding:0;overflow:hidden;
-  background:#0F2623;border:1.5px solid var(--brass);border-radius:14px;
-  box-shadow:0 16px 40px rgba(0,0,0,.6);
+  max-width:460px;width:min(94vw,460px);max-height:84vh;
+  display:flex;flex-direction:column;padding:0!important;overflow:hidden;
+  background:#0a1d1a;border:1px solid var(--line-gold);border-radius:24px;
+  box-shadow:var(--shadow-lg);
 }
 .guide-head{
-  flex:none;padding:16px 18px 12px;text-align:center;
-  background:#163631;border-bottom:1px solid #d4a64a55;
+  flex:none;padding:12px 18px 14px;text-align:center;
+  background:rgba(255,255,255,.04);border-bottom:1px solid var(--line);
 }
-.guide-head h2{
-  margin:0;color:var(--brass);font-family:'Fraunces',Georgia,serif;
-  font-size:20px;font-weight:600;line-height:1.25;
-}
+.guide-head h2{margin:0;color:#fff6df;font-family:'Fraunces',Georgia,serif;font-size:20px;font-weight:600;line-height:1.25}
 .guide-sub{margin:4px 0 0;color:var(--dim);font-size:12px}
 .guide-scroll{
-  flex:1;min-height:0;overflow-y:auto;padding:14px 18px 18px;
-  display:flex;flex-direction:column;gap:12px;
+  flex:1;min-height:0;overflow-y:auto;padding:14px 16px 18px;
+  display:flex;flex-direction:column;gap:10px;
   overscroll-behavior:contain;
-  scrollbar-width:thin;scrollbar-color:#d4a64a66 transparent;
 }
-.guide-scroll::-webkit-scrollbar{width:5px}
+.guide-scroll::-webkit-scrollbar{width:4px}
 .guide-scroll::-webkit-scrollbar-track{background:transparent}
-.guide-scroll::-webkit-scrollbar-thumb{background:#d4a64a66;border-radius:99px}
+.guide-scroll::-webkit-scrollbar-thumb{background:rgba(226,184,87,.35);border-radius:99px}
 .guide-sec{
-  background:#163631;border:1px solid #2A524B;border-radius:10px;
-  padding:10px 12px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line);
+  border-radius:16px;padding:12px 14px;
 }
-.guide-sec h3{
-  margin:0 0 4px;color:var(--brass);font-size:14px;font-weight:600;line-height:1.3;
-}
+.guide-sec h3{margin:0 0 5px;color:var(--brass);font-size:14px;font-weight:600;line-height:1.3}
 .guide-sec p{margin:0;color:var(--text);font-size:12.5px;line-height:1.5}
 .guide-sec b{color:#f7e2a8;font-weight:600}
-.guide-foot{padding:6px 0 2px;text-align:center}
-.guide-ok{
-  width:100%;min-height:44px;padding:10px 18px;border-radius:10px;
-  background:var(--brass);color:var(--ink);border:1px solid #f7e2a8;
-  font-size:14px;font-weight:700;cursor:pointer;
-  transition:transform .12s ease,filter .12s ease;
-}
-.guide-ok:hover{filter:brightness(1.06)}
-.guide-ok:active{transform:scale(.98)}
-
-/* Animated (non-static) 3-dots reopen button in top-right corner */
-#guideBtn{
-  position:fixed;top:9px;right:12px;z-index:12;
-  width:36px;height:36px;border-radius:50%;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5px;
-  background:#163631;border:1.5px solid var(--brass);cursor:pointer;padding:0;
-  box-shadow:0 0 0 0 rgba(212,166,74,.55),0 4px 12px rgba(0,0,0,.4);
-  animation:guidePulse 2.2s ease-in-out infinite;
-}
-#guideBtn[hidden]{display:none}
-#guideBtn:hover{background:#1c443d;transform:scale(1.08)}
-#guideBtn .gd{
-  width:4.5px;height:4.5px;border-radius:50%;background:var(--brass);
-  display:block;animation:guideDot 1.6s ease-in-out infinite;
-}
-#guideBtn .gd:nth-child(2){animation-delay:.2s}
-#guideBtn .gd:nth-child(3){animation-delay:.4s}
-@keyframes guidePulse{
-  0%,100%{box-shadow:0 0 0 0 rgba(212,166,74,.5),0 4px 12px rgba(0,0,0,.4)}
-  50%{box-shadow:0 0 0 6px rgba(212,166,74,0),0 4px 14px rgba(212,166,74,.3)}
-}
-@keyframes guideDot{
-  0%,100%{transform:scale(1);opacity:.85}
-  50%{transform:scale(1.35);opacity:1;background:#fde047}
-}
-@media (prefers-reduced-motion:reduce){
-  #guideBtn,#guideBtn .gd{animation:none}
-}
-
-.guide-msg{border-color:#d4a64a88;background:linear-gradient(180deg,#1a403a,#13302b)}
-
 .guide-sec ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;color:var(--text);font-size:12.5px;line-height:1.45}
 .guide-sec li::marker{color:var(--brass)}
-.guide-note{margin-top:6px !important}
+.guide-note{margin-top:6px!important}
+.guide-msg{border-color:var(--line-gold);background:linear-gradient(180deg,rgba(26,64,58,.6),rgba(16,40,36,.6))}
+.guide-foot{padding:8px 0 2px;text-align:center}
+.guide-ok{
+  width:100%;min-height:46px;padding:10px 18px;border-radius:var(--radius-pill);
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));
+  backdrop-filter:blur(22px) saturate(210%);-webkit-backdrop-filter:blur(22px) saturate(210%);
+  color:#fff8e6;border:1px solid rgba(255,255,255,.28);
+  font-size:14.5px;font-weight:700;letter-spacing:.01em;cursor:pointer;
+  box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.36);
+  transition:transform .14s var(--ease),background .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease);
+}
+.guide-ok:hover{
+  background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.11));
+  border-color:rgba(255,255,255,.45);
+  box-shadow:0 12px 30px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.48);
+}
+.guide-ok:active{transform:scale(.97)}
 
+/* Floating Rules Button (hidden since Rules is in the rounded header & Home screen) */
+#guideBtn{display:none!important}
+.guide-head{text-align:left}
+.guide-head .panel-head{align-items:flex-start}
 
-/* Cross-browser static avatar strip & fixed timer width (prevents horizontal jitter on any device) */
-#qQueue{justify-content:flex-start}
-#qQueue li:first-child{margin-left:auto}
-#qQueue li:last-child{margin-right:auto}
-body.stuck #group #qQueue li:first-child,body.stuck #group #qQueue li:last-child{margin-left:0;margin-right:0}
-#qQueue .turn .t-val{display:inline-block;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
 .recbtn.is-disabled,#pBtn:disabled{opacity:.45;cursor:not-allowed}
 .recbtn.is-disabled{pointer-events:none}
 .guide-host-note{margin:4px 0 0;font-size:12px;color:var(--dim);font-style:italic}
 .guide-scroll.locked{touch-action:none}
-
 .fx-who{display:inline-flex;align-items:center;flex:none}
 .fx-who:empty{display:none}
-.fx-msg.swap{animation:fxMsgSwap .18s ease-out}
-@keyframes fxMsgSwap{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.fx-msg.swap{animation:fxMsgSwap .18s var(--ease)}
+@keyframes fxMsgSwap{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* Green Checkmark Confirmation Popup (after clicking Understood) */
+.check-pop{
+  position:fixed;inset:0;z-index:9999;
+  display:grid;place-items:center;pointer-events:none;
+  background:rgba(3,10,9,.38);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  opacity:0;transition:opacity .22s var(--ease);
+}
+.check-pop[hidden]{display:none!important}
+.check-pop.show{opacity:1}
+.check-pop.out{opacity:0}
+.check-pop-card{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  min-width:220px;padding:26px 32px;border-radius:30px;
+  background:linear-gradient(160deg,rgba(18,56,47,.92),rgba(8,24,21,.96));
+  backdrop-filter:blur(28px) saturate(210%);-webkit-backdrop-filter:blur(28px) saturate(210%);
+  border:1.5px solid rgba(34,197,94,.62);
+  box-shadow:0 26px 64px rgba(0,0,0,.62),0 0 42px rgba(34,197,94,.30),inset 0 1px 0 rgba(255,255,255,.28);
+  transform:scale(.82) translateY(12px);
+  transition:transform .32s var(--ease);
+}
+.check-pop.show .check-pop-card{transform:scale(1) translateY(0)}
+.check-pop.out .check-pop-card{transform:scale(.92) translateY(-6px)}
+.check-circle{
+  width:76px;height:76px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#34d399,#16a34a);
+  color:#ffffff;
+  box-shadow:0 10px 30px rgba(34,197,94,.55),inset 0 2px 0 rgba(255,255,255,.4);
+}
+.check-circle svg{display:block;width:46px;height:46px}
+.check-path{
+  stroke:#ffffff;
+  stroke-dasharray:46;
+  stroke-dashoffset:0;
+}
+.check-pop.show .check-circle{
+  animation:checkPopBounce .42s var(--ease) both;
+}
+.check-pop.show .check-path{
+  animation:checkDraw .42s var(--ease) .08s both;
+}
+@keyframes checkPopBounce{
+  0%{transform:scale(.6)}
+  65%{transform:scale(1.1)}
+  100%{transform:scale(1)}
+}
+@keyframes checkDraw{
+  from{stroke-dashoffset:46}
+  to{stroke-dashoffset:0}
+}
+.check-pop-card strong{
+  font-family:'Fraunces',Georgia,serif;font-size:21px;color:#fff8e3;line-height:1.15;
+}
+.check-pop-card span{font-size:13px;color:#9bf4b8;font-weight:600}
+
+/* Daily Reflection Card on Home Screen */
+.daily-verse{
+  padding:15px 20px;border-radius:24px;
+  background:linear-gradient(135deg,rgba(226,184,87,.12),rgba(14,42,37,.74));
+  backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);
+  border:1px solid rgba(226,184,87,.28);
+  box-shadow:0 12px 30px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.dv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.dv-badge{
+  font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--brass);background:rgba(226,184,87,.14);border:1px solid rgba(226,184,87,.32);
+  padding:3px 10px;border-radius:999px;
+}
+.dv-next{
+  cursor:pointer;background:rgba(255,255,255,.07);border:1px solid var(--line);
+  border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;color:var(--text);
+  transition:background .16s var(--ease),border-color .16s var(--ease);
+}
+.dv-next:hover{background:rgba(226,184,87,.18);border-color:var(--line-gold);color:#ffe9aa}
+.dv-text{margin:0;font-family:'Fraunces',Georgia,serif;font-size:15px;line-height:1.45;color:#fff8e6}
+.dv-ref{display:block;margin-top:4px;font-size:11.5px;color:var(--dim);font-weight:600}
+
+/* Confused-Proof 3-Step Group Lobby Stepper & Role Cards */
+.lobby-steps{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin:4px 0 12px;padding:8px 10px;border-radius:16px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);
+}
+.lstep{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11.5px;font-weight:600;color:var(--dim);white-space:nowrap;
+  transition:color .2s var(--ease);
+}
+.lstep b{
+  width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+  font-size:11px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--dim);
+}
+.lstep.active{color:#ffe9aa}
+.lstep.active b{background:var(--brass);border-color:var(--brass);color:var(--ink)}
+.lstep.done{color:#9bf4b8}
+.lstep.done b{background:var(--emerald);border-color:var(--emerald);color:#042411}
+.lstep-line{flex:0 1 26px;height:1.5px;background:rgba(255,255,255,.14);border-radius:2px}
+#qInfo{
+  padding:9px 14px;border-radius:14px;
+  background:rgba(226,184,87,.10);border:1px solid rgba(226,184,87,.26);
+  color:#f9e6b2!important;font-weight:500;
+}
+.role-btn{
+  flex-direction:column!important;gap:1px!important;padding:8px 14px!important;
+  min-height:48px!important;border-radius:16px!important;
+}
+.role-btn strong{font-size:13px;line-height:1.2}
+.role-btn small{font-size:10px;opacity:.78;font-weight:500}
+
+/* Engaging Quran Reading Progress Bar & Interactive Word Tip */
+#vbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.read-meta{
+  font-size:11.5px;font-weight:700;color:var(--brass);
+  background:rgba(226,184,87,.14);border:1px solid rgba(226,184,87,.3);
+  padding:3px 10px;border-radius:999px;font-variant-numeric:tabular-nums;
+}
+.khatm-bar{
+  height:4px;border-radius:99px;background:rgba(255,255,255,.10);
+  overflow:hidden;margin:6px 0 8px;
+}
+.khatm-fill{
+  height:100%;width:1%;border-radius:99px;
+  background:linear-gradient(90deg,#10b981,#e2b857);
+  transition:width .35s var(--ease);
+}
+.word-tip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin:0 0 10px;padding:7px 12px;border-radius:14px;
+  background:rgba(16,44,39,.72);border:1px solid rgba(226,184,87,.24);
+  font-size:12px;color:#dce8e2;
+}
+.word-tip[hidden]{display:none}
+.word-tip b{color:#ffe9aa}
+.word-tip button{
+  background:none;border:0;color:var(--dim);font-size:16px;cursor:pointer;padding:0 4px;line-height:1;
+}
+.word-tip button:hover{color:#fff}
+
+/* Clickable Surah Name Picker Pill & Liquid Glass 114-Surah Popup */
+.surah-pick-btn{
+  cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 13px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(226,184,87,.20),rgba(226,184,87,.09));
+  border:1px solid rgba(226,184,87,.42);
+  color:#fff6df;font-size:13.5px;font-weight:700;
+  box-shadow:0 4px 14px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .14s var(--ease),background .18s var(--ease),border-color .18s var(--ease);
+}
+.surah-pick-btn:hover{background:rgba(226,184,87,.28);border-color:var(--brass)}
+.surah-pick-btn:active{transform:scale(.95)}
+.surah-pick-btn svg{color:var(--brass);flex:none}
+.surah-pick-btn strong{font-weight:700;color:#fff8e3}
+.sp-chev{font-size:12px;color:var(--brass);line-height:1}
+
+#surahModal{z-index:32}
+#surahModal:not([hidden]){animation:iosFadeIn .24s var(--ease) both}
+#surahModal:not([hidden]) .box{animation:iosModalIn .34s var(--ease) both}
+.surah-pop-box{
+  width:min(94vw,460px)!important;
+  max-height:84vh!important;
+  display:flex;flex-direction:column;gap:10px;
+  padding:14px 16px 16px!important;
+}
+.surah-pop-search{flex:none}
+.surah-pop-search input{
+  width:100%;min-height:42px;padding:8px 14px 8px 36px;
+  border-radius:999px;background:rgba(0,0,0,.24);
+  border:1px solid rgba(255,255,255,.14);color:var(--text);font-size:13px;
+}
+.surah-pop-search input:focus{outline:none;border-color:var(--brass)}
+.surah-pop-list{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:6px;
+  padding-right:4px;
+}
+.surah-pop-item{
+  cursor:pointer;width:100%;text-align:left;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:16px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.09);
+  color:var(--text);
+  transition:background .16s var(--ease),border-color .16s var(--ease),transform .12s var(--ease);
+}
+.surah-pop-item:hover{
+  background:rgba(226,184,87,.14);border-color:rgba(226,184,87,.42);
+}
+.surah-pop-item:active{transform:scale(.98)}
+.surah-pop-item.active{
+  background:linear-gradient(135deg,rgba(226,184,87,.24),rgba(16,185,129,.16));
+  border-color:rgba(226,184,87,.65);
+}
+.sp-num{
+  width:30px;height:30px;border-radius:10px;flex:none;
+  display:grid;place-items:center;
+  font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;
+  background:rgba(226,184,87,.14);border:1px solid rgba(226,184,87,.32);color:var(--brass);
+}
+.surah-pop-item.active .sp-num{background:var(--brass);color:var(--ink);border-color:var(--brass)}
+.sp-name{flex:1;min-width:0;font-size:14px;font-weight:600;color:#fff8e3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-ar{font-family:'Amiri Quran',serif;font-size:17px;color:var(--brass);flex:none;line-height:1.2}
+.surah-pop-empty{text-align:center;color:var(--dim);padding:24px 12px;margin:0;font-size:13px}
+
+/* =========================================================
+   v114 Reference-Matched Home Sun-Arc Hero, Prayer Tracker,
+   Quran Reader Header & Floating Golden-Cream Audio Player
+   ========================================================= */
+
+/* Home Deep Emerald Sun-Arc Prayer Hero */
+.home-prayer-hero{
+  display:flex;flex-direction:column;gap:12px;
+  padding:16px 20px 14px;border-radius:28px;
+  background:
+    radial-gradient(90% 80% at 70% 10%,rgba(226,184,87,.16),transparent 60%),
+    linear-gradient(155deg,#0d3a2f 0%,#08251e 55%,#061a15 100%);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 20px 48px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.hph-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.hph-brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.hph-brand > div{min-width:0}
+.hph-brand img{border-radius:10px;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.hph-appname{display:block;font-family:'Fraunces',Georgia,serif;font-size:16px;color:#fff8e5;line-height:1.15;white-space:nowrap}
+.hph-dates{display:block;font-size:10.5px;color:#9fc0b5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hph-loc{
+  cursor:pointer;display:inline-flex;align-items:center;gap:4px;flex:none;
+  max-width:46%;padding:5px 10px;border-radius:999px;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);
+  color:#eef7f3;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;
+  transition:background .16s var(--ease),border-color .16s var(--ease);
+}
+.hph-loc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hph-loc:hover{background:rgba(255,255,255,.16);border-color:rgba(226,184,87,.5)}
+.hph-mid{
+  cursor:pointer;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;
+}
+.hph-next{display:flex;flex-direction:column;gap:2px}
+.hph-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#9fc0b5}
+.hph-name{margin:0;font-family:'Fraunces',Georgia,serif;font-size:clamp(26px,3.2vw,34px);color:#fff8e5;line-height:1.1}
+.hph-left{font-size:16px;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums}
+.hph-arc-wrap{max-width:340px;width:100%;margin-left:auto}
+.hph-arc-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.hph-arc-wrap .track{stroke:rgba(255,255,255,.16)}
+.hph-arc-wrap .prog{stroke:var(--brass)}
+.hph-arc-wrap .dot{fill:#08251e;stroke:rgba(255,255,255,.35);stroke-width:2}
+.hph-arc-wrap .dot.done{fill:var(--brass);stroke:var(--brass)}
+.hph-arc-wrap .dot.next{stroke:#fff;stroke-width:3}
+.hph-arc-wrap .sun{fill:#f7e2a8;stroke:#e2b857;stroke-width:3;filter:drop-shadow(0 0 7px rgba(226,184,87,.85))}
+.hph-arc-wrap .sun.night{fill:#0d2c24;stroke:#e2b857;stroke-width:2.5;filter:drop-shadow(0 0 6px rgba(226,184,87,.6))}
+.arc-lbl{font-size:9.5px;font-weight:700;fill:#a8c7bc;letter-spacing:.02em;font-family:-apple-system,BlinkMacSystemFont,'Instrument Sans',sans-serif}
+.hph-dt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hph-clock-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hph-clock{font-size:15px;font-weight:700;color:#ffffff;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.hph-greg{font-size:11px;font-weight:600;color:#b8d4ca;white-space:nowrap}
+.hph-hijri{font-size:11px;font-weight:700;color:var(--brass);white-space:nowrap}
+@media(max-width:520px){
+  .hph-clock{font-size:13px}
+  .hph-greg,.hph-hijri{font-size:10px}
+}
+.home-prayer-hero .home-prayers{
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.10);
+  box-shadow:none;padding:6px;border-radius:18px;
+}
+@media(max-width:640px){
+  .home-prayer-hero{padding:12px 12px 10px;gap:8px;border-radius:22px}
+  .hph-mid{grid-template-columns:1fr;gap:4px;text-align:center}
+  .hph-next{align-items:center}
+  .hph-name{font-size:24px}
+  .hph-left{font-size:14.5px}
+  .hph-arc-wrap{margin:0 auto;max-width:230px}
+  .hph-arc-wrap svg{max-height:74px}
+  .home-prayer-hero .home-prayers{padding:4px;gap:3px;border-radius:14px}
+  .hp-item{padding:6px 2px;border-radius:10px;min-width:0}
+  .hp-name{font-size:9.5px}
+  .hp-t{font-size:10.5px;letter-spacing:-.02em}
+}
+
+/* Home Bottom Row: Daily Prayer Tracker + Daily Reflection */
+.home-bottom-row{
+  display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:stretch;
+}
+@media(max-width:780px){.home-bottom-row{grid-template-columns:1fr}}
+.prayer-tracker{
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  padding:14px 16px;border-radius:22px;
+  background:linear-gradient(160deg,rgba(18,48,42,.76),rgba(9,25,22,.86));
+  backdrop-filter:blur(24px) saturate(200%);-webkit-backdrop-filter:blur(24px) saturate(200%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 12px 30px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.pt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pt-title{display:inline-flex;align-items:center;gap:7px}
+.pt-check-ico{
+  width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
+  background:rgba(16,185,129,.22);border:1px solid rgba(16,185,129,.55);color:#6ee7b7;
+  font-size:12px;font-weight:800;
+}
+.pt-title strong{font-size:14px;color:#fff8e5}
+.pt-count{
+  font-size:11px;font-weight:700;color:#6ee7b7;
+  background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.35);
+  padding:2px 8px;border-radius:999px;
+}
+.pt-sub{font-size:11px;color:var(--dim)}
+.pt-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pt-btn{
+  cursor:pointer;background:transparent;border:0;padding:4px 2px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--dim);
+  transition:transform .14s var(--ease),color .16s var(--ease);
+}
+.pt-btn:active{transform:scale(.90)}
+.pt-dot{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.18);
+  color:transparent;font-size:15px;font-weight:800;
+  transition:background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease),transform .18s var(--ease);
+}
+.pt-btn:hover .pt-dot{border-color:rgba(16,185,129,.6)}
+.pt-btn.checked{color:#eef7f3}
+.pt-btn.checked .pt-dot{
+  background:linear-gradient(145deg,#22c55e,#059669);
+  border-color:#6ee7b7;color:#ffffff;
+  box-shadow:0 6px 16px rgba(16,185,129,.42);
+  transform:scale(1.06);
+}
+.pt-btn small{font-size:10.5px;font-weight:600}
+
+/* Quran Reader Minimal Top Bar & Reading Goal (Reference Image 1) */
+.reader-head{
+  margin:0 0 10px;padding:12px 14px 10px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(18,48,42,.80),rgba(9,25,22,.88));
+  backdrop-filter:blur(24px) saturate(200%);-webkit-backdrop-filter:blur(24px) saturate(200%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 26px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.rh-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.rh-left{display:flex;align-items:center;gap:8px;justify-self:start}
+.rh-center{display:flex;align-items:center;justify-content:center;justify-self:center}
+.rh-right{display:flex;align-items:center;gap:8px;justify-self:end}
+.rh-ico{
+  cursor:pointer;width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  color:#fff8e5;
+  transition:background .16s var(--ease),border-color .16s var(--ease),transform .12s var(--ease);
+}
+.rh-ico:hover{background:rgba(255,255,255,.16);border-color:rgba(226,184,87,.5)}
+.rh-ico:active{transform:scale(.92)}
+.rh-sub{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);
+}
+.goal-wrap{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:600;color:#cfe2db;
+}
+.goal-ring{flex:none}
+#quran[data-theme="cream"] .bism{
+  background:#cde5cd;color:#143825;
+  border-radius:14px;padding:10px 14px;margin:8px 0 12px;
+}
+
+/* Compact Footer-Positioned Golden-Cream Quran Recitation Audio Pill */
+.audio-bar{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:16;
+  width:min(360px,calc(100vw - 24px));
+  display:flex;align-items:center;gap:8px;
+  padding:6px 10px 6px 7px;border-radius:999px;
+  background:linear-gradient(180deg,#faecc4,#f2dfaa);
+  border:1.5px solid #22c55e;
+  color:#1d1912;
+  box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.35) inset;
+  transition:transform .28s var(--ease),opacity .24s var(--ease);
+}
+body.header-hidden .audio-bar{
+  transform:translate(-50%,calc(100% + 40px));
+  opacity:0;pointer-events:none;
+}
+.ab-play{
+  cursor:pointer;width:34px;height:34px;border-radius:50%;flex:none;
+  display:grid;place-items:center;
+  background:rgba(29,25,18,.12);border:1px solid rgba(29,25,18,.16);
+  color:#1d1912;
+  transition:transform .14s var(--ease),background .16s var(--ease);
+}
+.ab-play svg{width:15px;height:15px}
+.ab-play:hover{background:rgba(29,25,18,.20)}
+.ab-play:active{transform:scale(.92)}
+.ab-meta{
+  flex:1;min-width:0;cursor:pointer;
+  display:flex;flex-direction:column;gap:0;
+}
+.ab-meta strong{
+  font-size:12.5px;font-weight:700;color:#18140e;line-height:1.2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ab-meta span{
+  font-size:10.5px;font-weight:500;color:#5c523c;line-height:1.2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ab-ctrls{display:flex;align-items:center;gap:2px;flex:none}
+.ab-speed{
+  cursor:pointer;border:1px solid rgba(29,25,18,.18);background:rgba(29,25,18,.08);
+  color:#1d1912;font-size:11px;font-weight:700;
+  padding:3px 7px;border-radius:999px;min-width:30px;
+  transition:background .14s var(--ease);
+}
+.ab-speed:hover{background:rgba(29,25,18,.16)}
+.ab-step{
+  cursor:pointer;width:28px;height:28px;border-radius:50%;border:0;
+  background:transparent;color:#1d1912;display:grid;place-items:center;
+  transition:background .14s var(--ease),transform .12s var(--ease);
+}
+.ab-step svg{width:15px;height:15px}
+.ab-step:hover{background:rgba(29,25,18,.12)}
+.ab-step:active{transform:scale(.90)}
+body:not(.solo) #quranAudioBar{display:none!important}
+body.solo #appTabBar{display:none!important}
+body.solo .app{padding-bottom:76px}
+.guide-scroll{gap:7px!important;padding:10px 14px 14px!important}
+.guide-sec{padding:9px 12px!important}
+.guide-foot{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(180deg,transparent,rgba(8,22,20,.96) 28%)}
+
+/* Home Footer Dock (Pinned to true viewport bottom on Home only) */
+body:not(.on-home) #homeDock{display:none!important}
+body.on-home .app{padding-bottom:74px!important}
+.home-dock{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:15;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+  width:min(316px,calc(100vw - 20px));
+  padding:4px 6px;border-radius:20px;overflow:visible;
+  background:linear-gradient(180deg,rgba(16,44,39,.86),rgba(7,21,18,.94));
+  backdrop-filter:blur(28px) saturate(210%);-webkit-backdrop-filter:blur(28px) saturate(210%);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 12px 30px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.24);
+}
+.hd-item{
+  cursor:pointer;appearance:none;background:transparent;border:1px solid transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:3px 2px;border-radius:13px;
+  color:#e4efe9;font-size:9.5px;font-weight:700;letter-spacing:.01em;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+  transition:background .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .14s var(--ease);
+}
+.hd-item:hover{
+  background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.20);color:#ffffff;
+}
+.hd-item:active{transform:scale(.92)}
+.hd-ico{
+  width:24px;height:24px;border-radius:7px;overflow:hidden;display:block;
+  border:1px solid rgba(255,255,255,.26);
+  box-shadow:0 3px 8px rgba(0,0,0,.40);
+  transform-origin:center bottom;will-change:transform;
+  transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .18s var(--ease);
+}
+.hd-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.hd-item:hover .hd-ico{border-color:rgba(255,255,255,.55)}
+@media(max-width:520px){
+  .home-dock{padding:4px 6px;gap:4px;border-radius:18px;width:min(310px,calc(100vw - 18px))}
+  .hd-ico{width:23px;height:23px;border-radius:7px}
+  .hd-item{font-size:9px;gap:2px;padding:3px 2px}
+}
+
+/* iOS 27 Anchored Liquid Glass Word Options Popover (#wp) */
+#qText span[data-k].w-active{
+  background:rgba(226,184,87,.34);
+  border-radius:6px;
+  box-shadow:0 0 0 2px rgba(226,184,87,.55);
+}
+#wp.float{
+  position:fixed;right:auto;bottom:auto;z-index:35;
+  width:min(286px,calc(100vw - 24px));max-height:76vh;
+  padding:12px 14px;border-radius:22px;
+  background:linear-gradient(160deg,rgba(16,46,40,.92),rgba(7,21,18,.96));
+  backdrop-filter:blur(28px) saturate(210%);-webkit-backdrop-filter:blur(28px) saturate(210%);
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:0 22px 54px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.26);
+}
+#wp.wp-pop{animation:iosModalIn .24s var(--ease) both}
+#wp .wh{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:4px;cursor:move;font-size:11.5px;font-weight:700;color:var(--dim);
+}
+#wp .wp-ref{
+  font-size:10.5px;color:var(--brass);background:rgba(226,184,87,.14);
+  border:1px solid rgba(226,184,87,.32);padding:1px 7px;border-radius:999px;
+}
+#wp #wpX{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;flex:none}
+#wp .wp-acts{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:6px;flex-direction:unset!important;
+}
+#wp .wp-acts .chip{min-height:34px;padding:4px 8px;font-size:12px;border-radius:12px}
+#wp .wp-sels{
+  display:grid;grid-template-columns:1.4fr .8fr;gap:6px;flex-direction:unset!important;margin-top:6px;
+}
+#wp .wp-sels select{min-height:34px;padding:4px 8px;font-size:11.5px;border-radius:10px}
+
+/* Ultra-Fit Compact Home Mode for Short Free4Talk Mobile & Desktop Panels (<= 640px tall) */
+@media(max-height:640px){
+  body.on-home #topbar{top:5px;height:38px;padding:0 6px;gap:5px}
+  body.on-home #menu{min-width:28px;width:28px;height:28px}
+  body.on-home #homeBtn{min-width:28px;width:auto;height:28px;padding:0 9px;font-size:11px}
+  body.on-home #navNext,body.on-home .rules-pill{height:28px;font-size:10.5px;padding:0 9px}
+  body.on-home .app{
+    padding:48px 12px 58px!important;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;
+  }
+  body.on-home #homeScreen{gap:6px;margin:0 auto;width:100%}
+  body.on-home .daily-verse{
+    padding:7px 11px;border-radius:14px;
+    display:block;
+  }
+  body.on-home .dv-head{margin:0 0 3px;gap:6px}
+  body.on-home .dv-badge{font-size:9px;padding:2px 7px}
+  body.on-home .dv-next{font-size:9.5px;padding:2px 7px}
+  body.on-home .dv-text{
+    font-size:11.5px;line-height:1.32;
+    white-space:normal;overflow:visible;text-overflow:unset;
+  }
+  body.on-home .dv-ref{display:block;font-size:9.5px;margin-top:2px}
+  body.on-home .home-prayer-hero{padding:12px 12px 11px;gap:8px;border-radius:18px}
+  body.on-home .hph-dates{font-size:10.5px;font-weight:600;color:#b8d4ca}
+  body.on-home .hph-loc{padding:4px 10px;font-size:10.5px}
+  body.on-home .hph-mid{
+    grid-template-columns:auto 1fr!important;text-align:left!important;
+    gap:10px;align-items:center;
+  }
+  body.on-home .hph-next{align-items:flex-start!important}
+  body.on-home .hph-eyebrow{font-size:9.5px}
+  body.on-home .hph-name{font-size:24px}
+  body.on-home .hph-left{font-size:14.5px}
+  body.on-home .hph-arc-wrap{max-width:170px;margin:0 0 0 auto!important}
+  body.on-home .hph-arc-wrap svg{max-height:56px}
+  body.on-home .home-prayer-hero .home-prayers{padding:5px;gap:4px;border-radius:13px}
+  body.on-home .hp-item{padding:7px 2px;border-radius:10px;gap:3px}
+  body.on-home .hp-name{font-size:10px;color:#b8d4ca}
+  body.on-home .hp-t{font-size:11.5px;color:#ffffff}
+  body.on-home .prayer-tracker{
+    flex-direction:row;align-items:center;justify-content:space-between;
+    padding:5px 10px;gap:6px;border-radius:13px;
+  }
+  body.on-home .pt-sub{display:none}
+  body.on-home .pt-title strong{font-size:11px}
+  body.on-home .pt-count{font-size:9px;padding:1px 6px}
+  body.on-home .pt-check-ico{width:16px;height:16px;font-size:10px}
+  body.on-home .pt-row{gap:4px}
+  body.on-home .pt-btn{padding:1px;gap:2px}
+  body.on-home .pt-dot{width:20px;height:20px;font-size:10px}
+  body.on-home .pt-btn small{font-size:8.5px}
+  body.on-home .home-dock{
+    bottom:4px;padding:3px 5px;border-radius:16px;
+  }
+  body.on-home .hd-ico{width:20px;height:20px;border-radius:6px}
+  body.on-home .hd-item{font-size:8.5px;gap:1px;padding:2px 1px;border-radius:10px}
+}
+
+/* Zero-Scroll Compact 2-Column Prayer Times Popup on PC/Tablet */
+#prayer .hero{margin-top:10px;padding:14px 14px 8px}
+#prayer .arc{margin:8px auto 0;max-width:300px}
+#prayer .list{margin-top:10px}
+#prayer .list li{padding:10px 14px}
+#prayer .list li.minor{padding-block:6px}
+@media(min-width:760px){
+  #prayer .sheet-in{
+    width:min(94vw,780px);
+    max-height:92vh;
+    padding:14px 22px 18px;
+    display:grid;
+    grid-template-columns:1fr 1.05fr;
+    column-gap:16px;
+    row-gap:10px;
+    align-items:stretch;
+  }
+  #prayer .sheet-grab,
+  #prayer .panel-head,
+  #prayer .top,
+  #prayer .search,
+  #prayer .settings,
+  #prayer .foot{grid-column:1 / -1}
+  #prayer .sheet-grab{margin-bottom:2px}
+  #prayer .panel-head{margin-bottom:0}
+  #prayer .top{flex-direction:row;gap:10px}
+  #prayer .top .row{flex:1}
+  #prayer .hero{
+    margin-top:0;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:16px 16px 10px;
+  }
+  #prayer .list{margin-top:0;display:flex;flex-direction:column;justify-content:space-between}
+  #prayer .foot{margin-top:2px}
+}
+
+/* Unified Apple iOS 17 / macOS Button Polish */
+.chip,.icon-btn{
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 4px 12px rgba(0,0,0,.22);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  transition:transform .16s var(--ease),background .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease);
+}
+.chip:hover,.icon-btn:hover{
+  background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.08));
+  border-color:rgba(226,184,87,.44);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.30);
+}
+.chip:active,.icon-btn:active{transform:scale(.95)}
+.chip.primary{
+  background:linear-gradient(180deg,#f2d583,#d9a93f);
+  border-color:rgba(255,244,209,.65);
+  color:#0a1916;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(226,184,87,.34);
+}
+.chip.primary:hover{filter:brightness(1.06)}
+
+/* Floating iOS 27 Liquid Glass Quran Zoom Pill (A+ / % / A-) */
+.zoom-pill{
+  position:fixed;right:16px;bottom:calc(146px + env(safe-area-inset-bottom,0px));z-index:13;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:4px;border-radius:999px;
+  background:linear-gradient(165deg,rgba(20,54,47,.84),rgba(8,23,20,.90));
+  backdrop-filter:blur(26px) saturate(210%);-webkit-backdrop-filter:blur(26px) saturate(210%);
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:0 12px 28px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.26);
+  transition:opacity .24s var(--ease),transform .18s var(--ease),bottom .24s var(--ease);
+}
+body.header-hidden .zoom-pill{
+  transform:translateX(calc(100% + 24px));
+  opacity:0;pointer-events:none;
+}
+body.header-hidden #jump{
+  transform:translateX(calc(100% + 24px));
+  opacity:0;pointer-events:none;
+}
+.zoom-pill:hover,.zoom-pill:focus-within{opacity:1!important}
+.zoom-pill button{
+  width:38px;height:36px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(255,255,255,.08);color:#fff6df;
+  font-size:13px;font-weight:700;display:grid;place-items:center;
+  transition:background .16s var(--ease),color .16s var(--ease),transform .12s var(--ease);
+}
+.zoom-pill button:hover:not(:disabled){background:rgba(226,184,87,.24);color:#ffe9aa}
+.zoom-pill button:active:not(:disabled){transform:scale(.90)}
+.zoom-pill button:disabled{opacity:.35;cursor:not-allowed}
+.zoom-pill span{
+  font-size:10px;font-weight:700;color:var(--brass);
+  font-variant-numeric:tabular-nums;padding:1px 0;user-select:none;
+}
+body.wp-dock .zoom-pill{right:198px}
+@media(min-width:900px){
+  .zoom-pill{bottom:136px}
+}
+@media(max-width:899px){
+  .zoom-pill{right:10px;bottom:calc(126px + env(safe-area-inset-bottom,0px));padding:3px}
+  .zoom-pill button{width:32px;height:30px;font-size:11.5px}
+}
+
+/* Final Authoritative Separation & GPU Performance Optimizations (v140) */
+#qText .pg{
+  contain:layout style;
+  content-visibility:auto;
+  contain-intrinsic-size:auto 580px;
+}
+#topbar,#side,#appTabBar,#homeDock,.sheet,.modal,#wp.float{
+  backdrop-filter:blur(10px) saturate(155%)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(155%)!important;
+}
+/* Zero-overdraw performance: static cards & inner modal boxes use crisp translucent gradients without GPU blur passes */
+.sheet-in,.modal .box,#jump,.zoom-pill,.reader-head,.home-prayer-hero,.prayer-tracker,.daily-verse,.qibla-card,.desk-quick{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+
+/* Full-Height Extending Prayer Hero on Home Screen (fills space cleanly to footer dock) */
+body.on-home .app{
+  min-height:100dvh;
+  display:flex;flex-direction:column;
+}
+body.on-home #homeScreen{
+  flex:1;min-height:0;
+  display:flex;flex-direction:column;gap:10px;
+}
+body.on-home .home-prayer-hero{
+  flex:1;min-height:220px;
+  justify-content:space-between;
+  padding:16px 18px;
+}
+body.on-home .hph-mid{flex:1;align-items:center}
+body.on-home .hph-arc-wrap{max-width:300px}
+body.on-home .hph-arc-wrap svg{max-height:108px}
+body.on-home .hp-item{padding:11px 6px}
+body.on-home .hp-t{font-size:14.5px}
+@media(max-width:640px){
+  body.on-home .home-prayer-hero{padding:14px 12px}
+  body.on-home .hph-arc-wrap{max-width:210px}
+  body.on-home .hph-arc-wrap svg{max-height:78px}
+  body.on-home .hp-item{padding:9px 2px}
+  body.on-home .hp-t{font-size:12px}
+}
+
+/* iOS 27 Quran Mode Picker Popup (#quranModeModal) */
+#quranModeModal,#prayerModeModal{z-index:34}
+#quranModeModal:not([hidden]),#prayerModeModal:not([hidden]){animation:iosFadeIn .22s var(--ease) both}
+#quranModeModal:not([hidden]) .box,#prayerModeModal:not([hidden]) .box{animation:iosModalIn .32s var(--ease) both}
+.qm-box{width:min(92vw,400px)!important;padding:14px 16px 18px!important}
+.qm-choices{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.qm-card{
+  cursor:pointer;width:100%;text-align:left;
+  display:flex;align-items:center;gap:14px;
+  padding:12px 14px;border-radius:20px;
+  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 8px 22px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.22);
+  color:var(--text);
+  transition:transform .16s var(--ease),background .18s var(--ease),border-color .18s var(--ease);
+}
+.qm-card:hover{
+  background:linear-gradient(155deg,rgba(226,184,87,.18),rgba(16,185,129,.12));
+  border-color:rgba(226,184,87,.52);
+  transform:translateY(-2px);
+}
+.qm-card:active{transform:scale(.97)}
+.qm-ico{
+  width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none;
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 6px 16px rgba(0,0,0,.38);
+}
+.qm-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.qm-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.qm-copy strong{font-size:15.5px;font-weight:700;color:#fff8e5;line-height:1.2}
+.qm-copy small{font-size:11.5px;color:#a8c7bc;line-height:1.3}
+.qm-chev{font-size:22px;color:var(--brass);flex:none;transition:transform .16s var(--ease)}
+.qm-card:hover .qm-chev{transform:translateX(3px)}
+#jump{
+  width:42px;height:42px;right:16px;
+  bottom:calc(22px + env(safe-area-inset-bottom,0px))!important;
+}
+.zoom-pill{
+  right:16px!important;
+  bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+}
+@media(max-width:899px){
+  body.on-home #homeBtn{width:28px;padding:0}
+  #group{padding:10px 10px 12px;margin:2px auto 8px}
+  #group summary{font-size:16px}
+  .lobby-steps{padding:6px 6px;gap:4px;margin:4px 0 8px}
+  .lstep{font-size:10px;gap:4px}
+  .lstep b{width:17px;height:17px;font-size:9.5px}
+  .lstep-line{flex:0 1 12px}
+  #qInfo{padding:7px 10px;font-size:11.5px;margin:4px 0}
+  #jump{
+    width:40px;height:40px;right:10px;
+    bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;
+  }
+  .zoom-pill{
+    right:10px!important;
+    bottom:calc(126px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+
+/* ============================================================================
+   macOS 27 Split Welcome Modal + Green Checkmark + Zero-Lag iOS 27 Unlock (v141)
+   Pure GPU transform+opacity animations (zero filter:blur in keyframes!)
+   ============================================================================ */
+.wel-modal{
+  position:fixed;inset:0;z-index:80;
+  display:grid;place-items:center;padding:16px;
+  background:radial-gradient(circle at 50% 35%,rgba(16,66,54,.44),rgba(3,12,10,.82));
+  backdrop-filter:blur(10px) saturate(160%);
+  -webkit-backdrop-filter:blur(10px) saturate(160%);
+  will-change:opacity;
+  animation:macBackdropIn .28s cubic-bezier(.16,1,.3,1) both;
+}
+.wel-modal[hidden]{display:none!important}
+.wel-modal.wel-out{
+  animation:macBackdropOut .24s cubic-bezier(.4,0,.2,1) forwards;
+  pointer-events:none;
+}
+.wel-split{
+  width:min(92vw,390px);
+  display:flex;flex-direction:column;gap:12px;
+  will-change:transform,opacity;
+  animation:macCardIn .38s cubic-bezier(.16,1,.3,1) both;
+}
+.wel-split[hidden]{display:none!important}
+.wel-split.wel-step-leave{
+  animation:welStepOut .18s cubic-bezier(.4,0,1,1) forwards;
+}
+.wel-card{
+  position:relative;overflow-x:hidden;overflow-y:auto;
+  width:min(92vw,390px);max-height:calc(100dvh - 104px);
+  padding:24px 20px 22px;
+  border-radius:28px;text-align:center;
+  background:linear-gradient(160deg,rgba(16,48,41,.94),rgba(7,21,18,.98));
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 26px 58px rgba(0,0,0,.62),0 0 0 1px rgba(226,184,87,.18),inset 0 1.5px 0 rgba(255,255,255,.30);
+}
+.wel-msg-card{width:100%}
+.wel-action-card{
+  width:100%;padding:8px;border-radius:24px;
+  background:linear-gradient(160deg,rgba(16,48,41,.92),rgba(7,21,18,.96));
+  border:1px solid rgba(110,231,183,.34);
+  box-shadow:0 18px 42px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.26);
+  animation:macActionIn .44s cubic-bezier(.16,1,.3,1) .06s both;
+}
+.wel-modal.wel-out .wel-card,
+.wel-modal.wel-out .wel-split{
+  animation:macCardOut .24s cubic-bezier(.4,0,.2,1) forwards;
+}
+.wel-glow{
+  position:absolute;top:-54px;left:50%;transform:translateX(-50%);
+  width:220px;height:130px;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(226,184,87,.22),rgba(16,185,129,.10) 48%,transparent 72%);
+}
+.wel-step{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.wel-step[hidden]{display:none!important}
+.wel-emblem{
+  width:58px;height:58px;border-radius:17px;overflow:hidden;
+  border:1.5px solid rgba(226,184,87,.48);
+  box-shadow:0 10px 24px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.wel-emblem img{width:100%;height:100%;object-fit:cover;display:block}
+.wel-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 11px;border-radius:999px;
+  font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:#f5d98c;background:rgba(226,184,87,.14);
+  border:1px solid rgba(226,184,87,.30);
+}
+.wel-title{
+  margin:0;
+  font-family:'Fraunces',Georgia,serif;
+  font-size:23px;font-weight:700;line-height:1.2;
+  color:var(--brass,#f5d98c);
+  text-shadow:0 2px 18px rgba(var(--th-acc-rgb,226,184,87),.34);
+}
+.wel-msg{
+  margin:4px 0 0;
+  font-size:16px;font-weight:600;line-height:1.58;color:#ffffff;
+  text-shadow:0 1px 12px rgba(255,255,255,.16);
+  max-width:30ch;
+}
+.wel-btn{
+  cursor:pointer;width:100%;min-height:46px;
+  border-radius:18px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-size:16px;font-weight:700;letter-spacing:.02em;color:#ffffff;
+  background:linear-gradient(180deg,rgba(52,211,153,.36),rgba(16,185,129,.22));
+  border:1px solid rgba(110,231,183,.58);
+  box-shadow:0 10px 24px rgba(16,185,129,.26),inset 0 1.5px 0 rgba(255,255,255,.42);
+  transition:transform .14s cubic-bezier(.16,1,.3,1),background .16s ease;
+}
+.wel-btn:hover{
+  background:linear-gradient(180deg,rgba(52,211,153,.48),rgba(16,185,129,.30));
+  transform:translateY(-1px);
+}
+.wel-btn:active{transform:scale(.97)}
+
+/* Step 2: Green Checkmark + Slow Reveal "May Allah bless you" + Salah Reminder */
+.wel-step2{
+  cursor:pointer;max-height:calc(100dvh - 28px);
+  will-change:transform,opacity;
+}
+.wel-step2.wel-step-enter{
+  animation:macCardIn .36s cubic-bezier(.16,1,.3,1) both;
+}
+.wel-check-circle{
+  width:72px;height:72px;border-radius:50%;
+  display:grid;place-items:center;
+  color:#4ade80;
+  background:radial-gradient(circle at 32% 28%,rgba(74,222,128,.28),rgba(16,185,129,.14));
+  border:2px solid rgba(74,222,128,.65);
+  box-shadow:0 0 0 10px rgba(34,197,94,.12),0 12px 26px rgba(16,185,129,.30),inset 0 1.5px 0 rgba(255,255,255,.35);
+}
+.wel-step-enter .wel-check-circle{
+  animation:welCheckPop .46s cubic-bezier(.16,1,.3,1) both;
+}
+.wel-check-path{
+  stroke-dasharray:54;
+  stroke-dashoffset:0;
+}
+.wel-step-enter .wel-check-path{
+  animation:welCheckDraw .55s cubic-bezier(.22,1,.36,1) .10s both;
+}
+.wel-bless{
+  margin:4px 0 0;
+  font-family:'Fraunces',Georgia,serif;
+  font-size:23px;font-weight:600;line-height:1.2;
+  color:#a7f3d0;
+}
+.wel-step-enter .wel-bless{
+  animation:welSlowReveal .78s cubic-bezier(.16,1,.3,1) .28s both;
+}
+.wel-salah-tag{
+  display:inline-block;
+  padding:2px 10px;border-radius:999px;
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:#f5d98c;background:rgba(226,184,87,.14);
+  border:1px solid rgba(226,184,87,.30);
+}
+.wel-step-enter .wel-salah-tag{
+  animation:welSlowReveal .72s cubic-bezier(.16,1,.3,1) .54s both;
+}
+.wel-prayer-msg{
+  margin:0;
+  font-size:13.5px;line-height:1.55;color:#e3f3ec;
+  max-width:34ch;
+}
+.wel-step-enter .wel-prayer-msg{
+  animation:welSlowReveal .88s cubic-bezier(.16,1,.3,1) .68s both;
+}
+.wel-bar{
+  position:relative;width:100%;height:7px;margin-top:10px;border-radius:999px;overflow:hidden;
+  background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.10);
+}
+.wel-bar-fill{
+  position:relative;height:100%;width:100%;border-radius:999px;overflow:hidden;
+  transform-origin:left center;
+  background:linear-gradient(90deg,#10b981 0%,#4ade80 42%,#f5d98c 82%,#fff8e1 100%);
+  box-shadow:0 0 14px rgba(74,222,128,.55),inset 0 1px 0 rgba(255,255,255,.65);
+  will-change:transform;
+}
+.wel-bar-fill::after{
+  content:"";position:absolute;top:0;right:0;bottom:0;width:14px;border-radius:999px;
+  background:radial-gradient(circle at right center,#ffffff 0%,rgba(255,255,255,.0) 75%);
+  opacity:.92;
+}
+.ios-upd-sheen{
+  position:absolute;inset:0;width:55%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72) 50%,transparent);
+  will-change:transform;
+  animation:iosUpdSheen 1.15s cubic-bezier(.4,0,.2,1) infinite;
+}
+.wel-step-enter .wel-bar-fill{
+  animation:welProgress 2.95s cubic-bezier(.25,.1,.25,1) both;
+}
+@keyframes iosUpdSheen{
+  0%{transform:translate3d(-120%,0,0)}
+  100%{transform:translate3d(260%,0,0)}
+}
+/* Indeterminate iOS 27 Liquid Glass Update Loader (used in Hadith loading) */
+.ios-upd-indet{
+  width:min(220px,78%);height:6px;margin:12px auto 0;border-radius:999px;overflow:hidden;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.42);
+}
+.ios-upd-indet-bar{
+  width:46%;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,transparent,#34d399 35%,#f5d98c 75%,#ffffff 100%);
+  box-shadow:0 0 12px rgba(74,222,128,.55);
+  will-change:transform;
+  animation:iosUpdSlide 1.25s cubic-bezier(.4,0,.2,1) infinite;
+}
+@keyframes iosUpdSlide{
+  0%{transform:translate3d(-110%,0,0)}
+  100%{transform:translate3d(240%,0,0)}
+}
+
+@keyframes macBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes macBackdropOut{from{opacity:1}to{opacity:0}}
+@keyframes macCardIn{
+  0%{opacity:0;transform:translate3d(0,18px,0) scale(.92)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes macActionIn{
+  0%{opacity:0;transform:translate3d(0,16px,0) scale(.94)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes macCardOut{
+  0%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  100%{opacity:0;transform:translate3d(0,-8px,0) scale(.94)}
+}
+@keyframes welStepOut{
+  from{opacity:1;transform:scale(1)}
+  to{opacity:0;transform:scale(.95)}
+}
+@keyframes welCheckPop{
+  0%{opacity:0;transform:scale(.62)}
+  70%{opacity:1;transform:scale(1.06)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes welCheckDraw{
+  from{stroke-dashoffset:54}
+  to{stroke-dashoffset:0}
+}
+@keyframes welSlowReveal{
+  0%{opacity:0;transform:translate3d(0,10px,0)}
+  100%{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes welProgress{
+  from{transform:scaleX(0)}
+  to{transform:scaleX(1)}
+}
+
+/* Zero-Lag 60fps/120fps iOS 27 Home Screen Landing Animation (all Home elements, zero flash) */
+body.on-home.ios-locked #topbar{
+  opacity:0;transform:translate3d(-50%,-16px,0) scale(.95);pointer-events:none;
+}
+body.on-home.ios-locked #dailyVerse,
+body.on-home.ios-locked .home-prayer-hero,
+body.on-home.ios-locked .desk-quick{
+  opacity:0;transform:translate3d(0,22px,0) scale(.95);pointer-events:none;
+}
+body.on-home.ios-locked #homeDock{
+  opacity:0;transform:translate3d(-50%,22px,0) scale(.94);pointer-events:none;
+}
+
+body.on-home.ios-unlocking #topbar,
+body.on-home.ios-unlocking #dailyVerse,
+body.on-home.ios-unlocking .home-prayer-hero,
+body.on-home.ios-unlocking .desk-quick,
+body.on-home.ios-unlocking #homeDock{
+  will-change:transform,opacity;
+}
+body.on-home.ios-unlocking #topbar{
+  animation:iosUnlockTop .46s cubic-bezier(.22,1,.36,1) 0s both;
+}
+body.on-home.ios-unlocking .home-prayer-hero{
+  animation:iosUnlockCard .52s cubic-bezier(.22,1,.36,1) .05s both;
+}
+body.on-home.ios-unlocking #dailyVerse{
+  animation:iosUnlockCard .50s cubic-bezier(.22,1,.36,1) .10s both;
+}
+body.on-home.ios-unlocking .desk-quick{
+  animation:iosUnlockCard .52s cubic-bezier(.22,1,.36,1) .16s both;
+}
+body.on-home.ios-unlocking #homeDock{
+  animation:iosUnlockDock .50s cubic-bezier(.22,1,.36,1) .14s both;
+}
+
+@keyframes iosUnlockTop{
+  0%{opacity:0;transform:translate3d(-50%,-16px,0) scale(.95)}
+  100%{opacity:1;transform:translate3d(-50%,0,0) scale(1)}
+}
+@keyframes iosUnlockCard{
+  0%{opacity:0;transform:translate3d(0,22px,0) scale(.95)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes iosUnlockDock{
+  0%{opacity:0;transform:translate3d(-50%,22px,0) scale(.94)}
+  100%{opacity:1;transform:translate3d(-50%,0,0) scale(1)}
+}
+@media(max-height:540px){
+  .wel-split{gap:8px}
+  .wel-card{padding:16px 16px 14px;border-radius:22px}
+  .wel-action-card{padding:6px;border-radius:20px}
+  .wel-step{gap:7px}
+  .wel-emblem{width:46px;height:46px;border-radius:14px}
+  .wel-title{font-size:18px}
+  .wel-msg,.wel-prayer-msg{font-size:12.5px;line-height:1.42}
+  .wel-btn{min-height:40px;font-size:14.5px;border-radius:15px}
+  .wel-check-circle{width:56px;height:56px}
+  .wel-check-circle svg{width:38px;height:38px}
+  .wel-bless{font-size:19px}
+}
+
+/* ============================================================================
+   Hadith Books Library (Thumbnail Covers) & Authentic Reader (v141)
+   ============================================================================ */
+body.on-hadith #groupSlot,
+body.on-hadith #quran,
+body.on-hadith #quranAudioBar,
+body.on-hadith #quranZoom,
+body.on-hadith #jump{display:none!important}
+body:not(.on-hadith) #hadithView{display:none!important}
+
+.hadith-view{
+  max-width:960px;margin:4px auto 24px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.hs-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:4px 4px 2px;
+}
+.hs-eyebrow{
+  display:block;font-size:10.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--brass);margin-bottom:2px;
+}
+.hs-title{
+  margin:0;font-family:'Fraunces',Georgia,serif;
+  font-size:clamp(22px,3vw,28px);font-weight:600;color:#fff8e6;line-height:1.15;
+}
+.hs-back{min-height:34px;padding:4px 13px;font-size:12px;flex:none}
+
+.hadith-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+@media(min-width:640px){.hadith-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:900px){.hadith-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}}
+
+.hb-card{
+  cursor:pointer;appearance:none;text-align:left;padding:0;
+  border-radius:18px;overflow:hidden;
+  background:rgba(12,34,29,.88);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 12px 26px rgba(0,0,0,.38);
+  display:flex;flex-direction:column;
+  transition:transform .18s cubic-bezier(.16,1,.3,1),border-color .18s ease,box-shadow .18s ease;
+}
+.hb-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(226,184,87,.58);
+  box-shadow:0 18px 34px rgba(0,0,0,.52);
+}
+.hb-card:active{transform:scale(.97)}
+
+.hb-cover{
+  position:relative;aspect-ratio:3/3.6;padding:12px 12px 12px 18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:5px;overflow:hidden;
+  border-bottom:1px solid rgba(226,184,87,.28);
+}
+.hb-cover::after{
+  content:"";position:absolute;inset:7px 7px 7px 14px;border-radius:10px;
+  border:1px solid rgba(226,184,87,.36);pointer-events:none;
+}
+.hb-spine{
+  position:absolute;left:0;top:0;bottom:0;width:10px;
+  background:linear-gradient(90deg,rgba(0,0,0,.48),rgba(255,255,255,.12) 65%,rgba(0,0,0,.22));
+  border-right:1px solid rgba(226,184,87,.32);
+}
+.hb-pill{
+  position:absolute;top:11px;right:11px;
+  font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 7px;border-radius:999px;
+  color:#fce49f;background:rgba(0,0,0,.34);border:1px solid rgba(226,184,87,.35);
+}
+.hb-ornament{font-size:13px;color:#e2b857;opacity:.85;margin-top:8px}
+.hb-ar{
+  font-family:'Amiri Quran',serif;font-size:19px;line-height:1.45;
+  color:#fff6db;text-shadow:0 2px 8px rgba(0,0,0,.45);
+}
+.hb-en{
+  font-family:'Fraunces',Georgia,serif;font-size:13px;font-weight:600;
+  color:#ffffff;line-height:1.22;
+}
+.hb-author{font-size:10px;color:rgba(255,255,255,.72);line-height:1.2}
+.hb-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:7px 10px;font-size:10px;font-weight:600;color:#b8d4ca;
+  background:rgba(5,17,14,.72);
+}
+
+/* Rich Islamic Book Cover Themes */
+.hb-emerald .hb-cover{background:linear-gradient(155deg,#135d4c,#082e26 70%,#041a15)}
+.hb-teal .hb-cover{background:linear-gradient(155deg,#115e63,#083034 70%,#04191b)}
+.hb-sapphire .hb-cover{background:linear-gradient(155deg,#1c456e,#0d233c 70%,#071322)}
+.hb-burgundy .hb-cover{background:linear-gradient(155deg,#662334,#35101a 70%,#1c070d)}
+.hb-bronze .hb-cover{background:linear-gradient(155deg,#634922,#34250f 70%,#1c1407)}
+.hb-indigo .hb-cover{background:linear-gradient(155deg,#2e366b,#171c3c 70%,#0b0e20)}
+.hb-forest .hb-cover{background:linear-gradient(155deg,#245632,#102b18 70%,#07170c)}
+.hb-plum .hb-cover{background:linear-gradient(155deg,#512859,#29122e 70%,#150818)}
+.hb-obsidian .hb-cover{background:linear-gradient(155deg,#2a3538,#141a1c 70%,#090d0e)}
+.hb-jade .hb-cover{background:linear-gradient(155deg,#195f55,#0a332d 70%,#051b18)}
+
+/* Hadith Book Reader */
+.hadith-shelf[hidden],.hadith-reader[hidden]{display:none!important}
+.hadith-reader{display:flex;flex-direction:column;gap:12px}
+.hr-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:12px 14px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(16,46,40,.92),rgba(8,24,20,.96));
+  border:1px solid rgba(255,255,255,.16);
+}
+.hr-back{min-height:34px;padding:4px 12px;font-size:12.5px;flex:none}
+.hr-title-wrap{
+  flex:1;min-width:140px;display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+.hr-title-wrap strong{font-family:'Fraunces',Georgia,serif;font-size:17px;color:#fff7e2;line-height:1.2}
+.hr-title-wrap span{font-family:'Amiri Quran',serif;font-size:16px;color:var(--brass);line-height:1.4}
+.hr-lang{
+  display:inline-flex;padding:3px;border-radius:12px;gap:2px;
+  background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.12);
+}
+.hr-lang button{
+  cursor:pointer;border:0;background:transparent;color:#b8d4ca;
+  font-size:11px;font-weight:700;padding:5px 9px;border-radius:9px;
+  transition:background .15s ease,color .15s ease;
+}
+.hr-lang button.active{
+  background:rgba(226,184,87,.22);color:#fff6dc;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+}
+.hr-controls{
+  display:grid;grid-template-columns:1.2fr 1fr;gap:8px;
+}
+@media(max-width:600px){.hr-controls{grid-template-columns:1fr}}
+#hadithSecSel{
+  width:100%;min-height:40px;padding:6px 12px;border-radius:14px;
+  background:rgba(12,35,30,.92);color:#eef7f3;
+  border:1px solid rgba(255,255,255,.16);font-size:13px;font-weight:600;
+}
+.hr-search input{min-height:40px;border-radius:14px;padding-left:34px!important}
+.hr-status{margin:0 4px;font-size:12px;font-weight:600;color:var(--brass)}
+
+.hadith-list{display:flex;flex-direction:column;gap:12px}
+.hd-card{
+  padding:16px 18px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(15,43,37,.90),rgba(7,21,18,.95));
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 24px rgba(0,0,0,.32);
+  display:flex;flex-direction:column;gap:12px;
+  content-visibility:auto;contain-intrinsic-size:auto 220px;
+}
+.hd-card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.09);
+}
+.hd-ref-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hd-num{
+  font-size:11.5px;font-weight:700;color:#fce49f;
+  background:rgba(226,184,87,.14);border:1px solid rgba(226,184,87,.34);
+  padding:2px 10px;border-radius:999px;
+}
+.hd-grade{
+  font-size:10.5px;font-weight:700;color:#86efac;
+  background:rgba(16,185,129,.14);border:1px solid rgba(52,211,153,.32);
+  padding:2px 9px;border-radius:999px;
+}
+.hd-copy{
+  cursor:pointer;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);color:#d6e9e1;
+  font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;
+  transition:background .15s ease,color .15s ease;
+}
+.hd-copy:hover{background:rgba(226,184,87,.22);color:#fff8e6}
+.hd-ar{
+  margin:0;font-family:'Amiri Quran',serif;
+  font-size:calc(21px * var(--hz,1));line-height:2.05;color:#fff9ec;text-align:right;
+}
+.hd-en{
+  margin:0;font-size:calc(14px * var(--hz,1));line-height:1.68;color:#dcece5;
+}
+.hadith-zoom{
+  bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;
+  z-index:18!important;
+}
+@media(min-width:900px){
+  .hadith-zoom{bottom:24px!important;right:18px!important}
+}
+.hd-loading,.hd-empty{
+  text-align:center;padding:34px 16px;border-radius:20px;
+  background:rgba(12,34,29,.78);border:1px solid rgba(255,255,255,.12);
+  color:#b8d4ca;font-size:13.5px;
+}
+.hr-pager{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:4px;
+}
+.hr-pager .chip{flex:1;justify-content:center;min-height:40px}
+.hr-pager .chip:disabled{opacity:.38;cursor:not-allowed}
+
+/* ============================================================================
+   Distinct Desktop Widescreen Dashboard vs. Mobile Layout (v142)
+   ============================================================================ */
+.side-apps-hidden{display:none!important}
+.home-col-main,.home-col-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.desk-quick{display:none}
+
+/* Mobile (< 900px): Daily Reflection on top, Prayer Hero below, compact 3-icon dock */
+@media(max-width:899px){
+  body.on-home #homeScreen{
+    display:flex!important;flex-direction:column!important;gap:10px;
+  }
+  .home-col-side{order:1}
+  .home-col-main{order:2;flex:1;display:flex;flex-direction:column}
+  .home-col-main .home-prayer-hero{flex:1}
+}
+
+/* Desktop (>= 900px): Zero-Scroll Executive 2-Column macOS Dashboard (fits 420px–900px panels cleanly!) */
+@media(min-width:900px){
+  /* Desktop already has Quick Access panel — hide redundant bottom dock on Home so nothing is cut off */
+  body.on-home #homeDock{display:none!important}
+  body.on-home #topbar{top:10px!important;height:40px!important}
+  body.on-home{overflow:hidden}
+  body.on-home .app{
+    max-width:1180px!important;
+    height:100dvh!important;
+    min-height:0!important;
+    padding:60px 22px 16px!important;
+    justify-content:center;
+    overflow:hidden;
+  }
+  body.on-home #homeScreen{
+    display:grid!important;
+    grid-template-columns:1.42fr .78fr;
+    gap:16px;
+    align-items:stretch;
+    max-width:1140px!important;
+    width:100%;
+    height:min(100%,540px)!important;
+    min-height:0!important;
+    flex:0 1 auto!important;
+  }
+  .home-col-main{display:flex;flex-direction:column;min-height:0}
+  .home-col-main .home-prayer-hero{
+    flex:1;min-height:0!important;
+    padding:18px 22px 16px!important;
+    border-radius:26px!important;
+    gap:10px!important;
+    justify-content:space-between;
+  }
+  .home-col-main .hph-clock{font-size:18px!important}
+  .home-col-main .hph-greg{font-size:13px!important}
+  .home-col-main .hph-hijri{font-size:12.5px!important}
+  .home-col-main .hph-mid{
+    display:grid!important;
+    grid-template-columns:minmax(168px,auto) 1fr!important;
+    gap:24px!important;
+    align-items:center!important;
+    padding:2px 4px;
+  }
+  .home-col-main .hph-eyebrow{font-size:11px!important;margin-bottom:2px}
+  .home-col-main .hph-name{font-size:clamp(34px,4.2vw,52px)!important;line-height:1.05}
+  .home-col-main .hph-left{font-size:clamp(18px,2.1vw,25px)!important;margin-top:2px}
+  .home-col-main .hph-arc-wrap{
+    width:100%!important;max-width:440px!important;
+    margin:0 0 0 auto!important;
+    display:flex;align-items:center;justify-content:flex-end;
+  }
+  .home-col-main .hph-arc-wrap svg{
+    width:100%!important;height:auto!important;
+    max-height:clamp(112px,24vh,172px)!important;
+  }
+  .home-col-main .home-prayers{padding:6px!important;gap:8px!important;border-radius:16px!important}
+  .home-col-main .hp-item{padding:10px 8px!important;border-radius:12px!important;gap:3px!important}
+  .home-col-main .hp-name{font-size:11.5px!important}
+  .home-col-main .hp-t{font-size:15px!important}
+
+  .home-col-side{
+    display:flex;flex-direction:column;gap:12px;min-height:0;
+    justify-content:space-between;
+  }
+  .home-col-side .daily-verse{
+    padding:12px 15px!important;border-radius:20px!important;flex:0 0 auto;
+  }
+  .home-col-side .dv-text{font-size:13px!important;line-height:1.42!important}
+  .desk-quick{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto 1fr 1fr;
+    gap:8px;flex:1;min-height:0;
+    padding:10px 12px 12px;border-radius:22px;
+    background:linear-gradient(160deg,rgba(15,43,37,.86),rgba(7,21,18,.94));
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 14px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .dq-label{
+    grid-column:1 / -1;
+    font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--brass);padding:0 2px;
+  }
+  .dq-card{
+    cursor:pointer;width:100%;text-align:left;min-height:0;
+    display:flex;align-items:center;gap:9px;
+    padding:8px 10px;border-radius:15px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.11);
+    color:var(--text);overflow:hidden;
+    transition:transform .14s cubic-bezier(.16,1,.3,1),background .16s ease,border-color .16s ease;
+  }
+  .dq-card:hover{
+    background:rgba(var(--th-acc-rgb,226,184,87),.14);
+    border-color:rgba(var(--th-acc-rgb,226,184,87),.46);
+    transform:translateY(-1px);
+  }
+  .dq-card:active{transform:scale(.98)}
+  .dq-card img{
+    width:32px;height:32px;border-radius:9px;object-fit:cover;flex:none;
+    border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 4px 10px rgba(0,0,0,.35);
+  }
+  .dq-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .dq-copy strong{font-size:12.5px;font-weight:700;color:#fff8e6;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dq-copy small{font-size:10px;color:#9fc0b4;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dq-chev{display:none}
+}
+
+/* Hadith Reference Footer (down side) & Small iOS 27 Floating Back Pill (v143) */
+.hd-card-foot{
+  margin-top:2px;padding-top:8px;
+  border-top:1px solid rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:flex-end;
+}
+.hd-ref{
+  font-size:11px;font-weight:600;color:#9fc0b4;letter-spacing:.01em;
+}
+#iosBackBtn{
+  height:28px!important;padding:0 10px 0 7px!important;
+  font-size:11.5px!important;gap:3px!important;
+  border-radius:999px!important;
+  background:linear-gradient(180deg,rgba(18,52,45,.86),rgba(8,24,20,.92))!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+#iosBackBtn svg{width:13px!important;height:13px!important}
+.hs-back,.hr-back{
+  min-height:28px!important;height:28px!important;
+  padding:0 10px!important;font-size:11.5px!important;border-radius:999px!important;
+}
+
+/* ============================================================================
+   iOS 27 Centered Pop-Up Menu (#side) + Surah & Reciter Picker Triggers (v144)
+   Pure GPU transform+opacity, instant low-latency spring response
+   ============================================================================ */
+#side{
+  top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;
+  width:min(92vw,376px)!important;
+  max-height:min(84dvh,560px)!important;
+  border-radius:28px!important;
+  background:linear-gradient(160deg,rgba(15,44,38,.95),rgba(7,21,18,.98))!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:0 28px 64px rgba(0,0,0,.68),inset 0 1.5px 0 rgba(255,255,255,.28)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  opacity:0;pointer-events:none;
+  transform:translate3d(-50%,-46%,0) scale(.92)!important;
+  will-change:transform,opacity;
+  transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .18s ease!important;
+  z-index:32!important;
+}
+body.side-open #side{
+  opacity:1!important;pointer-events:auto!important;
+  transform:translate3d(-50%,-50%,0) scale(1)!important;
+}
+#shade{
+  z-index:31!important;
+  backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;
+  background:rgba(3,12,10,.62)!important;
+}
+#sideHead{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  padding:14px 16px 10px!important;
+}
+#sideCloseX{
+  width:30px;height:30px;min-height:30px;border-radius:50%;
+  font-size:18px;flex:none;
+}
+#sideBody{padding:10px 14px 16px!important;gap:12px!important}
+
+/* iOS 27 Pop-up Picker Trigger Buttons (Surah & Listen Recitation) */
+.ios-pop-trigger{
+  cursor:pointer;width:100%;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 13px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20);
+  color:var(--text);
+  transition:transform .14s cubic-bezier(.16,1,.3,1),background .14s ease,border-color .14s ease;
+}
+.ios-pop-trigger:hover{
+  background:rgba(226,184,87,.14);border-color:rgba(226,184,87,.46);
+}
+.ios-pop-trigger:active{transform:scale(.97)}
+.ipt-copy{
+  flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;
+}
+.ipt-copy small{
+  font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:#9fc0b4;
+}
+.ipt-copy strong{
+  font-size:13.5px;font-weight:700;color:#fff8e6;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ipt-chev{font-size:20px;color:var(--brass);flex:none;line-height:1}
+#play{
+  display:grid!important;grid-template-columns:auto 1fr!important;align-items:center;gap:8px;
+}
+#play #pInfo,#play #needTwo{grid-column:1 / -1}
+#reciterModal,#surahModal{z-index:38!important}
+#reciterModal:not([hidden]),#surahModal:not([hidden]){
+  animation:iosFadeIn .16s ease both!important;
+}
+#reciterModal:not([hidden]) .box,#surahModal:not([hidden]) .box{
+  animation:iosModalIn .22s cubic-bezier(.16,1,.3,1) both!important;
+}
+.rec-check{
+  font-size:15px;font-weight:700;color:var(--brass);flex:none;margin-left:auto;
+}
+.reciter-pop-item.active .rec-check{color:#4ade80}
+
+/* iOS 27 About AL Muslim & Dua for Creator Modal (#aboutModal, v148) */
+.about-trigger{
+  padding:9px 12px!important;
+  border-color:rgba(226,184,87,.26)!important;
+  background:linear-gradient(155deg,rgba(226,184,87,.10),rgba(16,185,129,.06))!important;
+}
+.about-mini-ava{
+  width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;
+  border:1.5px solid rgba(226,184,87,.58);
+  box-shadow:0 4px 10px rgba(0,0,0,.40);
+}
+#aboutModal{z-index:39!important}
+#aboutModal:not([hidden]){animation:iosFadeIn .16s ease both!important}
+#aboutModal:not([hidden]) .box{animation:iosModalIn .22s cubic-bezier(.16,1,.3,1) both!important}
+.about-box{
+  width:min(92vw,410px)!important;
+  max-height:min(88dvh,620px)!important;
+  overflow-y:auto!important;
+  padding:14px 18px 18px!important;
+  display:flex;flex-direction:column;gap:12px;
+}
+.about-hero{
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;
+  padding:4px 0 2px;
+}
+.about-avatar-ring{
+  width:80px;height:80px;border-radius:50%;padding:2.5px;
+  background:linear-gradient(145deg,#fce49f,#10b981,#e2b857);
+  box-shadow:0 10px 26px rgba(0,0,0,.48),0 0 22px rgba(226,184,87,.22);
+}
+.about-avatar-ring img{
+  width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;
+  border:2px solid #091d19;
+}
+.about-role{
+  margin-top:4px;font-size:10.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:#9fc0b4;
+}
+.about-name{
+  margin:0;font-family:'Fraunces',Georgia,serif;
+  font-size:22px;font-weight:600;color:#fff7df;line-height:1.2;
+}
+.ps-pill{
+  margin-top:4px;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 13px 5px 10px;border-radius:999px;
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(0,122,61,.18));
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22);
+  font-size:11.5px;font-weight:700;letter-spacing:.03em;color:#ffffff;
+}
+.ps-pole{
+  width:2px;height:18px;border-radius:2px;flex:none;margin-right:-7px;
+  background:linear-gradient(180deg,#fce49f,#a87c24);
+  box-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+.ps-wave-flag{
+  position:relative;display:inline-flex;width:28px;height:18px;flex:none;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));
+}
+.ps-slice{
+  position:relative;display:block;width:3.5px;height:18px;overflow:hidden;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 20'%3E%3Crect width='32' height='6.67' y='0' fill='%23111111'/%3E%3Crect width='32' height='6.67' y='6.67' fill='%23ffffff'/%3E%3Crect width='32' height='6.67' y='13.33' fill='%23007A3D'/%3E%3Cpolygon points='0,0 12.5,10 0,20' fill='%23CE1126'/%3E%3C/svg%3E");
+  background-size:28px 18px;background-repeat:no-repeat;
+  will-change:transform;
+  animation:psFlagWave 1.15s ease-in-out infinite;
+}
+.ps-slice::after{
+  content:"";position:absolute;inset:0;
+  animation:psFlagShade 1.15s ease-in-out infinite;
+}
+.ps-slice.s1{background-position:0 0;border-radius:2px 0 0 2px;animation-delay:0s}
+.ps-slice.s2{background-position:-3.5px 0;animation-delay:-.12s}
+.ps-slice.s3{background-position:-7px 0;animation-delay:-.24s}
+.ps-slice.s4{background-position:-10.5px 0;animation-delay:-.36s}
+.ps-slice.s5{background-position:-14px 0;animation-delay:-.48s}
+.ps-slice.s6{background-position:-17.5px 0;animation-delay:-.60s}
+.ps-slice.s7{background-position:-21px 0;animation-delay:-.72s}
+.ps-slice.s8{background-position:-24.5px 0;border-radius:0 2px 2px 0;animation-delay:-.84s}
+.ps-slice.s1::after{animation-delay:0s}
+.ps-slice.s2::after{animation-delay:-.12s}
+.ps-slice.s3::after{animation-delay:-.24s}
+.ps-slice.s4::after{animation-delay:-.36s}
+.ps-slice.s5::after{animation-delay:-.48s}
+.ps-slice.s6::after{animation-delay:-.60s}
+.ps-slice.s7::after{animation-delay:-.72s}
+.ps-slice.s8::after{animation-delay:-.84s}
+@keyframes psFlagWave{
+  0%,100%{transform:translate3d(0,-1.4px,0) skewY(-4deg)}
+  50%{transform:translate3d(0,1.4px,0) skewY(4deg)}
+}
+@keyframes psFlagShade{
+  0%,100%{background:rgba(255,255,255,.16)}
+  50%{background:rgba(0,0,0,.22)}
+}
+.about-card{
+  padding:12px 14px;border-radius:18px;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.11);
+}
+.about-card h4{
+  margin:0 0 5px;font-size:12.5px;font-weight:700;color:#fce49f;
+}
+.about-card p{
+  margin:0;font-size:12.5px;line-height:1.58;color:#dcece5;
+}
+.about-dua{
+  background:linear-gradient(155deg,rgba(16,185,129,.12),rgba(226,184,87,.09));
+  border-color:rgba(110,231,183,.28);
+}
+.about-dua b{color:#fff7df}
+.about-ameen{min-height:42px!important;font-size:14.5px!important;border-radius:16px!important}
+
+/* Surah Reading Page: Hide #topbar, Rounded Sticky iOS 27 Surah Header (scroll-up reveal, v149) */
+body.solo #topbar{display:none!important}
+body.solo .app{padding-top:12px!important}
+body.solo .reader-head{
+  position:sticky!important;top:10px!important;z-index:20!important;
+  border-radius:26px!important;
+  padding:10px 14px 10px!important;
+  background:linear-gradient(160deg,rgba(15,44,38,.94),rgba(7,21,18,.97))!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:0 16px 36px rgba(0,0,0,.48),inset 0 1.5px 0 rgba(255,255,255,.26)!important;
+  will-change:transform,opacity;
+  transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .22s ease!important;
+}
+body.solo.header-hidden .reader-head{
+  transform:translate3d(0,calc(-100% - 24px),0)!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+
+/* ============================================================================
+   50 iOS 27 Color Theme Studio + Home-Only Menu Scoping + Snappy Touch/Cursor (v150)
+   ============================================================================ */
+/* Hide Quran Navigation & Audio/Display inside #side when on Home page */
+body.on-home .side-quran-only{display:none!important}
+/* Show Theme Studio cleanly on Home (and available anytime) */
+.th-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:8px;
+}
+.th-head .side-title{margin:0!important}
+.th-cur{
+  display:block;font-size:11.5px;font-weight:700;color:var(--brass);margin-top:2px;
+}
+.th-reset{
+  cursor:pointer;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);color:#d6e9e1;
+  font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:999px;
+  transition:transform .12s cubic-bezier(.16,1,.3,1),background .14s ease;
+}
+.th-reset:hover{background:rgba(255,255,255,.14);color:#ffffff}
+.th-reset:active{transform:scale(.94)}
+.th-grid{
+  display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;
+}
+.th-dot{
+  cursor:pointer;position:relative;width:100%;aspect-ratio:1/1;
+  border-radius:50%;padding:0;
+  border:1.5px solid rgba(255,255,255,.22);
+  box-shadow:0 3px 8px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .12s cubic-bezier(.16,1,.3,1),border-color .14s ease,box-shadow .14s ease;
+}
+.th-dot:hover{transform:scale(1.16);border-color:#ffffff;z-index:2}
+.th-dot:active{transform:scale(.92)}
+.th-dot.active{
+  border:2px solid #ffffff;
+  box-shadow:0 0 0 2px var(--brass),0 4px 12px rgba(0,0,0,.5);
+  transform:scale(1.12);z-index:2;
+}
+.th-dot.active::after{
+  content:"✓";position:absolute;inset:0;display:grid;place-items:center;
+  font-size:11px;font-weight:800;color:#ffffff;text-shadow:0 1px 3px rgba(0,0,0,.75);
+}
+
+/* 50 iOS 27 Named Color Theme Pop-Up (#themeModal) + Full-App Live Theming (v151) */
+.th-mini-orb{
+  width:32px;height:32px;border-radius:50%;flex:none;
+  border:1.5px solid rgba(255,255,255,.35);
+  box-shadow:0 4px 12px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.38);
+}
+#themeModal{z-index:40!important}
+#themeModal:not([hidden]){animation:iosFadeIn .16s ease both!important}
+#themeModal:not([hidden]) .box{animation:iosModalIn .22s cubic-bezier(.16,1,.3,1) both!important}
+.theme-pop-box{
+  width:min(94vw,460px)!important;
+  max-height:min(86dvh,600px)!important;
+  display:flex;flex-direction:column;gap:10px;
+  padding:14px 16px 16px!important;
+}
+.th-head-acts{display:flex;align-items:center;gap:6px;flex:none}
+.th-list-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+  overflow-y:auto;padding:2px 2px 4px;min-height:0;flex:1;
+}
+.th-item{
+  cursor:pointer;width:100%;text-align:left;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 9px;border-radius:15px;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.12);
+  color:#e4f2ec;font-size:11.5px;font-weight:600;
+  transition:transform .12s cubic-bezier(.16,1,.3,1),background .14s ease,border-color .14s ease;
+}
+.th-item:hover{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.28)}
+.th-item:active{transform:scale(.96)}
+.th-item.active{
+  background:rgba(var(--th-acc-rgb,226,184,87),.16);
+  border-color:var(--brass);color:#ffffff;
+}
+.th-swatch{
+  width:24px;height:24px;border-radius:50%;flex:none;
+  border:1.5px solid rgba(255,255,255,.36);
+  box-shadow:0 3px 8px rgba(0,0,0,.40);
+}
+.th-label{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.th-chk{
+  font-size:13px;font-weight:800;color:var(--brass);opacity:0;flex:none;
+}
+.th-item.active .th-chk{opacity:1}
+.th-done-btn{min-height:42px!important;font-size:14.5px!important;border-radius:16px!important;flex:none}
+
+/* Apply Active Theme Across Every Single Element in the App */
+#topbar,#homeDock,#appTabBar,#iosBackBtn,#jump,.zoom-pill{
+  background:var(--th-pill,linear-gradient(180deg,rgba(16,44,39,.86),rgba(7,21,18,.94)))!important;
+}
+.home-prayer-hero,.daily-verse,.desk-quick,#side,.modal .box,.sheet-in,.wel-card,.wel-action-card,.reader-head,.hr-top,.hd-card,#wp.float,#group{
+  background:var(--th-card,linear-gradient(160deg,rgba(15,44,38,.94),rgba(7,21,18,.97)))!important;
+}
+.hp-item.is-next,.rules-pill,.dv-badge,.wel-badge,.wel-salah-tag,.hd-num{
+  border-color:rgba(var(--th-acc-rgb,226,184,87),.45)!important;
+}
+.wel-btn,.ai-send,.guide-ok{
+  background:linear-gradient(180deg,rgba(var(--th-acc-rgb,52,211,153),.34),rgba(var(--th-acc-rgb,16,185,129),.18))!important;
+  border-color:rgba(var(--th-acc-rgb,110,231,183),.56)!important;
+  box-shadow:0 10px 24px rgba(var(--th-acc-rgb,16,185,129),.22),inset 0 1.5px 0 rgba(255,255,255,.38)!important;
+}
+.wel-btn:hover,.ai-send:hover,.guide-ok:hover{
+  background:linear-gradient(180deg,rgba(var(--th-acc-rgb,52,211,153),.46),rgba(var(--th-acc-rgb,16,185,129),.26))!important;
+}
+/* Keep InshaAllah button always vibrant emerald green Liquid Glass */
+#welInshaBtn{
+  background:linear-gradient(180deg,rgba(52,211,153,.42),rgba(16,185,129,.26))!important;
+  border-color:rgba(110,231,183,.65)!important;
+  box-shadow:0 10px 26px rgba(16,185,129,.30),inset 0 1.5px 0 rgba(255,255,255,.45)!important;
+}
+#welInshaBtn:hover{
+  background:linear-gradient(180deg,rgba(52,211,153,.54),rgba(16,185,129,.34))!important;
+}
+.hp-item.is-next{
+  background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(var(--th-acc-rgb,16,185,129),.22))!important;
+}
+.hp-item.is-next .hp-name{color:var(--brass)!important}
+.about-dua,.about-trigger{
+  background:linear-gradient(155deg,rgba(var(--th-acc-rgb,16,185,129),.14),rgba(255,255,255,.04))!important;
+  border-color:rgba(var(--th-acc-rgb,110,231,183),.34)!important;
+}
+.hph-left,.dv-badge,.wel-badge,.wel-salah-tag,.hs-eyebrow,.dq-label,.dq-chev,.ipt-chev,.qm-chev,.hd-num,.hr-status{
+  color:var(--brass)!important;
+}
+html::-webkit-scrollbar-track{background:var(--bg,#071513)!important}
+
+/* Slow Expanding Circular Color Reveal Wave on Theme Click (60fps GPU-only, v154) */
+#themeRipple{
+  position:fixed;z-index:95;pointer-events:none;border-radius:50%;
+  opacity:0;transform:scale(0);will-change:transform,opacity;
+}
+#themeRipple.go{
+  animation:themeCircleWave .88s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes themeCircleWave{
+  0%{opacity:.92;transform:scale(0)}
+  58%{opacity:.78;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.06)}
+}
+
+/* Clear Glass (Colorless Liquid Glass) & Deep Dark (OLED) Special Polish */
+body.theme-glass .home-prayer-hero,
+body.theme-glass .daily-verse,
+body.theme-glass .desk-quick,
+body.theme-glass #side,
+body.theme-glass .modal .box,
+body.theme-glass .sheet-in,
+body.theme-glass .wel-card,
+body.theme-glass .wel-action-card,
+body.theme-glass .reader-head,
+body.theme-glass .hr-top,
+body.theme-glass .hd-card{
+  backdrop-filter:blur(16px) saturate(135%)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(135%)!important;
+  border-color:rgba(255,255,255,.26)!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.46),inset 0 1.5px 0 rgba(255,255,255,.34)!important;
+}
+body.theme-oled .home-prayer-hero,
+body.theme-oled .daily-verse,
+body.theme-oled .desk-quick,
+body.theme-oled #side,
+body.theme-oled .modal .box,
+body.theme-oled .sheet-in,
+body.theme-oled .hd-card{
+  border-color:rgba(255,255,255,.14)!important;
+}
+
+/* Global Snappy Touch & Cursor Optimizations (Desktop + Phone) */
+button,a,select,input,[role="button"],.chip,.icon-btn,.hd-item,.tab-item,.dq-card,.hb-card,.qm-card,.ios-pop-trigger,.th-dot{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+html{scroll-behavior:smooth}
+
+/* ============================================================================
+   iOS 27 AL Muslim Ai Chat View (#aiModal, v168 — spacious on Laptop & Phone)
+   ============================================================================ */
+#aiModal{z-index:42!important;padding:8px!important}
+#aiModal:not([hidden]){animation:iosFadeIn .16s ease both!important}
+#aiModal:not([hidden]) .box{animation:iosModalIn .22s cubic-bezier(.16,1,.3,1) both!important}
+.ai-box{
+  width:min(96vw,680px)!important;
+  height:min(94dvh,680px)!important;
+  max-height:94dvh!important;
+  display:flex;flex-direction:column;gap:8px;
+  padding:10px 14px 12px!important;
+  border-radius:26px!important;
+  overflow:hidden!important;
+}
+.ai-box .sheet-grab{display:none}
+.ai-box .panel-head{margin:0!important;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.09)}
+.ai-head-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.ai-head-brand img{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.22);flex:none}
+.ai-head-brand h2{font-size:16px!important;margin:0!important;line-height:1.15}
+.ai-head-brand .guide-sub{font-size:10.5px!important;margin:1px 0 0!important}
+.ai-chat{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  display:flex;flex-direction:column;gap:10px;
+  padding:6px 4px 6px 2px;
+}
+.ai-msg{
+  max-width:92%;padding:11px 14px;border-radius:20px;
+  font-size:13.5px;line-height:1.58;
+  overflow-wrap:anywhere;word-break:break-word;
+  box-sizing:border-box;
+}
+.ai-user{
+  align-self:flex-end;
+  background:linear-gradient(155deg,rgba(var(--th-acc-rgb,226,184,87),.30),rgba(var(--th-acc-rgb,226,184,87),.16));
+  border:1px solid rgba(var(--th-acc-rgb,226,184,87),.48);
+  color:#ffffff;border-bottom-right-radius:6px;
+}
+.ai-user p{margin:0;font-weight:600}
+.ai-bot{
+  align-self:flex-start;width:100%;max-width:100%;
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.12);
+  color:#eaf5f0;border-bottom-left-radius:6px;
+}
+.ai-ans-title{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--brass)}
+.ai-ans-body{margin:0;font-size:13.5px;line-height:1.62;color:#eaf5f0;overflow-wrap:anywhere;word-break:break-word}
+.ai-ref-pill{
+  display:inline-block;margin-top:8px;padding:2px 9px;border-radius:999px;
+  font-size:10.5px;font-weight:700;color:var(--brass);
+  background:rgba(var(--th-acc-rgb,226,184,87),.12);
+  border:1px solid rgba(var(--th-acc-rgb,226,184,87),.32);
+  max-width:100%;overflow-wrap:anywhere;
+}
+.ai-sec-lbl{
+  margin:10px 0 6px;font-size:10px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:#9fc0b4;
+}
+.ai-verse-card{
+  padding:9px 11px;border-radius:14px;margin-bottom:7px;
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.10);
+  max-width:100%;overflow:hidden;box-sizing:border-box;
+}
+.ai-ref-link{
+  display:block;font-size:12px;line-height:1.45;color:var(--brass);
+  text-decoration:none;overflow-wrap:anywhere;word-break:break-word;
+}
+.ai-ref-link:hover{text-decoration:underline}
+.ai-v-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+.ai-v-key{font-size:11px;font-weight:700;color:var(--brass)}
+.ai-jump-btn{
+  cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);
+  color:#e3f3ec;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;flex:none;
+}
+.ai-jump-btn:hover{border-color:var(--brass);color:#ffffff}
+.ai-v-ar{
+  margin:0 0 6px;font-family:'Amiri Quran',serif;
+  font-size:18px;line-height:1.85;color:#fff8e6;text-align:right;
+}
+.ai-v-en{margin:0;font-size:12.5px;line-height:1.52;color:#d6e9e1;overflow-wrap:anywhere;word-break:break-word}
+.ai-thinking{text-align:center;font-size:12.5px;color:#b8d4ca;padding:6px 0}
+.ai-form{
+  display:flex;gap:7px;flex:none;
+  padding-top:6px;border-top:1px solid rgba(255,255,255,.08);
+}
+.ai-form input{
+  flex:1;min-width:0;min-height:38px;padding:6px 14px;border-radius:999px;
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);
+  color:#ffffff;font-size:13px;
+}
+.ai-form input:focus{outline:none;border-color:var(--brass)}
+.ai-send{
+  cursor:pointer;min-height:38px;padding:0 16px;border-radius:999px;flex:none;
+  color:#ffffff;font-size:13px;font-weight:700;
+  transition:transform .12s ease,background .14s ease;
+}
+.ai-send:active{transform:scale(.95)}
+.ai-note{
+  margin:0;text-align:center;font-size:10px;color:#8fb0a4;line-height:1.3;flex:none;
+}
+#aiKeyBtn.has-key{
+  border-color:var(--brass)!important;color:var(--brass)!important;
+  background:rgba(var(--th-acc-rgb,226,184,87),.14)!important;
+}
+.ai-key-panel{
+  padding:10px 12px;border-radius:16px;flex:none;
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);
+  display:flex;flex-direction:column;gap:8px;
+}
+.ai-key-panel[hidden]{display:none!important}
+.ai-key-hint{margin:0;font-size:11px;line-height:1.4;color:#cde0d8}
+.ai-key-row{display:grid;grid-template-columns:.85fr 1.35fr;gap:6px}
+.ai-key-row select,.ai-key-row input{
+  min-height:34px;padding:4px 10px;border-radius:11px;font-size:12px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#ffffff;
+}
+.ai-key-acts{display:flex;align-items:center;gap:8px}
+.ai-key-save{min-height:34px!important;font-size:12.5px!important;border-radius:12px!important;flex:1}
+.ai-about-panel{border-color:rgba(var(--th-acc-rgb,226,184,87),.34)!important}
+.ai-type-target{white-space:pre-line}
+.ai-typing::after{
+  content:"▍";display:inline-block;margin-left:2px;color:var(--brass);
+  animation:aiBlink .75s steps(2,start) infinite;
+}
+.ai-extra[hidden]{display:none!important}
+@keyframes aiBlink{to{opacity:0}}
+
+/* Claude Code Style Thinking Animation (morphing ✳ glyph + shimmering text + live timer, v171) */
+.cc-think{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:2px 2px;font-size:13.5px;font-weight:600;
+}
+.cc-spin{
+  display:inline-block;width:15px;text-align:center;
+  font-size:15px;line-height:1;color:var(--brass,#e2b857);
+  text-shadow:0 0 10px rgba(var(--th-acc-rgb,226,184,87),.55);
+}
+.cc-shimmer{
+  background:linear-gradient(90deg,rgba(255,255,255,.42) 0%,#ffffff 45%,var(--brass,#e2b857) 55%,rgba(255,255,255,.42) 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;
+  animation:ccShimmer 1.6s linear infinite;
+}
+.cc-sec{
+  font-size:11.5px;font-weight:500;color:#8fb0a4;
+  font-variant-numeric:tabular-nums;
+}
+@keyframes ccShimmer{
+  0%{background-position:120% 0}
+  100%{background-position:-100% 0}
+}

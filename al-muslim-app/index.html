@@ -2,69 +2,134 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0F2623">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#071614">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AL Muslim">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>AL Muslim App</title>
-  <link rel="icon" href="icon.png?v=84">
-  <link rel="apple-touch-icon" href="icon.png?v=84">
+  <link rel="icon" href="icon.png?v=87">
+  <link rel="apple-touch-icon" href="icon.png?v=87">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://api.quran.com" crossorigin>
   <link rel="preconnect" href="https://verses.quran.foundation" crossorigin>
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
   <link rel="dns-prefetch" href="https://api.aladhan.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=Amiri+Quran&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=84">
-  <script src="words.js?v=84" defer></script>
-  <script src="app.js?v=84" defer></script>
+  <link rel="stylesheet" href="style.css?v=172">
+  <script src="themes.js?v=154" defer></script>
+  <script src="messages.js?v=140" defer></script>
+  <script src="words.js?v=124" defer></script>
+  <script src="app.js?v=141" defer></script>
+  <script src="hadith.js?v=158" defer></script>
+  <script src="ai.js?v=171" defer></script>
   <script src="player.js?v=84" defer></script>
 </head>
-<body>
+<body class="on-home ios-locked">
+  <button id="iosBackBtn" type="button" aria-label="Back to Home" hidden>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    <span>Back</span>
+  </button>
+
   <header id="topbar" dir="ltr">
-    <button id="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Toggle menu">☰</button>
-    <div id="navNext" title="Next Prayer Timer">
+    <div class="topbar-left">
+      <button id="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h11"/></svg>
+      </button>
+      <button id="homeBtn" type="button" aria-label="Home">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>
+        <span class="home-btn-label">Home</span>
+      </button>
+    </div>
+    <div id="navNext" title="Next Prayer Timer" role="button" tabindex="0">
+      <span class="nav-dot" aria-hidden="true"></span>
       <span class="nav-label">Next</span>
       <b id="navName">—</b>
       <b id="navLeft" dir="ltr">--:--:--</b>
     </div>
+    <div class="topbar-right">
+      <span id="hostSyncPill" class="sync-pill" hidden></span>
+      <button id="rulesTopBtn" class="rules-pill" type="button" data-open-rules aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h7"/></svg>
+        <span>Rules</span>
+      </button>
+    </div>
   </header>
+
   <div id="shade"></div>
-  <aside id="side" dir="ltr" aria-label="Navigation sidebar">
-    <div id="sideHead" aria-hidden="true"></div>
+
+  <aside id="side" dir="ltr" role="dialog" aria-modal="true" aria-label="Quran & Audio Options">
+    <div id="sideHead">
+      <div class="side-brand">
+        <img src="icon.png?v=87" alt="AL Muslim App" width="32" height="32" onerror="this.style.display='none'">
+        <div class="side-brand-text">
+          <strong>AL Muslim</strong>
+        </div>
+      </div>
+      <button id="sideCloseX" class="icon-btn" type="button" aria-label="Close">×</button>
+    </div>
     <div id="sideBody">
-      <div class="side-group">
-        <p class="side-title">Prayer &amp; Alerts</p>
-        <nav class="nav" dir="ltr">
-          <button id="prayerOpen" class="chip" type="button" aria-haspopup="dialog">Prayer Times</button>
-          <button id="alarmOpen" class="chip" type="button" aria-haspopup="dialog">Adhan &amp; Volume</button>
-        </nav>
+      <div class="side-group side-apps-hidden" hidden aria-hidden="true">
+        <button id="sideHome" type="button"></button>
+        <button id="sideGroup" type="button"></button>
+        <button id="qSolo" type="button" aria-pressed="false"></button>
+        <button id="sideHadith" type="button"></button>
+        <button id="prayerOpen" type="button"></button>
+        <button id="alarmOpen" type="button"></button>
+        <button id="rulesSideBtn" type="button" data-open-rules></button>
       </div>
 
-      <div class="side-group">
+      <button id="themePopBtn" class="ios-pop-trigger theme-trigger" type="button" aria-haspopup="dialog">
+        <span id="themeMiniOrb" class="th-mini-orb" aria-hidden="true"></span>
+        <span class="ipt-copy">
+          <small>iOS 27 Color Theme</small>
+          <strong id="themeCurName">Emerald Sanctuary</strong>
+        </span>
+        <span class="ipt-chev" aria-hidden="true">›</span>
+      </button>
+
+      <div class="side-group side-quran-only">
         <p class="side-title">Quran Navigation</p>
         <div id="surahBox">
-          <input id="qFind" type="search" placeholder="Search Surah…" aria-label="Search Surah" autocomplete="off">
-          <ul id="qHits"></ul>
-          <div class="row"><select id="qSurah" aria-label="Select Surah"></select></div>
+          <div class="search-field" hidden>
+            <input id="qFind" type="search" placeholder="Search Surah…" aria-label="Search Surah" autocomplete="off">
+          </div>
+          <ul id="qHits" hidden></ul>
+          <button id="sideSurahPopBtn" class="ios-pop-trigger" type="button" aria-haspopup="dialog">
+            <span class="ipt-copy">
+              <small>Choose Surah</small>
+              <strong id="sideSurahVal">1. Al-Fatihah — الفاتحة</strong>
+            </span>
+            <span class="ipt-chev" aria-hidden="true">›</span>
+          </button>
+          <select id="qSurah" aria-label="Select Surah" hidden></select>
         </div>
-        <div id="viewBox" role="group" aria-label="Page layout">
+        <div id="viewBox" class="ios-segment" role="group" aria-label="Page layout">
           <button id="v1" class="chip" type="button">Single Page</button>
           <button id="v2" class="chip" type="button">Double Page</button>
         </div>
-        <button id="qSolo" class="chip" type="button" aria-pressed="false">Solo Reading</button>
       </div>
 
-      <div class="side-group">
+      <div class="side-group side-quran-only">
         <p class="side-title">Audio &amp; Display</p>
         <div id="play">
           <button id="pBtn" class="chip" type="button"></button>
-          <span class="recbtn chip">Listen Recitation ▾<select id="pRec" aria-label="Listen Recitation: choose reciter"></select></span>
+          <button id="reciterPopBtn" class="ios-pop-trigger rec-pop-trigger" type="button" aria-haspopup="dialog">
+            <span class="ipt-copy">
+              <small>Listen Recitation</small>
+              <strong id="sideReciterVal">Choose Reciter</strong>
+            </span>
+            <span class="ipt-chev" aria-hidden="true">›</span>
+          </button>
+          <select id="pRec" aria-label="Listen Recitation: choose reciter" hidden></select>
           <span id="pInfo" role="status"></span>
           <p id="needTwo" hidden></p>
         </div>
         <button id="qSet" type="button" aria-expanded="false" aria-controls="qPanel">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Reading Settings
         </button>
         <div id="qPanel" hidden>
@@ -75,23 +140,129 @@
           <label class="opt vol-opt"><span class="vol-head"><span>Prayer alarm</span><b id="sidePrayerVolVal">10%</b></span><input id="sidePrayerVol" type="range" min="0" max="100" step="1" value="10" aria-label="Prayer alarm volume"></label>
         </div>
       </div>
+
     </div>
   </aside>
+
   <main class="app">
+    <section id="homeScreen" aria-label="AL Muslim Home">
+      <div class="home-col-main">
+        <div class="home-prayer-hero">
+          <div class="hph-top">
+            <div class="hph-dt">
+              <div class="hph-clock-row">
+                <strong id="homeClock" class="hph-clock" dir="ltr">--:--:--</strong>
+                <span id="homeGreg" class="hph-greg"></span>
+              </div>
+              <span id="homeHijri" class="hph-hijri">Loading Hijri date…</span>
+            </div>
+            <button id="homeLocPill" class="hph-loc" type="button" title="Change city">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span id="homeCityLabel">Location</span>
+            </button>
+          </div>
 
-    <div class="brand"><img src="icon.png?v=84" alt="AL Muslim App" width="32" height="32" onerror="this.style.display='none'"><p class="app-title">AL Muslim App</p></div>
+          <div class="hph-mid" id="homePrayerWidget" role="button" tabindex="0">
+            <div class="hph-next">
+              <span class="hph-eyebrow"><span class="nav-dot" aria-hidden="true"></span>Next Prayer</span>
+              <h1 id="homeNextName" class="hph-name">—</h1>
+              <span id="homeNextLeft" class="hph-left" dir="ltr">--:--:--</span>
+            </div>
+            <div class="hph-arc-wrap" dir="ltr">
+              <svg id="homeArc" viewBox="0 0 360 142" role="img" aria-label="Prayer day arc"></svg>
+            </div>
+          </div>
 
-    <p class="credit" dir="auto">Developed by ایوا PS</p>
+          <div id="homePrayers" class="home-prayers" role="button" tabindex="0" aria-label="Today's Prayer Times — tap for details">
+            <div class="hp-item"><span class="hp-name">Fajr</span><b class="hp-t">--:--</b></div>
+            <div class="hp-item"><span class="hp-name">Dhuhr</span><b class="hp-t">--:--</b></div>
+            <div class="hp-item"><span class="hp-name">Asr</span><b class="hp-t">--:--</b></div>
+            <div class="hp-item"><span class="hp-name">Maghrib</span><b class="hp-t">--:--</b></div>
+            <div class="hp-item"><span class="hp-name">Isha</span><b class="hp-t">--:--</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-col-side">
+        <div class="daily-verse" id="dailyVerse">
+          <div class="dv-head">
+            <span class="dv-badge">Daily Reflection</span>
+            <button id="dvNext" class="dv-next" type="button" aria-label="Next reflection">↻ Next</button>
+          </div>
+          <p id="dvText" class="dv-text">“Verily, in the remembrance of Allah do hearts find rest.”</p>
+          <span id="dvRef" class="dv-ref">Surah Ar-Ra'd 13:28</span>
+        </div>
+
+        <div class="desk-quick" aria-label="Quick Launch">
+          <span class="dq-label">Quick Access</span>
+          <button type="button" class="dq-card" data-app="quran-menu">
+            <img src="icons/solo-quran.jpg?v=95" alt="" width="40" height="40">
+            <span class="dq-copy">
+              <strong>Holy Quran</strong>
+              <small>Read, Recite &amp; Group Session</small>
+            </span>
+            <span class="dq-chev" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="dq-card" data-app="hadith">
+            <img src="icons/hadith.svg?v=141" alt="" width="40" height="40">
+            <span class="dq-copy">
+              <strong>Hadith Books</strong>
+              <small>10 Authentic Sunnah Collections</small>
+            </span>
+            <span class="dq-chev" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="dq-card" data-app="ai">
+            <img src="icons/ai.svg?v=157" alt="" width="40" height="40">
+            <span class="dq-copy">
+              <strong>AL Muslim Ai</strong>
+              <small>Powered by Fanar Islamic AI</small>
+            </span>
+            <span class="dq-chev" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="dq-card" data-app="prayer-menu">
+            <img src="icons/prayer-times.jpg?v=95" alt="" width="40" height="40">
+            <span class="dq-copy">
+              <strong>Prayer &amp; Adhan</strong>
+              <small>Schedule, Alerts &amp; Settings</small>
+            </span>
+            <span class="dq-chev" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="brand-card workspace-bar">
+      <div class="brand">
+        <div class="brand-icon-wrap">
+          <img src="icon.png?v=87" alt="AL Muslim App" width="38" height="38" onerror="this.style.display='none'">
+        </div>
+        <div class="brand-meta">
+          <p class="app-title">AL Muslim</p>
+        </div>
+      </div>
+      <div class="workspace-actions">
+        <button id="backHomeBtn" class="chip" type="button">← Home</button>
+        <button class="chip" type="button" data-open-rules>Rules</button>
+      </div>
+    </div>
+
     <p id="soundHint" class="notice hint" role="status" hidden>Alerts are on. Tap anywhere once to enable sound.</p>
 
     <div id="groupSlot"><details id="group" open><summary><img src="quran-icon.png" alt="" width="20" height="20" onerror="this.style.display='none'">Group Quran Lobby</summary>
       <div class="q-wrap">
+        <div id="lobbySteps" class="lobby-steps" aria-label="How group recitation works">
+          <span class="lstep active" data-step="1"><b>1</b> Pick Role</span>
+          <span class="lstep-line" aria-hidden="true"></span>
+          <span class="lstep" data-step="2"><b>2</b> Start Session</span>
+          <span class="lstep-line" aria-hidden="true"></span>
+          <span class="lstep" data-step="3"><b>3</b> Take Turns</span>
+        </div>
         <p id="qInfo" role="status"></p>
         <ol id="qQueue"></ol>
         <p id="qTotal"></p>
         <div class="row lobby-actions">
-          <button id="qJoin" class="chip" type="button">Recite</button>
-          <button id="qLeave" class="chip" type="button">Listen</button>
+          <button id="qJoin" class="chip role-btn" type="button"><strong>Recite</strong><small>Take turns reading</small></button>
+          <button id="qLeave" class="chip role-btn" type="button"><strong>Listen</strong><small>Follow along</small></button>
           <select id="qDur" aria-label="Time per turn"><option value="120" selected>2 mins</option><option value="180">3 mins</option><option value="240">4 mins</option><option value="300">5 mins</option></select>
           <button id="qStart" class="chip primary" type="button">Start Session</button>
           <button id="qBegin" class="chip primary" type="button" hidden>Start Reciting</button>
@@ -103,98 +274,209 @@
 
     <section id="quran" data-theme="cream" dir="ltr" lang="en">
       <div class="q-wrap">
-        <div id="vbar"><span id="syncBadge" hidden></span><strong id="qNow"></strong></div>
+        <div class="reader-head">
+          <div class="rh-top">
+            <div class="rh-left">
+              <button id="readerBackBtn" class="rh-ico" type="button" aria-label="Back to Home" title="Back to Home">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              </button>
+              <span id="syncBadge" hidden></span>
+            </div>
+            <div class="rh-center">
+              <button id="surahPopBtn" class="surah-pick-btn" type="button" aria-haspopup="dialog" title="Choose Surah">
+                <strong id="qNow">Al-Fatihah</strong>
+                <span class="sp-chev" aria-hidden="true">▾</span>
+              </button>
+            </div>
+            <div class="rh-right">
+              <button class="rh-ico" type="button" data-open-rules aria-label="Rules & Info" title="Rules & Guide">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+              </button>
+              <button id="readerSettingsBtn" class="rh-ico" type="button" aria-label="Reading Settings" title="Reading Settings">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="vbar" class="rh-sub">
+            <span id="readMeta" class="read-meta">Page 1 / 604 · Juz 1</span>
+            <span class="goal-wrap">
+              <span id="readGoalTxt">Reading goal: 1/10 mins</span>
+              <svg class="goal-ring" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="2.6"/>
+                <circle id="goalArc" cx="12" cy="12" r="9" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="50" transform="rotate(-90 12 12)"/>
+              </svg>
+            </span>
+          </div>
+          <div class="khatm-bar" aria-hidden="true"><div id="khatmFill" class="khatm-fill"></div></div>
+        </div>
+        <div id="wordTip" class="word-tip">
+          <span>✨ Tap any Arabic word for meaning &amp; pronunciation · <b id="pagesToday">1 page today</b></span>
+          <button id="wordTipClose" type="button" aria-label="Dismiss tip">×</button>
+        </div>
         <div id="qText"></div>
         <p id="qCredit"></p>
       </div>
     </section>
 
-    <section id="prayer" class="sheet" role="dialog" aria-label="Prayer Times" hidden>
-      <div class="sheet-in">
-      <div class="row panel-head"><h2>Prayer Times</h2><button id="prayerClose" class="icon-btn" type="button" aria-label="Close">×</button></div>
-    <header class="top">
-      <div class="row">
-        <select id="country" aria-label="Country"></select>
-        <button id="gear" class="icon-btn" type="button" aria-expanded="false" aria-controls="settings" data-i18n-title="settings" title="Calculation Settings">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>
+    <section id="hadithView" class="hadith-view" dir="ltr" aria-label="Hadith Library" hidden>
+      <div id="hadithShelf" class="hadith-shelf">
+        <div class="hs-head">
+          <div>
+            <span class="hs-eyebrow">Authentic Sunnah Collections</span>
+            <h1 class="hs-title">Hadith Books</h1>
+          </div>
+          <button id="hadithHomeBtn" class="chip hs-back" type="button">← Home</button>
+        </div>
+        <div id="hadithGrid" class="hadith-grid" role="list"></div>
+      </div>
+
+      <div id="hadithReader" class="hadith-reader" hidden>
+        <div class="hr-top">
+          <button id="hadithBackBooks" class="chip hr-back" type="button">‹ Books</button>
+          <div class="hr-title-wrap">
+            <strong id="hadithBookTitle">Sahih al-Bukhari</strong>
+            <span id="hadithBookAr" dir="rtl" lang="ar">صحيح البخاري</span>
+          </div>
+          <div id="hadithLangSeg" class="hr-lang" role="group" aria-label="Hadith language">
+            <button type="button" data-hlang="both" class="active" aria-pressed="true">Both</button>
+            <button type="button" data-hlang="en" aria-pressed="false">EN</button>
+            <button type="button" data-hlang="ar" aria-pressed="false">عربي</button>
+          </div>
+        </div>
+        <div class="hr-controls">
+          <select id="hadithSecSel" aria-label="Select Chapter"></select>
+          <div class="search-field hr-search">
+            <svg class="sf-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="hadithSearch" type="search" placeholder="Filter in chapter or #number…" aria-label="Filter Hadiths" autocomplete="off">
+          </div>
+        </div>
+        <p id="hadithStatus" class="hr-status" role="status"></p>
+        <div id="hadithList" class="hadith-list"></div>
+        <div class="hr-pager">
+          <button id="hadithPrevSec" class="chip" type="button">‹ Previous Chapter</button>
+          <button id="hadithNextSec" class="chip" type="button">Next Chapter ›</button>
+        </div>
+        <div id="hadithZoom" class="zoom-pill hadith-zoom" role="group" aria-label="Hadith text zoom">
+          <button id="hZoomIn" type="button" aria-label="Zoom in Hadith text" title="Zoom in">A+</button>
+          <span id="hZoomVal" aria-live="polite">100%</span>
+          <button id="hZoomOut" type="button" aria-label="Zoom out Hadith text" title="Zoom out">A−</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="quranAudioBar" class="audio-bar" aria-label="Quran Recitation Player">
+      <button id="abPlay" class="ab-play" type="button" aria-label="Play or pause recitation">
+        <svg id="abPlayIco" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+      </button>
+      <div id="abMeta" class="ab-meta" role="button" tabindex="0" title="Tap to choose Surah">
+        <strong id="abSurah">Al-Fatihah</strong>
+        <span id="abReciter">Mishary Rashid Alafasy</span>
+      </div>
+      <div class="ab-ctrls">
+        <button id="abSpeed" class="ab-speed" type="button" title="Playback speed">1x</button>
+        <button id="abPrev" class="ab-step" type="button" aria-label="Previous Surah" title="Previous Surah">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 6h2.5v12H6V6zm3.5 6l9.5 6V6l-9.5 6z"/></svg>
+        </button>
+        <button id="abNext" class="ab-step" type="button" aria-label="Next Surah" title="Next Surah">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M15.5 6H18v12h-2.5V6zM6 18l9.5-6L6 6v12z"/></svg>
         </button>
       </div>
-      <div class="row">
-        <select id="city" aria-label="City"></select>
-      </div>
-    </header>
-    <section id="search" class="search" hidden>
-      <div class="row">
-        <input id="q" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="City name">
-        <button id="closeSearch" class="icon-btn" type="button" aria-label="Close">×</button>
-      </div>
-      <ul id="results"></ul>
-    </section>
+    </div>
 
-    <section id="settings" class="settings" hidden>
-      <label>
-        <span data-i18n="method">Calculation Method</span>
-        <select id="method"></select>
-      </label>
-      <label>
-        <span data-i18n="asr">Asr Method</span>
-        <select id="school">
-          <option value="1" data-i18n="hanafi">Hanafi</option>
-          <option value="0" data-i18n="shafi">Shafi</option>
-        </select>
-      </label>
-    </section>
+    <section id="prayer" class="sheet" role="dialog" aria-label="Prayer Times" hidden>
+      <div class="sheet-in">
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="row panel-head"><h2>Prayer Times</h2><button id="prayerClose" class="icon-btn" type="button" aria-label="Close">×</button></div>
+        <header class="top">
+          <div class="row">
+            <select id="country" aria-label="Country"></select>
+            <button id="autoLoc" class="icon-btn" type="button" data-i18n-title="myloc" title="Auto-detect my location" aria-label="Auto-detect my location">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7" stroke-opacity=".45"/></svg>
+            </button>
+            <button id="gear" class="icon-btn" type="button" aria-expanded="false" aria-controls="settings" data-i18n-title="settings" title="Calculation Settings">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>
+            </button>
+          </div>
+          <div class="row">
+            <select id="city" aria-label="City"></select>
+          </div>
+        </header>
+        <section id="search" class="search" hidden>
+          <div class="row">
+            <input id="q" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="City name">
+            <button id="closeSearch" class="icon-btn" type="button" aria-label="Close">×</button>
+          </div>
+          <ul id="results"></ul>
+        </section>
 
-    <section class="hero" aria-live="off">
-      <p class="eyebrow" id="nextLabel"></p>
-      <h1 id="nextName">—</h1>
-      <p class="at" id="nextAt"></p>
-      <div class="arc" dir="ltr"><svg id="arc" viewBox="0 0 360 132" role="img" aria-label="Day progress"></svg></div>
-    </section>
+        <section id="settings" class="settings" hidden>
+          <label>
+            <span data-i18n="method">Calculation Method</span>
+            <select id="method"></select>
+          </label>
+          <label>
+            <span data-i18n="asr">Asr Method</span>
+            <select id="school">
+              <option value="1" data-i18n="hanafi">Hanafi</option>
+              <option value="0" data-i18n="shafi">Shafi</option>
+            </select>
+          </label>
+        </section>
 
-    <ol id="list" class="list"></ol>
+        <section class="hero" aria-live="off">
+          <p class="eyebrow" id="nextLabel"></p>
+          <h1 id="nextName">—</h1>
+          <p class="at" id="nextAt"></p>
+          <div class="arc" dir="ltr"><svg id="arc" viewBox="0 0 360 132" role="img" aria-label="Day progress"></svg></div>
+        </section>
 
-    <footer class="foot">
-      <span id="dates"></span>
-      <span id="status"></span>
-    </footer>
+        <ol id="list" class="list"></ol>
 
+        <footer class="foot">
+          <span id="dates"></span>
+          <span id="status"></span>
+        </footer>
       </div>
     </section>
 
     <div id="alarm" class="modal" role="dialog" aria-label="Adhan & Volume" hidden>
       <div class="box">
-      <div class="row panel-head"><h2>Adhan &amp; Volume</h2><button id="alarmClose" class="icon-btn" type="button" aria-label="Close">×</button></div>
-      <div class="settings">
-      <label class="switch">
-        <span data-i18n="alert">Prayer Alerts</span>
-        <input id="notify" type="checkbox" role="switch">
-      </label>
-      <label class="vol-row">
-        <span>Alert Volume</span>
-        <span class="vol-wrap"><input id="alertVol" type="range" min="0" max="100" step="1" value="5" aria-label="Turn alert volume"><b id="alertVolVal">5%</b></span>
-      </label>
-      <label class="vol-row">
-        <span>Prayer Alarm Volume</span>
-        <span class="vol-wrap"><input id="prayerVol" type="range" min="0" max="100" step="1" value="10" aria-label="Prayer alarm volume"><b id="prayerVolVal">10%</b></span>
-      </label>
-      <div class="tests">
-        <button id="testSound" class="chip" type="button" data-i18n="testAdhan">Test Adhan</button>
-        <button id="testSound2" class="chip" type="button" data-i18n="testAlarm">Test Reminder</button>
-      </div>
-      </div>
-    <div class="notice below note">
-      <p id="noteText" class="clip">Note: Keep AL Muslim App open and the Free4Talk panel expanded to receive prayer alerts. Audio may not play if the panel is minimized. After reopening or refreshing the app, tap once to enable audio. Alerts may also be missed if your phone screen is locked or the browser is running in the background.</p>
-      <button id="noteMore" type="button" aria-expanded="false" aria-controls="noteText">more</button>
-    </div>
-
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="row panel-head"><h2>Adhan &amp; Volume</h2><button id="alarmClose" class="icon-btn" type="button" aria-label="Close">×</button></div>
+        <div class="settings">
+          <label class="switch">
+            <span data-i18n="alert">Prayer Alerts</span>
+            <input id="notify" type="checkbox" role="switch">
+          </label>
+          <label class="vol-row">
+            <span>Alert Volume</span>
+            <span class="vol-wrap"><input id="alertVol" type="range" min="0" max="100" step="1" value="5" aria-label="Turn alert volume"><b id="alertVolVal">5%</b></span>
+          </label>
+          <label class="vol-row">
+            <span>Prayer Alarm Volume</span>
+            <span class="vol-wrap"><input id="prayerVol" type="range" min="0" max="100" step="1" value="10" aria-label="Prayer alarm volume"><b id="prayerVolVal">10%</b></span>
+          </label>
+          <div class="tests">
+            <button id="testSound" class="chip" type="button" data-i18n="testAdhan">Test Adhan</button>
+            <button id="testSound2" class="chip" type="button" data-i18n="testAlarm">Test Reminder</button>
+          </div>
+        </div>
+        <div class="notice below note">
+          <p id="noteText" class="clip">Note: Keep AL Muslim App open and the Free4Talk panel expanded to receive prayer alerts. Audio may not play if the panel is minimized. After reopening or refreshing the app, tap once to enable audio. Alerts may also be missed if your phone screen is locked or the browser is running in the background.</p>
+          <button id="noteMore" type="button" aria-expanded="false" aria-controls="noteText">more</button>
+        </div>
       </div>
     </div>
 
     <div id="live" hidden><div class="live-ctrl"><button id="liveMin" type="button" aria-label="Minimize" title="Minimize">−</button></div><div class="lr"><span id="liveWho"></span><span id="liveHint"></span></div><div id="liveBtns" class="lr"></div></div>
     <button id="liveRestore" type="button" aria-label="Open live controls" title="Open live controls" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h4"/></svg></button>
     <div id="fxPop" role="status" aria-live="polite" hidden><div id="fxContent"></div><button id="fxClose" type="button" aria-label="Close">×</button></div>
-    <button id="jump" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    <div id="quranZoom" class="zoom-pill" role="group" aria-label="Quran text zoom">
+      <button id="zoomInBtn" type="button" aria-label="Zoom in Quran text" title="Zoom in">A+</button>
+      <span id="zoomVal" aria-live="polite">100%</span>
+      <button id="zoomOutBtn" type="button" aria-label="Zoom out Quran text" title="Zoom out">A−</button>
+    </div>
+    <button id="jump" type="button" aria-label="Scroll to top or bottom"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     <button id="qAlert" type="button" hidden>⏰ Time is over — Next reader’s turn (tap to dismiss)</button>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden>
       <span id="toastText"></span>
@@ -203,105 +485,1178 @@
     </div>
   </main>
 
-  <button id="guideBtn" type="button" aria-label="Open user guide" title="How to use AL Muslim App" hidden>
-    <span class="gd"></span><span class="gd"></span><span class="gd"></span>
+  <nav id="homeDock" class="home-dock" dir="ltr" aria-label="Apps Dock">
+    <button type="button" class="hd-item" data-app="quran-menu" aria-haspopup="dialog">
+      <span class="hd-ico"><img src="icons/solo-quran.jpg?v=95" alt="Quran" width="38" height="38"></span>
+      <span>Quran</span>
+    </button>
+    <button type="button" class="hd-item" data-app="hadith">
+      <span class="hd-ico"><img src="icons/hadith.svg?v=141" alt="Hadith" width="38" height="38"></span>
+      <span>Hadith</span>
+    </button>
+    <button type="button" class="hd-item" data-app="ai" aria-haspopup="dialog">
+      <span class="hd-ico"><img src="icons/ai.svg?v=157" alt="Islamic AI" width="38" height="38"></span>
+      <span>AI</span>
+    </button>
+    <button type="button" class="hd-item" data-app="prayer-menu" aria-haspopup="dialog">
+      <span class="hd-ico"><img src="icons/prayer-times.jpg?v=95" alt="Prayer" width="38" height="38"></span>
+      <span>Prayer</span>
+    </button>
+  </nav>
+
+  <nav id="appTabBar" dir="ltr" aria-label="App navigation">
+    <button type="button" class="tab-item active" data-tab="home">
+      <span class="tab-ico-wrap"><img src="icons/home.jpg?v=89" alt="" width="26" height="26"></span>
+      <span>Home</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="quran-menu" aria-haspopup="dialog">
+      <span class="tab-ico-wrap"><img src="icons/solo-quran.jpg?v=95" alt="" width="26" height="26"></span>
+      <span>Quran</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="hadith">
+      <span class="tab-ico-wrap"><img src="icons/hadith.svg?v=141" alt="" width="26" height="26"></span>
+      <span>Hadith</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="ai" aria-haspopup="dialog">
+      <span class="tab-ico-wrap"><img src="icons/ai.svg?v=157" alt="" width="26" height="26"></span>
+      <span>AI</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="prayer-menu" aria-haspopup="dialog">
+      <span class="tab-ico-wrap"><img src="icons/prayer-times.jpg?v=95" alt="" width="26" height="26"></span>
+      <span>Prayer</span>
+    </button>
+  </nav>
+
+  <div id="quranModeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qmTitle" hidden>
+    <div class="box qm-box">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="row panel-head">
+        <div>
+          <h2 id="qmTitle">Holy Quran</h2>
+          <p class="guide-sub">Choose how you would like to open Quran</p>
+        </div>
+        <button id="qmClose" class="icon-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="qm-choices">
+        <button id="qmSolo" type="button" class="qm-card">
+          <span class="qm-ico"><img src="icons/solo-quran.jpg?v=95" alt="Read Quran" width="54" height="54"></span>
+          <span class="qm-copy">
+            <strong>Read Quran</strong>
+            <small>Read the 604-page Madani Mushaf freely</small>
+          </span>
+          <span class="qm-chev" aria-hidden="true">›</span>
+        </button>
+        <button id="qmRecite" type="button" class="qm-card">
+          <span class="qm-ico"><img src="icons/recitation.jpg?v=97" alt="Recite &amp; Learn Quran" width="54" height="54"></span>
+          <span class="qm-copy">
+            <strong>Recite &amp; Learn Quran</strong>
+            <small>Listen to reciters &amp; tap any word to learn</small>
+          </span>
+          <span class="qm-chev" aria-hidden="true">›</span>
+        </button>
+        <button id="qmGroup" type="button" class="qm-card">
+          <span class="qm-ico"><img src="icons/group-quran.jpg?v=95" alt="Group Quran" width="54" height="54"></span>
+          <span class="qm-copy">
+            <strong>Group Quran</strong>
+            <small>Recite together with synced host turns</small>
+          </span>
+          <span class="qm-chev" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="prayerModeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pmTitle" hidden>
+    <div class="box qm-box">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="row panel-head">
+        <div>
+          <h2 id="pmTitle">Prayer &amp; Adhan</h2>
+          <p class="guide-sub">Choose Prayer Times or Adhan settings</p>
+        </div>
+        <button id="pmClose" class="icon-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="qm-choices">
+        <button id="pmTimes" type="button" class="qm-card">
+          <span class="qm-ico"><img src="icons/prayer-times.jpg?v=95" alt="Prayer Times" width="54" height="54"></span>
+          <span class="qm-copy">
+            <strong>Prayer Times</strong>
+            <small>Daily schedule, sun arc &amp; city settings</small>
+          </span>
+          <span class="qm-chev" aria-hidden="true">›</span>
+        </button>
+        <button id="pmAdhan" type="button" class="qm-card">
+          <span class="qm-ico"><img src="icons/adhan.jpg?v=95" alt="Adhan &amp; Volume" width="54" height="54"></span>
+          <span class="qm-copy">
+            <strong>Adhan &amp; Settings</strong>
+            <small>Prayer alerts, test Adhan &amp; sound volume</small>
+          </span>
+          <span class="qm-chev" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button id="guideBtn" type="button" aria-label="Open Rules" title="Rules &amp; Guide" hidden>
+    <span>Rules</span>
   </button>
 
-  <div id="guide" class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div id="guide" class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
     <div class="box guide-box">
       <div class="guide-head">
-        <h2 id="guideTitle">How to Use AL Muslim App</h2>
-        <p class="guide-sub">A Simple Guide for Hosts and Participants</p>
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="row panel-head">
+          <div>
+            <h2 id="guideTitle">Rules &amp; Guide</h2>
+            <p class="guide-sub">How to Use AL Muslim App — Hosts &amp; Participants</p>
+          </div>
+          <button id="guideCloseX" class="icon-btn" type="button" aria-label="Close Rules">×</button>
+        </div>
       </div>
       <div class="guide-scroll">
         <section class="guide-sec">
           <h3>1. Join a Session</h3>
-          <p>When joining a session, choose one of these options:</p>
-          <ul>
-            <li><b>Recite:</b> Choose this if you want to take a turn and recite the Quran.</li>
-            <li><b>Listen:</b> Choose this if you only want to listen and follow the Quran pages.</li>
-          </ul>
+          <p>Choose <b>Recite</b> to take a turn reading, or <b>Listen</b> to follow along.</p>
         </section>
         <section class="guide-sec">
-          <h3>2. Host Starts the Session</h3>
-          <p>The Host manages the session and controls its settings.</p>
-          <ul>
-            <li>The Host selects the recitation time (2–5 minutes).</li>
-            <li>The Host taps <b>Start Session</b> to begin.</li>
-            <li>Only the Host can start, skip, or end the session.</li>
-          </ul>
+          <h3>2. Host Controls</h3>
+          <p>Only the <b>Host</b> chooses turn duration (2–5 min) and can <b>Start</b>, <b>Move Turn</b>, or <b>End Session</b>.</p>
         </section>
         <section class="guide-sec">
-          <h3>3. Start Your Recitation Turn</h3>
-          <p>When it is your turn, a <b>Start Reciting</b> button will appear.</p>
-          <ul>
-            <li>Tap <b>Start Reciting</b> when you are ready.</li>
-            <li>Your timer will start only after you press the button.</li>
-            <li>A glowing yellow-green ring and timer will appear on your profile picture to show that you are the <b>Active Reciter</b>.</li>
-          </ul>
+          <h3>3. Your Turn &amp; Synced Scrolling</h3>
+          <p>Tap <b>Start Reciting</b> when it’s your turn. Only the <b>Active Reciter</b> scrolls the Quran; everyone else follows automatically (Host scrolls between turns).</p>
         </section>
         <section class="guide-sec">
-          <h3>4. Quran Page Scrolling</h3>
-          <p>To keep everyone on the same page:</p>
-          <ul>
-            <li>Only the <b>Active Reciter</b> can scroll through the Quran pages.</li>
-            <li>All other participants will automatically follow the Active Reciter.</li>
-            <li>When nobody is reciting, the Host can control the page scrolling.</li>
-          </ul>
+          <h3>4. Live Reactions</h3>
+          <p>Send <b>MashaAllah</b>, <b>Please Repeat</b>, or <b>JazakAllah</b> during recitation. Tap <b>−</b> to minimize the box.</p>
         </section>
         <section class="guide-sec">
-          <h3>5. Moving to the Next Turn</h3>
-          <p>When the recitation time ends:</p>
-          <ul>
-            <li>The current reciter’s turn will automatically stop.</li>
-            <li>The next participant will see the <b>Start Reciting</b> button.</li>
-            <li>The next participant must press the button to start their turn. The timer will not start automatically.</li>
-          </ul>
-        </section>
-        <section class="guide-sec">
-          <h3>6. Host Controls</h3>
-          <p>The Host has control over the session and can:</p>
-          <ul>
-            <li><b>Move Turn:</b> Skip the current participant and move to the next person.</li>
-            <li><b>End Session:</b> End the session at any time.</li>
-            <li><b>Page Scrolling:</b> Control the Quran pages whenever nobody is actively reciting.</li>
-          </ul>
-        </section>
-        <section class="guide-sec">
-          <h3>7. Live Messages and Reactions</h3>
-          <p>During the session, participants can send quick reactions:</p>
-          <ul>
-            <li><b>MashaAllah</b></li>
-            <li><b>Please Repeat</b></li>
-            <li><b>JazakAllah</b></li>
-          </ul>
-          <p class="guide-note">If the popup takes up too much space, tap the <b>−</b> button to minimize it into a small, round gold icon. You can open it again whenever needed.</p>
-        </section>
-        <section class="guide-sec">
-          <h3>8. Prayer Times and Personal Settings</h3>
-          <p>Tap the menu icon (<b>☰</b>) to access Prayer Times and personal settings.</p>
-          <ul>
-            <li><b>Prayer Times:</b> View prayer times for your selected country and city.</li>
-            <li><b>Alert Volume:</b> Adjust the alert volume (default: 5%).</li>
-            <li><b>Prayer Alarm:</b> Adjust the prayer alarm volume (default: 10%).</li>
-            <li><b>Location:</b> Select your own country and city.</li>
-          </ul>
-          <p class="guide-note">Your selected location is private and is not visible to other participants. Each user should select their own location.<br>By default, the app displays <b>Islamabad, Pakistan</b>.</p>
+          <h3>5. Prayer Times &amp; Volume</h3>
+          <p>Pick your own private city in <b>Prayer Times</b> (default: Islamabad) and adjust Alert (5%) &amp; Prayer (10%) volumes in <b>Adhan &amp; Volume</b>.</p>
         </section>
         <section class="guide-sec guide-msg">
-          <h3>A Message to the Muslim Ummah</h3>
-          <p>I warmly invite everyone in the Free4Talk Muslim community to use <b>AL Muslim App</b> during their Quran sessions and share it with others.</p>
-          <p class="guide-note">The purpose of this app is to make it easier for Muslims to recite and follow the Quran together in a peaceful and organized way.</p>
-          <p class="guide-note">Instead of sharing your browser tab or screen, try using <b>AL Muslim App</b> directly. Your participation and suggestions can help us make this app more useful for everyone.</p>
-          <p class="guide-note">Let’s make Quran recitation easier for our community.<br><b>JazakAllah Khair!</b></p>
+          <p>Share <b>AL Muslim App</b> with the Free4Talk Muslim community for peaceful, organized Quran sessions. <b>JazakAllah Khair!</b></p>
         </section>
         <div class="guide-foot">
-          <button id="guideOk" type="button" class="guide-ok">Understood?</button>
-          <p id="guideHostNote" class="guide-host-note" hidden>Only the Host can open, scroll, or close this guide.</p>
+          <button id="guideOk" type="button" class="guide-ok">Understood</button>
+          <p id="guideHostNote" class="guide-host-note" hidden>Synced with Host · Only the Host can scroll or close this guide while presenting.</p>
         </div>
       </div>
     </div>
   </div>
+
+  <div id="aiModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="aiTitle" hidden>
+    <div class="box ai-box">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="row panel-head">
+        <div class="ai-head-brand">
+          <img src="icons/ai.svg?v=157" alt="" width="30" height="30">
+          <div>
+            <h2 id="aiTitle">AL Muslim Ai</h2>
+            <p id="aiKeyStatus" class="guide-sub">Powered by Fanar Islamic AI · Live</p>
+          </div>
+        </div>
+        <div class="th-head-acts">
+          <button id="aiAboutBtn" class="th-reset" type="button" title="About AL Muslim Ai">About</button>
+          <button id="aiClose" class="icon-btn" type="button" aria-label="Close AL Muslim Ai">×</button>
+        </div>
+      </div>
+      <div id="aiAboutPanel" class="ai-key-panel ai-about-panel" hidden>
+        <h4 class="ai-ans-title">About AL Muslim Ai</h4>
+        <p class="ai-key-hint"><b>Assalamu Alaikum!</b> <b>AL Muslim Ai</b> is powered by <b>Fanar Islamic AI</b> (Islamic-RAG &amp; Fanar) alongside verified <b>Quran.com</b> verses. For specific personal fiqh rulings, please consult a qualified scholar.</p>
+      </div>
+      <div id="aiChat" class="ai-chat" role="log" aria-live="polite"></div>
+      <div id="aiForm" class="ai-form">
+        <input id="aiInput" type="text" placeholder="Ask AL Muslim Ai anything…" autocomplete="off" aria-label="Ask AL Muslim Ai">
+        <button id="aiSendBtn" type="button" class="ai-send" aria-label="Send">Send</button>
+      </div>
+    </div>
   </div>
+
+  <div id="themeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle" hidden>
+    <div class="box theme-pop-box">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="row panel-head">
+        <div>
+          <h2 id="themeModalTitle">Color Theme</h2>
+          <p class="guide-sub">Active: <b id="themeModalCurName">Emerald Sanctuary</b> · 52 iOS 27 Themes</p>
+        </div>
+        <div class="th-head-acts">
+          <button id="themeResetBtn" class="th-reset" type="button">Reset</button>
+          <button id="themeModalClose" class="icon-btn" type="button" aria-label="Close Color Theme">×</button>
+        </div>
+      </div>
+      <div id="themeGrid" class="th-list-grid" role="listbox" aria-label="50 iOS 27 color themes"></div>
+      <button id="themeDoneBtn" class="wel-btn th-done-btn" type="button">Done</button>
+    </div>
+  </div>
+
+
+  <div id="reciterModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="reciterModalTitle" hidden>
+    <div class="box surah-pop-box">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="row panel-head">
+        <div>
+          <h2 id="reciterModalTitle">Listen Recitation</h2>
+          <p class="guide-sub">Choose your preferred Quran reciter</p>
+        </div>
+        <button id="reciterModalClose" class="icon-btn" type="button" aria-label="Close Reciter list">×</button>
+      </div>
+      <div id="reciterPopList" class="surah-pop-list reciter-pop-list" role="listbox" aria-label="Reciter list"></div>
+    </div>
+  </div>
+
+  <div id="surahModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="surahModalTitle" hidden>
+    <div class="box surah-pop-box">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="row panel-head">
+        <div>
+          <h2 id="surahModalTitle">Choose Surah</h2>
+          <p class="guide-sub">All 114 Surahs of the Holy Quran</p>
+        </div>
+        <button id="surahModalClose" class="icon-btn" type="button" aria-label="Close Surah list">×</button>
+      </div>
+      <div class="search-field surah-pop-search">
+        <svg class="sf-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="surahPopSearch" type="search" placeholder="Search Surah by name or number (e.g. Yasin, 36)…" aria-label="Search Surah" autocomplete="off">
+      </div>
+      <div id="surahPopList" class="surah-pop-list" role="listbox" aria-label="Surah list"></div>
+    </div>
+  </div>
+
+  <div id="rulesCheckPop" class="check-pop" role="status" aria-live="polite" hidden>
+    <div class="check-pop-card">
+      <div class="check-circle" aria-hidden="true">
+        <svg viewBox="0 0 52 52" width="46" height="46" fill="none">
+          <path class="check-path" d="M14 27.2l8.2 8.2L38.5 17.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <strong>Understood!</strong>
+      <span>JazakAllah Khair</span>
+    </div>
+  </div>
+
+  <div id="welcomeModal" class="wel-modal" role="dialog" aria-modal="true" aria-labelledby="welTitle">
+    <div id="welStep1" class="wel-split">
+      <div class="wel-card wel-msg-card">
+        <div class="wel-glow" aria-hidden="true"></div>
+        <div class="wel-step">
+          <h2 id="welTitle" class="wel-title">Read the Quran Every Day</h2>
+          <p id="welQuranMsg" class="wel-msg">Even one page of the Quran today can heal what your heart cannot put into words.</p>
+        </div>
+      </div>
+      <div class="wel-action-card">
+        <button id="welInshaBtn" type="button" class="wel-btn">
+          <span>InshaAllah</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="welStep2" class="wel-card wel-step wel-step2" hidden>
+      <div class="wel-glow" aria-hidden="true"></div>
+      <div class="wel-check-circle" aria-hidden="true">
+        <svg viewBox="0 0 56 56" width="52" height="52" fill="none">
+          <path class="wel-check-path" d="M15 29.2l9 9L41.5 18.5" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2 class="wel-bless">May Allah bless you</h2>
+      <span class="wel-salah-tag">Daily Salah Reminder</span>
+      <p id="welPrayerMsg" class="wel-prayer-msg">Protect your five daily prayers today—every sujood brings your heart closest to Allah.</p>
+      <div class="wel-bar ios-upd-bar" aria-hidden="true">
+        <div class="wel-bar-fill ios-upd-fill"><span class="ios-upd-sheen"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tabBar = document.getElementById('appTabBar');
+      const navNext = document.getElementById('navNext');
+      const homePrayerWidget = document.getElementById('homePrayerWidget');
+      const qSolo = document.getElementById('qSolo');
+      const closeSheets = () => {
+        const prayerEl = document.getElementById('prayer');
+        const alarmEl = document.getElementById('alarm');
+        if (prayerEl && !prayerEl.hidden) document.getElementById('prayerClose')?.click();
+        if (alarmEl && !alarmEl.hidden) document.getElementById('alarmClose')?.click();
+        if (document.body.classList.contains('side-open')) document.getElementById('menu')?.click();
+      };
+
+      const setSolo = (wantOn) => {
+        const isOn = document.body.classList.contains('solo');
+        if (isOn !== wantOn) qSolo?.click();
+      };
+
+      const replayAnim = (el) => {
+        if (!el) return;
+        el.classList.remove('page-anim');
+        void el.offsetWidth;
+        el.classList.add('page-anim');
+      };
+
+      const goHome = (fromSync = false) => {
+        closeSheets();
+        document.body.classList.remove('header-hidden', 'dock-hidden', 'on-hadith');
+        document.body.classList.add('on-home');
+        const hv = document.getElementById('hadithView');
+        if (hv) hv.hidden = true;
+        window.amResetDock?.();
+        if (!fromSync) window.amHostView?.('home');
+        replayAnim(document.getElementById('homeScreen'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        syncState();
+      };
+
+      const exitHome = (mode, fromSync = false) => {
+        document.body.classList.remove('header-hidden', 'dock-hidden');
+        document.body.classList.remove('on-home');
+        const hv = document.getElementById('hadithView');
+        if (mode === 'hadith') {
+          document.body.classList.add('on-hadith');
+          if (hv) hv.hidden = false;
+          window.amShowHadithShelf?.();
+        } else {
+          document.body.classList.remove('on-hadith');
+          if (hv) hv.hidden = true;
+          if (mode === 'solo' || mode === 'recite') {
+            setSolo(true);
+            document.body.classList.add('dock-hidden');
+          } else if (mode === 'group') {
+            setSolo(false);
+          }
+        }
+        window.amResetDock?.();
+        if (!fromSync && mode) window.amHostView?.(mode);
+        replayAnim(document.querySelector('.workspace-bar'));
+        replayAnim(document.getElementById(mode === 'hadith' ? 'hadithView' : (mode === 'group' ? 'groupSlot' : 'quran')));
+        if (mode !== 'hadith') setTimeout(() => window.amHydratePages?.(), 100);
+        syncState();
+      };
+
+      window.amGoHome = goHome;
+      window.amExitHome = exitHome;
+
+      document.getElementById('iosBackBtn')?.addEventListener('click', goHome);
+      document.getElementById('homeBtn')?.addEventListener('click', goHome);
+      document.getElementById('backHomeBtn')?.addEventListener('click', goHome);
+      document.getElementById('sideHome')?.addEventListener('click', goHome);
+      document.getElementById('sideGroup')?.addEventListener('click', () => {
+        closeSheets();
+        exitHome('group');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('sideHadith')?.addEventListener('click', () => {
+        closeSheets();
+        exitHome('hadith');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('hadithHomeBtn')?.addEventListener('click', () => goHome());
+      qSolo?.addEventListener('click', () => {
+        document.body.classList.remove('on-home', 'on-hadith', 'side-open');
+        const hv = document.getElementById('hadithView');
+        if (hv) hv.hidden = true;
+        setTimeout(syncState, 20);
+      });
+      document.getElementById('guideCloseX')?.addEventListener('click', () => window.amCloseRules?.());
+      let checkTimer = 0;
+      document.getElementById('guideOk')?.addEventListener('click', () => {
+        const pop = document.getElementById('rulesCheckPop');
+        if (!pop) return;
+        clearTimeout(checkTimer);
+        pop.classList.remove('out');
+        pop.hidden = false;
+        void pop.offsetWidth;
+        pop.classList.add('show');
+        checkTimer = setTimeout(() => {
+          pop.classList.add('out');
+          pop.classList.remove('show');
+          setTimeout(() => { pop.hidden = true; pop.classList.remove('out'); }, 260);
+        }, 1800);
+      });
+      document.getElementById('prayer')?.addEventListener('click', (e) => {
+        if (e.target.id === 'prayer') document.getElementById('prayerClose')?.click();
+      });
+
+      // iOS 27 Quran Mode Picker Popup (1. Read Quran, 2. Recite & Learn, 3. Group Quran)
+      const qmModal = document.getElementById('quranModeModal');
+      const pmModal = document.getElementById('prayerModeModal');
+      const openQuranMenu = () => { if (qmModal) qmModal.hidden = false; };
+      const closeQuranMenu = () => { if (qmModal) qmModal.hidden = true; };
+      const openPrayerMenu = () => { if (pmModal) pmModal.hidden = false; };
+      const closePrayerMenu = () => { if (pmModal) pmModal.hidden = true; };
+      document.getElementById('qmClose')?.addEventListener('click', closeQuranMenu);
+      qmModal?.addEventListener('click', (e) => { if (e.target.id === 'quranModeModal') closeQuranMenu(); });
+      document.getElementById('qmSolo')?.addEventListener('click', () => {
+        closeQuranMenu();
+        closeSheets();
+        exitHome('solo');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('qmRecite')?.addEventListener('click', () => {
+        closeQuranMenu();
+        closeSheets();
+        exitHome('recite');
+        const tip = document.getElementById('wordTip');
+        if (tip) tip.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('qmGroup')?.addEventListener('click', () => {
+        closeQuranMenu();
+        closeSheets();
+        exitHome('group');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('pmClose')?.addEventListener('click', closePrayerMenu);
+      pmModal?.addEventListener('click', (e) => { if (e.target.id === 'prayerModeModal') closePrayerMenu(); });
+      document.getElementById('pmTimes')?.addEventListener('click', () => {
+        closePrayerMenu();
+        document.getElementById('prayerOpen')?.click();
+      });
+      document.getElementById('pmAdhan')?.addEventListener('click', () => {
+        closePrayerMenu();
+        document.getElementById('alarmOpen')?.click();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (qmModal && !qmModal.hidden) closeQuranMenu();
+          if (pmModal && !pmModal.hidden) closePrayerMenu();
+        }
+      });
+
+      // Home Screen & Footer Dock App Buttons
+      document.querySelectorAll('#homeScreen [data-app], #homeDock [data-app]').forEach((tile) => {
+        tile.addEventListener('click', () => {
+          const app = tile.dataset.app;
+          if (app === 'quran-menu') {
+            openQuranMenu();
+          } else if (app === 'hadith') {
+            closeSheets();
+            exitHome('hadith');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (app === 'ai') {
+            window.amOpenAI?.();
+          } else if (app === 'prayer-menu') {
+            openPrayerMenu();
+          } else if (app === 'group') {
+            exitHome('group');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (app === 'solo') {
+            exitHome('solo');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (app === 'prayer') {
+            document.getElementById('prayerOpen')?.click();
+          } else if (app === 'adhan') {
+            document.getElementById('alarmOpen')?.click();
+          } else if (app === 'recitation') {
+            exitHome('solo');
+            if (!document.body.classList.contains('side-open')) {
+              document.getElementById('menu')?.click();
+            }
+            setTimeout(() => document.getElementById('play')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+          } else if (app === 'rules') {
+            window.amOpenRules?.();
+          }
+          setTimeout(syncState, 30);
+        });
+      });
+
+      if (navNext) {
+        navNext.addEventListener('click', () => document.getElementById('prayerOpen')?.click());
+        navNext.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            document.getElementById('prayerOpen')?.click();
+          }
+        });
+      }
+      homePrayerWidget?.addEventListener('click', () => document.getElementById('prayerOpen')?.click());
+
+      // Mirror Next Prayer countdown, Sun Arc, Dates, City & Today's 5 Prayer Times onto Home Screen
+      const homePrayersEl = document.getElementById('homePrayers');
+      homePrayersEl?.addEventListener('click', () => document.getElementById('prayerOpen')?.click());
+      homePrayersEl?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById('prayerOpen')?.click(); }
+      });
+      document.getElementById('homeLocPill')?.addEventListener('click', () => document.getElementById('prayerOpen')?.click());
+      let lastPrayersHtml = '', lastQiblaKey = '';
+      const mirrorPrayer = () => {
+        const n = document.getElementById('navName')?.textContent || '—';
+        const l = document.getElementById('navLeft')?.textContent || '--:--:--';
+        const hn = document.getElementById('homeNextName');
+        const hl = document.getElementById('homeNextLeft');
+        if (hn && hn.textContent !== n) hn.textContent = n;
+        if (hl && hl.textContent !== l) hl.textContent = l;
+        const datesSrc = document.getElementById('dates')?.textContent || '';
+        const hGreg = document.getElementById('homeGreg');
+        const hHijri = document.getElementById('homeHijri');
+        if (datesSrc) {
+          const parts = datesSrc.split(/\s*·\s*/);
+          const gTxt = parts[0] ? parts[0].replace(/^([A-Za-z]{3})[a-z]+,/, '$1,') : '';
+          if (hGreg && gTxt && hGreg.textContent !== gTxt) hGreg.textContent = gTxt;
+          if (hHijri && parts[1] && hHijri.textContent !== parts[1]) hHijri.textContent = parts[1];
+        }
+        const hClock = document.getElementById('homeClock');
+        if (hClock) {
+          try {
+            const tz = window.amPlace?.()?.tz || undefined;
+            const nowStr = new Intl.DateTimeFormat('en-US', {
+              timeZone: tz, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
+            }).format(new Date());
+            if (hClock.textContent !== nowStr) hClock.textContent = nowStr;
+          } catch {}
+        }
+        const citySel = document.getElementById('city');
+        const countrySel = document.getElementById('country');
+        const hCity = document.getElementById('homeCityLabel');
+        if (hCity && citySel && citySel.selectedOptions[0]) {
+          const cName = citySel.selectedOptions[0].textContent;
+          const coName = countrySel?.selectedOptions[0]?.textContent || '';
+          const txt = cName.includes(',') || !coName ? cName : `${cName}, ${coName}`;
+          if (hCity.textContent !== txt) hCity.textContent = txt;
+        }
+        const arcSrc = document.getElementById('arc');
+        const homeArc = document.getElementById('homeArc');
+        if (arcSrc && homeArc && arcSrc.innerHTML && homeArc.innerHTML !== arcSrc.innerHTML) {
+          homeArc.innerHTML = arcSrc.innerHTML;
+        }
+        const listEl = document.getElementById('list');
+        if (homePrayersEl && listEl && listEl.children.length) {
+          const rows = [...listEl.children].filter((li) => !li.classList.contains('minor'));
+          if (rows.length) {
+            const nextHtml = rows.map((li) => {
+              const nm = li.querySelector('.p')?.textContent || '';
+              const tm = li.querySelector('time')?.textContent || '--:--';
+              const isNext = li.classList.contains('next');
+              const isDone = li.classList.contains('done');
+              return `<div class="hp-item${isNext ? ' is-next' : ''}${isDone ? ' is-done' : ''}"><span class="hp-name">${nm}</span><b class="hp-t" dir="ltr">${tm}</b></div>`;
+            }).join('');
+            if (nextHtml !== lastPrayersHtml) {
+              lastPrayersHtml = nextHtml;
+              homePrayersEl.innerHTML = nextHtml;
+            }
+          }
+        }
+        const pl = window.amPlace?.();
+        const qKey = pl ? `${pl.lat},${pl.lng}` : '';
+        if (qKey && qKey !== lastQiblaKey && Number.isFinite(pl.lat) && Number.isFinite(pl.lng)) {
+          lastQiblaKey = qKey;
+          const rad = Math.PI / 180;
+          const la1 = pl.lat * rad, lo1 = pl.lng * rad;
+          const la2 = 21.4225 * rad, lo2 = 39.8262 * rad;
+          const dLo = lo2 - lo1;
+          const y = Math.sin(dLo) * Math.cos(la2);
+          const x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dLo);
+          const deg = Math.round(((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360);
+          const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+          const dir = dirs[Math.round(deg / 45) % 8];
+          const a = Math.sin((la2 - la1) / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLo / 2) ** 2;
+          const km = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+          const degEl = document.getElementById('qcDeg');
+          const dirEl = document.getElementById('qcDir');
+          const distEl = document.getElementById('qcDist');
+          const needle = document.getElementById('qcNeedle');
+          const fromLbl = document.getElementById('qcFromLbl');
+          if (degEl) degEl.textContent = `${deg}°`;
+          if (dirEl) dirEl.textContent = dir;
+          if (distEl) distEl.textContent = `${km.toLocaleString()} km to Kaaba`;
+          if (needle) needle.setAttribute('transform', `rotate(${deg} 32 32)`);
+          if (fromLbl && citySel?.selectedOptions[0]) {
+            fromLbl.textContent = citySel.selectedOptions[0].textContent.split(',')[0].slice(0, 12);
+          }
+        }
+      };
+      document.getElementById('qiblaCard')?.addEventListener('click', () => document.getElementById('prayerOpen')?.click());
+      const prayerObs = new MutationObserver(mirrorPrayer);
+      ['navName', 'navLeft', 'list', 'arc', 'dates', 'city', 'country'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) prayerObs.observe(el, { childList: true, characterData: true, subtree: true, attributes: true });
+      });
+
+      // Daily Prayer Tracker (saved privately per day in localStorage)
+      const ptKey = 'am:prayed:' + new Date().toISOString().slice(0, 10);
+      let prayed = {};
+      try { prayed = JSON.parse(localStorage.getItem(ptKey) || '{}'); } catch {}
+      const renderPrayerTracker = () => {
+        const btns = [...document.querySelectorAll('#prayerTracker .pt-btn')];
+        let done = 0;
+        btns.forEach((b) => {
+          const on = !!prayed[b.dataset.prayer];
+          if (on) done++;
+          b.classList.toggle('checked', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        const cnt = document.getElementById('ptCount');
+        if (cnt) cnt.textContent = `${done}/5 Today`;
+      };
+      document.querySelectorAll('#prayerTracker .pt-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          const k = b.dataset.prayer;
+          prayed[k] = !prayed[k];
+          try { localStorage.setItem(ptKey, JSON.stringify(prayed)); } catch {}
+          renderPrayerTracker();
+        });
+      });
+      renderPrayerTracker();
+
+      // Quran Reader Top Bar & Daily Reading Goal (10 min ring)
+      document.getElementById('readerBackBtn')?.addEventListener('click', goHome);
+      document.getElementById('readerSettingsBtn')?.addEventListener('click', () => {
+        if (!document.body.classList.contains('side-open')) document.getElementById('menu')?.click();
+        const qPanel = document.getElementById('qPanel');
+        if (qPanel && qPanel.hidden) document.getElementById('qSet')?.click();
+        setTimeout(() => document.getElementById('qSet')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+      });
+      const goalKey = 'am:goal:' + new Date().toISOString().slice(0, 10);
+      let goalSecs = Number(localStorage.getItem(goalKey) || 60);
+      const renderGoal = () => {
+        const mins = Math.min(10, Math.max(1, Math.floor(goalSecs / 60)));
+        const txt = document.getElementById('readGoalTxt');
+        const arc = document.getElementById('goalArc');
+        if (txt) txt.textContent = `Reading goal: ${mins}/10 mins`;
+        if (arc) arc.style.strokeDashoffset = String((56.55 * (1 - Math.min(1, goalSecs / 600))).toFixed(1));
+      };
+      renderGoal();
+      setInterval(() => {
+        if (!document.body.classList.contains('on-home') && !document.hidden) {
+          goalSecs = Math.min(600, goalSecs + 15);
+          try { localStorage.setItem(goalKey, String(goalSecs)); } catch {}
+          renderGoal();
+        }
+      }, 15000);
+
+      // Floating Bottom Quran Recitation Audio Bar (#quranAudioBar)
+      const abPlay = document.getElementById('abPlay');
+      const abPlayIco = document.getElementById('abPlayIco');
+      const abSurah = document.getElementById('abSurah');
+      const abReciter = document.getElementById('abReciter');
+      const abSpeed = document.getElementById('abSpeed');
+      const SPEEDS = [1, 1.25, 1.5, 0.75];
+      let speedIdx = 0;
+      const syncAudioBar = () => {
+        const pBtn = document.getElementById('pBtn');
+        const pRec = document.getElementById('pRec');
+        const qNow = document.getElementById('qNow');
+        if (abSurah && qNow && qNow.textContent) abSurah.textContent = qNow.textContent;
+        if (abReciter && pRec?.selectedOptions[0]) abReciter.textContent = pRec.selectedOptions[0].textContent;
+        const playing = pBtn?.getAttribute('aria-pressed') === 'true' || pBtn?.classList.contains('on') || /pause|stop|⏸/i.test(pBtn?.textContent || pBtn?.getAttribute('aria-label') || '');
+        if (abPlayIco) {
+          abPlayIco.innerHTML = playing
+            ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
+            : '<polygon points="7 4 20 12 7 20 7 4"/>';
+        }
+      };
+      abPlay?.addEventListener('click', () => { document.getElementById('pBtn')?.click(); setTimeout(syncAudioBar, 80); });
+      document.getElementById('abMeta')?.addEventListener('click', () => document.getElementById('surahPopBtn')?.click());
+      abSpeed?.addEventListener('click', () => {
+        speedIdx = (speedIdx + 1) % SPEEDS.length;
+        const rate = SPEEDS[speedIdx];
+        abSpeed.textContent = `${rate}x`;
+        document.querySelectorAll('audio').forEach((a) => { try { a.playbackRate = rate; } catch {} });
+      });
+      const stepSurah = (dir) => {
+        const sel = document.getElementById('qSurah');
+        if (!sel || !sel.options.length) return;
+        const nextIdx = Math.max(0, Math.min(sel.options.length - 1, sel.selectedIndex + dir));
+        if (nextIdx !== sel.selectedIndex) {
+          sel.selectedIndex = nextIdx;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          setTimeout(syncAudioBar, 80);
+        }
+      };
+      document.getElementById('abPrev')?.addEventListener('click', () => stepSurah(-1));
+      document.getElementById('abNext')?.addEventListener('click', () => stepSurah(1));
+      const audioObs = new MutationObserver(syncAudioBar);
+      ['pBtn', 'pRec', 'qNow'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) audioObs.observe(el, { childList: true, characterData: true, subtree: true, attributes: true });
+      });
+      document.getElementById('pRec')?.addEventListener('change', syncAudioBar);
+      syncAudioBar();
+
+      const tabs = tabBar ? [...tabBar.querySelectorAll('.tab-item')] : [];
+      const setActive = (key) => {
+        tabs.forEach((b) => b.classList.toggle('active', b.dataset.tab === key || (b.dataset.tab === 'quran-menu' && (key === 'quran' || key === 'solo'))));
+        document.getElementById('sideHome')?.classList.toggle('active-nav', key === 'home');
+        document.getElementById('sideGroup')?.classList.toggle('active-nav', key === 'quran');
+        document.getElementById('qSolo')?.classList.toggle('active-nav', key === 'solo');
+        document.getElementById('sideHadith')?.classList.toggle('active-nav', key === 'hadith');
+        document.getElementById('prayerOpen')?.classList.toggle('active-nav', key === 'prayer');
+        document.getElementById('alarmOpen')?.classList.toggle('active-nav', key === 'adhan');
+        document.getElementById('rulesSideBtn')?.classList.toggle('active-nav', key === 'rules');
+      };
+
+      function syncState() {
+        const prayerOpen = !document.getElementById('prayer')?.hidden;
+        const alarmOpen = !document.getElementById('alarm')?.hidden;
+        const guideOpen = !document.getElementById('guide')?.hidden;
+        const onHome = document.body.classList.contains('on-home');
+        const onHadith = document.body.classList.contains('on-hadith');
+        const soloOn = document.body.classList.contains('solo');
+        const backBtn = document.getElementById('iosBackBtn');
+        if (backBtn) backBtn.hidden = onHome;
+        if (guideOpen) setActive('rules');
+        else if (prayerOpen) setActive('prayer');
+        else if (alarmOpen) setActive('adhan');
+        else if (onHome) setActive('home');
+        else if (onHadith) setActive('hadith');
+        else if (soloOn) setActive('solo');
+        else setActive('quran');
+      }
+
+      if (tabBar) {
+        tabBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('.tab-item');
+          if (!btn) return;
+          const key = btn.dataset.tab;
+          const prayerEl = document.getElementById('prayer');
+          if (key === 'home') {
+            goHome();
+          } else if (key === 'quran-menu') {
+            openQuranMenu();
+          } else if (key === 'hadith') {
+            closeSheets();
+            exitHome('hadith');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (key === 'ai') {
+            window.amOpenAI?.();
+          } else if (key === 'prayer-menu') {
+            openPrayerMenu();
+          } else if (key === 'quran') {
+            closeSheets();
+            exitHome('group');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (key === 'solo') {
+            closeSheets();
+            exitHome('solo');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (key === 'prayer') {
+            if (prayerEl && prayerEl.hidden) document.getElementById('prayerOpen')?.click();
+            else document.getElementById('prayerClose')?.click();
+          } else if (key === 'rules') {
+            closeSheets();
+            window.amOpenRules?.();
+          }
+          setTimeout(syncState, 30);
+        });
+      }
+
+      const obs = new MutationObserver(syncState);
+      ['prayer', 'alarm', 'guide', 'qSolo'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, { attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
+      });
+      obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      window.addEventListener('DOMContentLoaded', () => {
+        mirrorPrayer();
+        syncState();
+        // macOS 27 Welcome Popup (300 rotating Quran + Prayer messages) & iOS 27 Unlock into Home
+        const welModal = document.getElementById('welcomeModal');
+        const welStep1 = document.getElementById('welStep1');
+        const welStep2 = document.getElementById('welStep2');
+        const welInsha = document.getElementById('welInshaBtn');
+        const welBadge = document.getElementById('welBadge');
+        const welQ = document.getElementById('welQuranMsg');
+        const welP = document.getElementById('welPrayerMsg');
+        const qMsgs = Array.isArray(window.AM_QURAN_MSGS) && window.AM_QURAN_MSGS.length ? window.AM_QURAN_MSGS : null;
+        const pMsgs = Array.isArray(window.AM_PRAYER_MSGS) && window.AM_PRAYER_MSGS.length ? window.AM_PRAYER_MSGS : null;
+        let idx = 0;
+        try {
+          idx = (parseInt(localStorage.getItem('am:welIdx') || '0', 10) || 0) % 300;
+          localStorage.setItem('am:welIdx', String((idx + 1) % 300));
+        } catch {}
+        if (welBadge) welBadge.textContent = `Daily Reminder · ${idx + 1} / 300`;
+        if (welQ && qMsgs) welQ.textContent = qMsgs[idx % qMsgs.length];
+        if (welP && pMsgs) welP.textContent = pMsgs[idx % pMsgs.length];
+
+        let unlocked = false, autoTimer = 0;
+        const triggerUnlock = () => {
+          if (unlocked) return;
+          unlocked = true;
+          clearTimeout(autoTimer);
+          if (welModal) welModal.classList.add('wel-out');
+          setTimeout(() => {
+            if (welModal) welModal.hidden = true;
+            requestAnimationFrame(() => {
+              document.body.classList.remove('ios-locked');
+              document.body.classList.add('ios-unlocking');
+              setTimeout(() => {
+                document.body.classList.remove('ios-unlocking');
+                if ('requestIdleCallback' in window) requestIdleCallback(() => window.amWarmQuran?.(), { timeout: 1200 });
+                else setTimeout(() => window.amWarmQuran?.(), 200);
+              }, 720);
+            });
+          }, 220);
+        };
+
+        welInsha?.addEventListener('click', () => {
+          if (!welStep1 || !welStep2) return triggerUnlock();
+          welStep1.classList.add('wel-step-leave');
+          setTimeout(() => {
+            welStep1.hidden = true;
+            welStep2.hidden = false;
+            requestAnimationFrame(() => welStep2.classList.add('wel-step-enter'));
+            autoTimer = setTimeout(triggerUnlock, 3000);
+          }, 180);
+        });
+        welStep2?.addEventListener('click', triggerUnlock);
+      });
+
+      // Auto-hide compact floating header & macOS Dock when scrolling down, show when scrolling up
+      let lastScrollY = window.scrollY;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        const delta = y - lastScrollY;
+        if (y <= 24 || delta < -6) {
+          document.body.classList.remove('header-hidden', 'dock-hidden');
+        } else if (delta > 6 && y > 48 && !document.body.classList.contains('side-open')) {
+          document.body.classList.add('header-hidden', 'dock-hidden');
+        }
+        lastScrollY = y;
+      }, { passive: true });
+
+      // macOS Dock wave magnification on hover for Home Footer Dock (#homeDock)
+      const homeDock = document.getElementById('homeDock');
+      if (homeDock && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const hdItems = [...homeDock.querySelectorAll('.hd-item')];
+        const hdIcons = hdItems.map((b) => b.querySelector('.hd-ico'));
+        homeDock.addEventListener('mousemove', (e) => {
+          const mx = e.clientX;
+          hdItems.forEach((item, i) => {
+            const ico = hdIcons[i];
+            if (!ico) return;
+            const rect = item.getBoundingClientRect();
+            const dist = Math.abs(mx - (rect.left + rect.width / 2));
+            const boost = Math.exp(-(dist * dist) / (2 * 64 * 64));
+            ico.style.transform = `translateY(${(-boost * 10).toFixed(1)}px) scale(${(1 + boost * 0.45).toFixed(3)})`;
+          });
+        });
+        homeDock.addEventListener('mouseleave', () => {
+          hdIcons.forEach((ico) => { if (ico) ico.style.transform = ''; });
+        });
+      }
+
+      // macOS Dock wave magnification on hover + edge reveal (vertical on PC left rail, horizontal on mobile)
+      if (tabBar && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const dockItems = [...tabBar.querySelectorAll('.tab-item')];
+        const dockIcons = dockItems.map((b) => b.querySelector('.tab-ico-wrap'));
+        const resetDockMag = () => {
+          dockIcons.forEach((ico) => { if (ico) ico.style.transform = ''; });
+        };
+        tabBar.addEventListener('mousemove', (e) => {
+          const vertical = window.innerWidth >= 900;
+          const cursor = vertical ? e.clientY : e.clientX;
+          dockItems.forEach((item, i) => {
+            const ico = dockIcons[i];
+            if (!ico) return;
+            const rect = item.getBoundingClientRect();
+            const center = vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
+            const dist = Math.abs(cursor - center);
+            const sigma = 64;
+            const boost = Math.exp(-(dist * dist) / (2 * sigma * sigma));
+            const scale = 1 + boost * 0.45;
+            if (vertical) {
+              const push = boost * 8;
+              ico.style.transform = `translateX(${push.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+            } else {
+              const lift = -boost * 9;
+              ico.style.transform = `translateY(${lift.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+            }
+          });
+        });
+        tabBar.addEventListener('mouseleave', resetDockMag);
+
+        // Reveal hidden dock smoothly when cursor approaches left edge on PC (or bottom edge on narrow screens)
+        window.addEventListener('mousemove', (e) => {
+          if (!document.body.classList.contains('dock-hidden')) return;
+          const nearEdge = window.innerWidth >= 900 ? e.clientX <= 48 : e.clientY >= window.innerHeight - 44;
+          if (nearEdge) document.body.classList.remove('dock-hidden');
+        }, { passive: true });
+      }
+
+      // Daily Reflection rotator (keeps Home fresh and inspiring)
+      const VERSES = [
+        ['“Verily, in the remembrance of Allah do hearts find rest.”', "Surah Ar-Ra'd 13:28"],
+        ['“The best among you are those who learn the Quran and teach it.”', 'Sahih al-Bukhari 5027'],
+        ['“Read the Quran, for it will come as an intercessor for its companions on the Day of Resurrection.”', 'Sahih Muslim 804'],
+        ['“So remember Me; I will remember you. And be grateful to Me and do not deny Me.”', 'Surah Al-Baqarah 2:152'],
+        ['“Indeed, with hardship comes ease.”', 'Surah Ash-Sharh 94:6'],
+        ['“Whoever recites a letter from the Book of Allah will receive a good deed, multiplied by ten.”', 'Jami` at-Tirmidhi 2910'],
+        ['“And We have certainly made the Quran easy for remembrance, so is there any who will remember?”', 'Surah Al-Qamar 54:17'],
+        ['“My Lord, increase me in knowledge.”', 'Surah Taha 20:114']
+      ];
+      let dvIdx = new Date().getDate() % VERSES.length;
+      const showVerse = () => {
+        const t = document.getElementById('dvText'), r = document.getElementById('dvRef');
+        if (t) t.textContent = VERSES[dvIdx][0];
+        if (r) r.textContent = VERSES[dvIdx][1];
+      };
+      showVerse();
+      document.getElementById('dvNext')?.addEventListener('click', () => {
+        dvIdx = (dvIdx + 1) % VERSES.length;
+        showVerse();
+      });
+
+      // Group Lobby 3-Step Guided Stepper sync
+      const syncLobbySteps = () => {
+        const steps = document.querySelectorAll('#lobbySteps .lstep');
+        if (!steps.length) return;
+        const inSession = !document.getElementById('qEnd')?.hidden || document.body.classList.contains('in-session');
+        const picked = document.getElementById('qJoin')?.classList.contains('on') || document.getElementById('qLeave')?.classList.contains('on');
+        const cur = inSession ? 3 : picked ? 2 : 1;
+        steps.forEach((el) => {
+          const n = Number(el.dataset.step);
+          el.classList.toggle('done', n < cur);
+          el.classList.toggle('active', n === cur);
+        });
+      };
+      const lobbyObs = new MutationObserver(syncLobbySteps);
+      ['qJoin', 'qLeave', 'qEnd', 'qStart'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) lobbyObs.observe(el, { attributes: true, attributeFilter: ['class', 'hidden'] });
+      });
+      syncLobbySteps();
+
+      // Live Mushaf Reading Progress, Juz indicator & Daily Pages Read tracker (throttled for 60fps scroll)
+      const todayKey = 'am:pages:' + new Date().toISOString().slice(0, 10);
+      let seenPages = new Set(), progTimer = 0;
+      try { seenPages = new Set(JSON.parse(localStorage.getItem(todayKey) || '[]')); } catch {}
+      const updateReadProgress = () => {
+        progTimer = 0;
+        if (document.body.classList.contains('on-home')) return;
+        const qBox = document.getElementById('qText');
+        if (!qBox || !qBox.children.length) return;
+        const mid = window.innerHeight * 0.4;
+        let cur = qBox.children[0];
+        for (let i = 0; i < qBox.children.length; i++) {
+          const r = qBox.children[i].getBoundingClientRect();
+          if (r.top <= mid && r.bottom >= mid) { cur = qBox.children[i]; break; }
+        }
+        const pNum = Number(cur?.dataset.p) || 1;
+        const juz = Math.min(30, Math.max(1, Math.ceil(pNum / 20.14)));
+        const meta = document.getElementById('readMeta');
+        const fill = document.getElementById('khatmFill');
+        if (meta) meta.textContent = `Page ${pNum} / 604 · Juz ${juz}`;
+        if (fill) fill.style.width = `${Math.max(1, (pNum / 604) * 100).toFixed(1)}%`;
+        if (!seenPages.has(pNum)) {
+          seenPages.add(pNum);
+          try { localStorage.setItem(todayKey, JSON.stringify([...seenPages])); } catch {}
+        }
+        const pt = document.getElementById('pagesToday');
+        if (pt) pt.textContent = `${seenPages.size} ${seenPages.size === 1 ? 'page' : 'pages'} today`;
+      };
+      window.addEventListener('scroll', () => {
+        if (!progTimer) progTimer = setTimeout(() => requestAnimationFrame(updateReadProgress), 200);
+      }, { passive: true });
+      document.getElementById('wordTipClose')?.addEventListener('click', () => {
+        const tip = document.getElementById('wordTip');
+        if (tip) tip.hidden = true;
+      });
+
+      // Floating Quran Zoom In / Zoom Out pill synced with Reading Settings (#qPlus / #qMinus)
+      const syncZoomVal = () => {
+        const q = document.getElementById('quran');
+        const zv = document.getElementById('zoomVal');
+        if (!q || !zv) return;
+        const as = parseFloat(q.style.getPropertyValue('--as')) || 1;
+        zv.textContent = `${Math.round(as * 100)}%`;
+        const zIn = document.getElementById('zoomInBtn');
+        const zOut = document.getElementById('zoomOutBtn');
+        if (zIn) zIn.disabled = !!document.getElementById('qPlus')?.disabled;
+        if (zOut) zOut.disabled = !!document.getElementById('qMinus')?.disabled;
+      };
+      document.getElementById('zoomInBtn')?.addEventListener('click', () => {
+        document.getElementById('qPlus')?.click();
+        setTimeout(syncZoomVal, 15);
+      });
+      document.getElementById('zoomOutBtn')?.addEventListener('click', () => {
+        document.getElementById('qMinus')?.click();
+        setTimeout(syncZoomVal, 15);
+      });
+      ['qPlus', 'qMinus'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('click', () => setTimeout(syncZoomVal, 15));
+      });
+      window.addEventListener('DOMContentLoaded', () => setTimeout(syncZoomVal, 60));
+
+      // Pop-up 114-Surah Picker Modal (#surahModal) synced with #qSurah
+      const surahModal = document.getElementById('surahModal');
+      const surahPopList = document.getElementById('surahPopList');
+      const surahPopSearch = document.getElementById('surahPopSearch');
+      const qSurahSel = document.getElementById('qSurah');
+
+      const renderSurahPopup = (filter = '') => {
+        if (!surahPopList || !qSurahSel) return;
+        const opts = [...qSurahSel.options];
+        if (!opts.length) {
+          surahPopList.innerHTML = '<p class="surah-pop-empty">Loading 114 Surahs…</p>';
+          return;
+        }
+        const norm = (s) => s.toLowerCase().replace(/[\s\-'\`’]+/g, '');
+        const q = filter.trim().toLowerCase();
+        const qn = norm(filter);
+        const curVal = qSurahSel.value;
+        const matches = opts.filter((o) => !q || o.textContent.toLowerCase().includes(q) || norm(o.textContent).includes(qn) || o.value === q);
+        if (!matches.length) {
+          surahPopList.innerHTML = '<p class="surah-pop-empty">No matching Surah found.</p>';
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        matches.forEach((o) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'surah-pop-item' + (o.value === curVal ? ' active' : '');
+          btn.dataset.id = o.value;
+          const parts = o.textContent.replace(/^\d+\.\s*/, '').split(/\s*[—·]\s*/);
+          const enName = parts[0] || o.textContent;
+          const arName = parts.slice(1).join(' · ');
+          btn.innerHTML = `<span class="sp-num">${o.value}</span><span class="sp-name">${enName}</span>${arName ? `<span class="sp-ar" dir="rtl">${arName}</span>` : ''}`;
+          btn.addEventListener('click', () => {
+            qSurahSel.value = o.value;
+            qSurahSel.dispatchEvent(new Event('change', { bubbles: true }));
+            closeSurahModal(true);
+          });
+          frag.appendChild(btn);
+        });
+        surahPopList.replaceChildren(frag);
+      };
+
+      let surahFromSide = false;
+      const openSurahModal = (fromSide = false) => {
+        if (!surahModal) return;
+        surahFromSide = !!fromSide;
+        surahModal.hidden = false;
+        if (surahPopSearch) surahPopSearch.value = '';
+        renderSurahPopup('');
+        setTimeout(() => {
+          surahPopList?.querySelector('.surah-pop-item.active')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+          surahPopSearch?.focus();
+        }, 40);
+      };
+      const closeSurahModal = (picked = false) => {
+        if (surahModal) surahModal.hidden = true;
+        if (!picked && surahFromSide) {
+          surahFromSide = false;
+          if (!document.body.classList.contains('side-open')) document.getElementById('menu')?.click();
+        } else {
+          surahFromSide = false;
+        }
+      };
+
+      document.getElementById('surahPopBtn')?.addEventListener('click', () => openSurahModal(false));
+      document.getElementById('sideSurahPopBtn')?.addEventListener('click', () => {
+        if (document.body.classList.contains('side-open')) document.getElementById('menu')?.click();
+        openSurahModal(true);
+      });
+      document.getElementById('sideCloseX')?.addEventListener('click', () => {
+        if (document.body.classList.contains('side-open')) document.getElementById('menu')?.click();
+      });
+      document.getElementById('surahModalClose')?.addEventListener('click', () => closeSurahModal(false));
+      surahModal?.addEventListener('click', (e) => { if (e.target.id === 'surahModal') closeSurahModal(false); });
+      surahPopSearch?.addEventListener('input', (e) => renderSurahPopup(e.target.value));
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (aiModal && !aiModal.hidden) aiModal.hidden = true;
+          else if (themeModal && !themeModal.hidden) closeThemeModal();
+          else if (surahModal && !surahModal.hidden) closeSurahModal(false);
+          else if (reciterModal && !reciterModal.hidden) closeReciterModal(false);
+          else if (document.body.classList.contains('side-open')) document.getElementById('menu')?.click();
+        }
+      });
+      const aiModal = document.getElementById('aiModal');
+      document.getElementById('aiClose')?.addEventListener('click', () => { if (aiModal) aiModal.hidden = true; });
+      aiModal?.addEventListener('click', (e) => { if (e.target.id === 'aiModal') aiModal.hidden = true; });
+
+      // iOS 27 Color Theme Pop-Up (#themeModal) — returns to #side on Done/Close
+      const themeModal = document.getElementById('themeModal');
+      let themeFromSide = false;
+      const openThemeModal = () => {
+        if (!themeModal) return;
+        themeFromSide = document.body.classList.contains('side-open');
+        if (themeFromSide) document.getElementById('menu')?.click();
+        themeModal.hidden = false;
+      };
+      const closeThemeModal = () => {
+        if (themeModal) themeModal.hidden = true;
+        if (themeFromSide) {
+          themeFromSide = false;
+          if (!document.body.classList.contains('side-open')) document.getElementById('menu')?.click();
+        }
+      };
+      document.getElementById('themePopBtn')?.addEventListener('click', openThemeModal);
+      document.getElementById('themeModalClose')?.addEventListener('click', closeThemeModal);
+      document.getElementById('themeDoneBtn')?.addEventListener('click', closeThemeModal);
+      themeModal?.addEventListener('click', (e) => { if (e.target.id === 'themeModal') closeThemeModal(); });
+
+      const syncSideSurahLabel = () => {
+        const lbl = document.getElementById('sideSurahVal');
+        if (lbl && qSurahSel?.selectedOptions[0]) lbl.textContent = qSurahSel.selectedOptions[0].textContent;
+      };
+      if (qSurahSel) {
+        qSurahSel.addEventListener('change', syncSideSurahLabel);
+        new MutationObserver(() => {
+          syncSideSurahLabel();
+          if (surahModal && !surahModal.hidden) renderSurahPopup(surahPopSearch?.value || '');
+        }).observe(qSurahSel, { childList: true });
+      }
+
+      // iOS 27 Pop-up Reciter Picker Modal (#reciterModal) synced with #pRec
+      const reciterModal = document.getElementById('reciterModal');
+      const reciterPopList = document.getElementById('reciterPopList');
+      const pRecSel = document.getElementById('pRec');
+      const syncSideReciterLabel = () => {
+        const lbl = document.getElementById('sideReciterVal');
+        if (lbl && pRecSel?.selectedOptions[0]) lbl.textContent = pRecSel.selectedOptions[0].textContent;
+      };
+      const renderReciterPopup = () => {
+        if (!reciterPopList || !pRecSel) return;
+        const opts = [...pRecSel.options];
+        if (!opts.length) {
+          reciterPopList.innerHTML = '<p class="surah-pop-empty">Loading reciters…</p>';
+          return;
+        }
+        const curVal = pRecSel.value;
+        const frag = document.createDocumentFragment();
+        opts.forEach((o, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'surah-pop-item reciter-pop-item' + (o.value === curVal ? ' active' : '');
+          btn.innerHTML = `<span class="sp-num">${idx + 1}</span><span class="sp-name">${o.textContent}</span><span class="rec-check" aria-hidden="true">${o.value === curVal ? '✓' : '›'}</span>`;
+          btn.addEventListener('click', () => {
+            pRecSel.value = o.value;
+            pRecSel.dispatchEvent(new Event('change', { bubbles: true }));
+            syncSideReciterLabel();
+            closeReciterModal(true);
+          });
+          frag.appendChild(btn);
+        });
+        reciterPopList.replaceChildren(frag);
+      };
+      let reciterFromSide = false;
+      const openReciterModal = () => {
+        if (!reciterModal) return;
+        reciterFromSide = document.body.classList.contains('side-open');
+        if (reciterFromSide) document.getElementById('menu')?.click();
+        reciterModal.hidden = false;
+        renderReciterPopup();
+      };
+      const closeReciterModal = (picked = false) => {
+        if (reciterModal) reciterModal.hidden = true;
+        if (reciterFromSide) {
+          reciterFromSide = false;
+          if (!document.body.classList.contains('side-open')) document.getElementById('menu')?.click();
+        }
+      };
+      document.getElementById('reciterPopBtn')?.addEventListener('click', openReciterModal);
+      document.getElementById('reciterModalClose')?.addEventListener('click', () => closeReciterModal(false));
+      reciterModal?.addEventListener('click', (e) => { if (e.target.id === 'reciterModal') closeReciterModal(false); });
+      if (pRecSel) {
+        pRecSel.addEventListener('change', syncSideReciterLabel);
+        new MutationObserver(() => {
+          syncSideReciterLabel();
+          if (reciterModal && !reciterModal.hidden) renderReciterPopup();
+        }).observe(pRecSel, { childList: true });
+        syncSideReciterLabel();
+      }
+    })();
+  </script>
 </body>
 </html>

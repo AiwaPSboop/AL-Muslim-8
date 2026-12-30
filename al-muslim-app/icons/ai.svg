@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="aiBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#175447"/>
+      <stop offset="55%" stop-color="#0b2d26"/>
+      <stop offset="100%" stop-color="#051613"/>
+    </linearGradient>
+    <linearGradient id="aiGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff4c4"/>
+      <stop offset="50%" stop-color="#e2b857"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <radialGradient id="aiGlow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#4ade80" stop-opacity=".34"/>
+      <stop offset="60%" stop-color="#e2b857" stop-opacity=".12"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#aiBg)"/>
+  <rect width="120" height="120" rx="26" fill="url(#aiGlow)"/>
+  <!-- Outer Islamic 8-point geometric halo -->
+  <circle cx="60" cy="60" r="36" fill="none" stroke="url(#aiGold)" stroke-width="1.5" stroke-opacity=".42" stroke-dasharray="4 4"/>
+  <!-- Main 4-point luminous AI sparkle star -->
+  <path d="M60 22 C62.5 46, 74 57.5, 98 60 C74 62.5, 62.5 74, 60 98 C57.5 74, 46 62.5, 22 60 C46 57.5, 57.5 46, 60 22 Z" fill="url(#aiGold)"/>
+  <!-- Inner crescent cutout -->
+  <circle cx="60" cy="60" r="10" fill="#092620"/>
+  <path d="M62.8 54.4 A6.5 6.5 0 1 0 62.8 65.6 A4.8 4.8 0 1 1 62.8 54.4 Z" fill="#fff4c4"/>
+  <!-- Accent mini sparkles -->
+  <path d="M89 27 L91 32 L96 34 L91 36 L89 41 L87 36 L82 34 L87 32 Z" fill="#fff4c4" opacity=".9"/>
+  <path d="M31 79 L32.5 83 L36.5 84.5 L32.5 86 L31 90 L29.5 86 L25.5 84.5 L29.5 83 Z" fill="#6ee7b7" opacity=".85"/>
+</svg>
