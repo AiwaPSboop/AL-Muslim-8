@@ -3659,3 +3659,64 @@ body.stuck #group .lobby-actions > *{
     font-size:11px !important;
   }
 }
+
+
+/* v177: Remove #lobbySteps; collapse #topbar to only 3 horizontal lines until clicked */
+#lobbySteps{display:none !important}
+#tbToggle{
+  width:34px;height:34px;min-width:34px;padding:0;
+  border-radius:50%;flex:none;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(212,166,74,.45);
+  color:#f7e2a8;
+  transition:background .18s var(--ease),transform .12s var(--ease);
+}
+#tbToggle:hover{background:rgba(212,166,74,.2)}
+#tbToggle:active{transform:scale(.94)}
+
+#topbar.tb-collapsed{
+  left:10px !important;
+  transform:none !important;
+  padding:5px !important;
+  width:46px !important;
+  height:46px !important;
+  gap:0 !important;
+  justify-content:center !important;
+}
+#topbar.tb-collapsed .topbar-left,
+#topbar.tb-collapsed #navNext,
+#topbar.tb-collapsed .topbar-right{
+  display:none !important;
+}
+#topbar.tb-open{
+  left:50% !important;
+  transform:translateX(-50%) !important;
+  width:fit-content !important;
+  max-width:calc(100vw - 16px) !important;
+  padding:0 8px !important;
+  gap:6px !important;
+  overflow-x:auto !important;
+}
+body.stuck:not(.tb-open) #group{
+  top:10px !important;
+  left:calc(50% + 26px) !important;
+  width:min(1000px,calc(100vw - 78px)) !important;
+}
+body.stuck.tb-open #group{
+  top:64px !important;
+  left:50% !important;
+  width:min(1040px,calc(100vw - 20px)) !important;
+}
+@media(max-width:640px){
+  body.stuck:not(.tb-open) #group{
+    top:8px !important;
+    left:calc(50% + 26px) !important;
+    width:calc(100vw - 72px) !important;
+  }
+  body.stuck.tb-open #group{
+    top:58px !important;
+    left:50% !important;
+    width:calc(100vw - 16px) !important;
+  }
+}
