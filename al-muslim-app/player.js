@@ -145,11 +145,11 @@
     else start(surah || Number($('#qSurah').value) || 1);
     share(!playing);
   };
-  audio.onplaying = () => { tries = 0; icon('pause'); label(''); clearInterval(timer); timer = setInterval(follow, 80); };
-  audio.onpause = () => { clearInterval(timer); timer = null; icon('play'); };
+  audio.onplaying = () => { tries = 0; icon('pause'); label(''); document.body.classList.add('audio-playing'); clearInterval(timer); timer = setInterval(follow, 80); };
+  audio.onpause = () => { clearInterval(timer); timer = null; icon('play'); document.body.classList.remove('audio-playing'); };
   audio.onended = () => {
     if (surah < 114) start(surah + 1);
-    else { surah = 0; wanted = false; label('Complete'); }
+    else { surah = 0; wanted = false; label('Complete'); document.body.classList.remove('audio-playing'); }
   };
   audio.onerror = () => { // weak internet: retry from the same place
     if (!wanted || !audio.getAttribute('src')) return;
@@ -159,6 +159,16 @@
   };
   sel.onchange = () => { if (window.amCanPlayRecitation && !window.amCanPlayRecitation()) { if (last?.r) sel.value = last.r; label('Only Host & Active Reciter can play'); return; } clear(); if (surah && wanted && window.amLeads?.() !== false) { start(surah); window.amShare?.({ surah, r: sel.value, t: 0, on: true }); return; } run++; audio.onloadedmetadata = null; audio.removeAttribute('src'); surah = 0; source(chosen(), Number($('#qSurah').value) || 1).catch(() => {}); };
   window.amPlaySurah = (n) => { if (window.amCanPlayRecitation && !window.amCanPlayRecitation()) return; start(n); window.amShare?.({ surah: n, r: sel.value, t: 0, on: true }); };
+  window.amPrepareSurah = (n) => {
+    if (!n || surah === n) return;
+    surah = n;
+    if (!audio.paused) {
+      window.amPausePlayer();
+      window.amShare?.({ surah: n, r: sel.value, t: 0, on: false });
+    }
+    audio.removeAttribute('src');
+    source(chosen(), n).catch(() => {});
+  };
   fill();
   icon('play');
   source(LUHAIDAN, 1).catch(() => {}); // ready before the first tap
