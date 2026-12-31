@@ -1516,6 +1516,7 @@
   const REACT = { good: 'MashaAllah 🌟', again: 'Please repeat 🔁', dua: 'JazakAllah 🤲' };
   let fxSeen = 0, seen = '', heard = '', scrolled = 0, fxTimer = null;
   const live = $('#live');
+  if (live) live.dataset.min = '1'; // Default minimized inside yellow message icon
   Object.entries(REACT).forEach(([r, text]) => { const b = el('button', 'chip', text); b.type = 'button'; b.onclick = () => act('react', { r }); $('#liveBtns').append(b); });
   window.amInSession = () => !!Q.s;
   window.amLeads = () => !Q.s || canSteer();
@@ -1535,7 +1536,7 @@
     $('#liveRestore').hidden = !liveMinimized;
     document.body.classList.toggle('in-session', !!s);
     showMarks();
-    if (!s) { fxSeen = 0; seen = heard = ''; hostTarget = null; delete live.dataset.min; $('#liveRestore').hidden = true; clearTimeout(fxTimer); $('#fxPop').hidden = true; delete $('#fxContent').dataset.id; $('#fxContent').replaceChildren(); document.body.classList.remove('follow-lock'); $('#syncBadge').hidden = true; window.amSync?.(null); return; }
+    if (!s) { fxSeen = 0; seen = heard = ''; hostTarget = null; live.dataset.min = '1'; $('#liveRestore').hidden = true; clearTimeout(fxTimer); $('#fxPop').hidden = true; delete $('#fxContent').dataset.id; $('#fxContent').replaceChildren(); document.body.classList.remove('follow-lock'); $('#syncBadge').hidden = true; window.amSync?.(null); return; }
     if ($('#liveWho').dataset.id !== reader()) {
       $('#liveWho').dataset.id = reader();
       $('#liveWho').replaceChildren(embedded ? profile('name', reader(), { color: '#EFE6D0', fontSize: '12px', fontWeight: '700', lineHeight: '20px' }) : el('b', '', 'You'));
@@ -1693,7 +1694,7 @@
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) e.preventDefault();
   });
   $('#liveMin').onclick = () => { live.dataset.min = '1'; live.hidden = true; $('#liveRestore').hidden = false; };
-  $('#liveRestore').onclick = () => { delete live.dataset.min; live.hidden = false; $('#liveRestore').hidden = true; };
+  $('#liveRestore').onclick = () => { const open = live.hidden; live.hidden = !open; if (open) delete live.dataset.min; else live.dataset.min = '1'; $('#liveRestore').hidden = open; };
   $('#fxClose').onclick = () => { clearTimeout(fxTimer); $('#fxPop').hidden = true; delete $('#fxContent').dataset.id; $('#fxContent').replaceChildren(); };
   let grab = null; // drag the reaction box anywhere on screen
   $('#live').onpointerdown = (e) => {
