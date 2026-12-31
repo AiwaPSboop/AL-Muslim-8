@@ -4436,3 +4436,13 @@ body.stuck #group .lobby-actions{
     padding:0 !important;
   }
 }
+
+
+/* v193: Visually dim zoom & font size controls when user does not have scroll permission */
+.zoom-pill.is-locked{
+  opacity:.48 !important;
+}
+.zoom-pill.is-locked button{
+  cursor:not-allowed !important;
+  pointer-events:none !important;
+}

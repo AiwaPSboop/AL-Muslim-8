@@ -19,11 +19,11 @@
   <link rel="dns-prefetch" href="https://api.aladhan.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=192">
+  <link rel="stylesheet" href="style.css?v=193">
   <script src="themes.js?v=154" defer></script>
   <script src="messages.js?v=140" defer></script>
   <script src="words.js?v=124" defer></script>
-  <script src="app.js?v=192" defer></script>
+  <script src="app.js?v=193" defer></script>
   <script src="hadith.js?v=158" defer></script>
   <script src="ai.js?v=171" defer></script>
   <script src="player.js?v=84" defer></script>
@@ -1747,8 +1747,28 @@
         if (zOut) zOut.disabled = pZoom <= 70;
         try { localStorage.setItem('am:pageZoom', String(pZoom)); } catch {}
       };
-      zIn?.addEventListener('click', () => { pZoom = Math.min(140, pZoom + 10); applyPageZoom(); });
-      zOut?.addEventListener('click', () => { pZoom = Math.max(70, pZoom - 10); applyPageZoom(); });
+      window.amSyncPageZoomPerm = (can) => {
+        if (zIn) zIn.disabled = !can || pZoom >= 140;
+        if (zOut) zOut.disabled = !can || pZoom <= 70;
+      };
+      window.amApplyRemotePageZoom = (z) => {
+        if (typeof z === 'number' && z >= 70 && z <= 140 && z !== pZoom) {
+          pZoom = z;
+          applyPageZoom();
+        }
+      };
+      zIn?.addEventListener('click', () => {
+        if (window.amCanScrollNow && !window.amCanScrollNow()) return;
+        pZoom = Math.min(140, pZoom + 10);
+        applyPageZoom();
+        window.amShareZoom?.(null, pZoom);
+      });
+      zOut?.addEventListener('click', () => {
+        if (window.amCanScrollNow && !window.amCanScrollNow()) return;
+        pZoom = Math.max(70, pZoom - 10);
+        applyPageZoom();
+        window.amShareZoom?.(null, pZoom);
+      });
       window.addEventListener('DOMContentLoaded', () => setTimeout(applyPageZoom, 80));
       applyPageZoom();
     })();

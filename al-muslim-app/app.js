@@ -938,6 +938,11 @@
   const canScrollNow = () => !Q.s || (Q.s.running ? reader() === myId() : isOwner());
   const canSteer = () => !Q.s || isOwner() || isActiveReciter();
   const canPlayRecitation = () => !embedded || myId() === 'local' || isOwner() || isActiveReciter();
+  window.amCanScrollNow = canScrollNow;
+  window.amShareZoom = (size, pZoom) => {
+    if (!Q.s || !canScrollNow()) return;
+    act('zoom', { size: typeof size === 'number' ? size : pref.size, pZoom: typeof pZoom === 'number' ? pZoom : undefined });
+  };
   const post = (to, data) => { if (embedded && to) window.parent.postMessage({ cmd: 'MESSAGE', protocol: 'TCP', to, data: { app: 'asq', ...data } }, F4T_ORIGIN); };
   const remain = () => Q.s.running ? Math.max(0, Q.end - Date.now()) : Q.s.dur * 1000;
   const spent = (id) => (Q.s.used[id] || 0) + (Q.s.running && id === reader() ? Q.s.dur * 1000 - remain() : 0);
@@ -1007,7 +1012,10 @@
     else if (a === 'end' && from === ownerId()) { Q.s = null; Q.end = 0; }
     else if (a === 'begin' && from === reader() && v.n === s.n && !s.running) { s.running = true; Q.end = Date.now() + s.dur * 1000; }
     else if (a === 'next' && from === ownerId() && v.n === s.n) { bank(); newTurn(s.turn + 1); }
-    else if (a === 'go' && (from === ownerId() || from === reader())) {
+    else if (a === 'zoom' && (s.running ? from === reader() : from === ownerId())) {
+      if (typeof v.size === 'number' && v.size >= 70 && v.size <= 170) s.zSize = v.size;
+      if (typeof v.pZoom === 'number' && v.pZoom >= 70 && v.pZoom <= 140) s.pZoom = v.pZoom;
+    } else if (a === 'go' && (from === ownerId() || from === reader())) {
       const c = Q.chapters[v.surah - 1];
       if (!c || v.ayah < 1 || v.ayah > c.verses_count) return;
       s.surah = v.surah; s.ayah = v.ayah; s.pick = !!v.pick;
@@ -1542,6 +1550,26 @@
     if ($('#qReactDua')) $('#qReactDua').hidden = !showGuestReacts;
     $('#qTotal').hidden = !s;
     $('#qSurah').disabled = $('#qFind').disabled = !canSteer();
+    const canZoom = canScrollNow();
+    if (s) {
+      if (typeof s.zSize === 'number' && pref.size !== s.zSize) {
+        pref.size = s.zSize;
+        applyPref();
+      }
+      if (typeof s.pZoom === 'number' && window.amApplyRemotePageZoom) {
+        window.amApplyRemotePageZoom(s.pZoom);
+      }
+    }
+    const qz = $('#quranZoom');
+    if (qz) {
+      qz.classList.toggle('is-locked', !canZoom);
+      qz.title = canZoom ? 'Adjust font size & page zoom' : 'Only Active Reciter (or Host when paused) can adjust zoom & font size';
+    }
+    if ($('#qMinus')) $('#qMinus').disabled = !canZoom || pref.size <= 70;
+    if ($('#qPlus')) $('#qPlus').disabled = !canZoom || pref.size >= 170;
+    if ($('#zoomOutBtn')) $('#zoomOutBtn').disabled = !canZoom || pref.size <= 70;
+    if ($('#zoomInBtn')) $('#zoomInBtn').disabled = !canZoom || pref.size >= 170;
+    if (window.amSyncPageZoomPerm) window.amSyncPageZoomPerm(canZoom);
     const canRec = canPlayRecitation();
     if ($('#pBtn')) $('#pBtn').disabled = !canRec;
     if ($('#pRec')) $('#pRec').disabled = !canRec;
@@ -1972,8 +2000,8 @@
   };
   $('#qLang').onchange = (e) => { pref.lang = e.target.value; applyPref(); visiblePages.forEach((box) => fillPage(box, true)); };
   $('#qTheme').onchange = (e) => { pref.theme = e.target.value; applyPref(); };
-  $('#qMinus').onclick = () => { pref.size = Math.max(70, pref.size - 10); applyPref(); };
-  $('#qPlus').onclick = () => { pref.size = Math.min(170, pref.size + 10); applyPref(); };
+  $('#qMinus').onclick = () => { if (!canScrollNow()) return; pref.size = Math.max(70, pref.size - 10); applyPref(); if (Q.s) act('zoom', { size: pref.size }); };
+  $('#qPlus').onclick = () => { if (!canScrollNow()) return; pref.size = Math.min(170, pref.size + 10); applyPref(); if (Q.s) act('zoom', { size: pref.size }); };
   applyPref();
 
   const drawer = (open) => {
