@@ -1598,6 +1598,10 @@
     if (tp) tp.hidden = !isMyTurnToStart;
     $('#qNext').hidden = !hostInSession;
     $('#qEnd').hidden = !hostInSession;
+    const showGuestReacts = !!s && !owner && reader() !== myId() && joined;
+    if ($('#qReactGood')) $('#qReactGood').hidden = !showGuestReacts;
+    if ($('#qReactAgain')) $('#qReactAgain').hidden = !showGuestReacts;
+    if ($('#qReactDua')) $('#qReactDua').hidden = !showGuestReacts;
     $('#qTotal').hidden = !s;
     $('#qSurah').disabled = $('#qFind').disabled = !canSteer();
     const canRec = canPlayRecitation();
@@ -2022,6 +2026,9 @@
     renderQuran();
   };
   $('#qNext').onclick = () => { if (Q.s && isOwner()) act('next', { n: Q.s.n }); };
+  if ($('#qReactGood')) $('#qReactGood').onclick = () => act('react', { r: 'good' });
+  if ($('#qReactAgain')) $('#qReactAgain').onclick = () => act('react', { r: 'again' });
+  if ($('#qReactDua')) $('#qReactDua').onclick = () => act('react', { r: 'dua' });
   $('#qSurah').onchange = (e) => { window.amExitHome?.('solo'); selectSurah(Number(e.target.value)); };
   /* Reading settings: saved on this device */
   const pref = { lang: 'ar', theme: 'cream', size: 100 };
