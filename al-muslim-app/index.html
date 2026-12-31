@@ -19,11 +19,11 @@
   <link rel="dns-prefetch" href="https://api.aladhan.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=191">
+  <link rel="stylesheet" href="style.css?v=192">
   <script src="themes.js?v=154" defer></script>
   <script src="messages.js?v=140" defer></script>
   <script src="words.js?v=124" defer></script>
-  <script src="app.js?v=191" defer></script>
+  <script src="app.js?v=192" defer></script>
   <script src="hadith.js?v=158" defer></script>
   <script src="ai.js?v=171" defer></script>
   <script src="player.js?v=84" defer></script>
@@ -474,10 +474,14 @@
     <div id="live" hidden><div class="live-ctrl"><button id="liveMin" type="button" aria-label="Minimize" title="Minimize">−</button></div><div class="lr"><span id="liveWho"></span><span id="liveHint"></span></div><div id="liveBtns" class="lr"></div></div>
     <button id="liveRestore" type="button" aria-label="Open live controls" title="Open live controls" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h4"/></svg></button>
     <div id="fxPop" role="status" aria-live="polite" hidden><div id="fxContent"></div><button id="fxClose" type="button" aria-label="Close">×</button></div>
-    <div id="quranZoom" class="zoom-pill" role="group" aria-label="Quran text zoom">
-      <button id="zoomInBtn" type="button" aria-label="Zoom in Quran text" title="Zoom in">A+</button>
+    <div id="quranZoom" class="zoom-pill" role="group" aria-label="Quran text and page zoom">
+      <button id="zoomInBtn" type="button" aria-label="Increase font size" title="Increase font size">A+</button>
       <span id="zoomVal" aria-live="polite">80%</span>
-      <button id="zoomOutBtn" type="button" aria-label="Zoom out Quran text" title="Zoom out">A−</button>
+      <button id="zoomOutBtn" type="button" aria-label="Decrease font size" title="Decrease font size">A−</button>
+      <span class="zp-sep" aria-hidden="true"></span>
+      <button id="pageZoomInBtn" type="button" aria-label="Zoom in page" title="Zoom in page">+</button>
+      <span id="pageZoomVal" aria-live="polite">100%</span>
+      <button id="pageZoomOutBtn" type="button" aria-label="Zoom out page" title="Zoom out page">−</button>
     </div>
     <button id="jump" type="button" aria-label="Scroll to top or bottom"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     <button id="qAlert" type="button" hidden>⏰ Time is over — Next reader’s turn (tap to dismiss)</button>
@@ -1721,6 +1725,32 @@
         btn.setAttribute('aria-expanded', String(open));
         btn.setAttribute('aria-label', open ? 'Hide top menu' : 'Show top menu');
       });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const zIn = document.getElementById('pageZoomInBtn');
+      const zOut = document.getElementById('pageZoomOutBtn');
+      const zVal = document.getElementById('pageZoomVal');
+      const getQT = () => document.getElementById('qText');
+      let pZoom = 100;
+      try {
+        const saved = Number(localStorage.getItem('am:pageZoom'));
+        if (saved >= 70 && saved <= 140) pZoom = saved;
+      } catch {}
+      const applyPageZoom = () => {
+        const qt = getQT();
+        if (qt) qt.style.zoom = pZoom === 100 ? '' : `${pZoom}%`;
+        if (zVal) zVal.textContent = `${pZoom}%`;
+        if (zIn) zIn.disabled = pZoom >= 140;
+        if (zOut) zOut.disabled = pZoom <= 70;
+        try { localStorage.setItem('am:pageZoom', String(pZoom)); } catch {}
+      };
+      zIn?.addEventListener('click', () => { pZoom = Math.min(140, pZoom + 10); applyPageZoom(); });
+      zOut?.addEventListener('click', () => { pZoom = Math.max(70, pZoom - 10); applyPageZoom(); });
+      window.addEventListener('DOMContentLoaded', () => setTimeout(applyPageZoom, 80));
+      applyPageZoom();
     })();
   </script>
 </body>

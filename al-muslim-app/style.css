@@ -4399,3 +4399,40 @@ body.stuck #group .lobby-actions{
     pointer-events:auto !important;
   }
 }
+
+
+/* v192: Compact page zoom (+ / 100% / −) integrated inside .zoom-pill alongside A+ / 80% / A− */
+.zoom-pill .zp-sep{
+  display:block;
+  width:24px;
+  height:1px;
+  margin:2px auto;
+  background:rgba(212,166,74,.38);
+  flex:0 0 auto;
+}
+#pageZoomInBtn,#pageZoomOutBtn{
+  font-size:15px !important;
+  font-weight:700 !important;
+  line-height:1 !important;
+}
+#pageZoomVal{
+  font-size:9.5px !important;
+  font-weight:700 !important;
+  color:var(--brass,#d4a64a) !important;
+  font-variant-numeric:tabular-nums !important;
+  text-align:center !important;
+  line-height:1.1 !important;
+}
+@media(min-width:900px){
+  .zoom-pill{
+    gap:2px !important;
+    padding:6px 2px !important;
+    border-radius:999px !important;
+  }
+  .zoom-pill button{
+    width:32px !important;
+    height:28px !important;
+    min-height:28px !important;
+    padding:0 !important;
+  }
+}
