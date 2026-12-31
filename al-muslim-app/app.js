@@ -247,13 +247,14 @@
   const savedSettings = store.get('nt:settings', {});
   const autoTz = !savedSettings.manualLoc ? detectByTimezone() : null;
   const S = Object.assign(
-    { lang:'en', country:'PK', cityId:'Islamabad', method:1, school:1, alerts:false, alertsSince:0, alertVol:0, prayerVol:0.10, volVer:3, custom:null, manualLoc:false },
+    { lang:'en', country:'PK', cityId:'Islamabad', method:1, school:1, alerts:false, alertsSince:0, alertVol:0, prayerVol:0.10, volVer:3, timeVoice:false, custom:null, manualLoc:false },
     savedSettings,
     autoTz ? { country: autoTz.country, cityId: autoTz.cityId, method: autoTz.method, school: autoTz.school, custom: null } : {}
   );
   S.lang = 'en'; // English only
   if (S.volVer !== 3) { S.alertVol = 0; S.prayerVol = S.prayerVol ?? 0.10; S.volVer = 3; }
   if (typeof S.alertVol !== 'number' || Number.isNaN(S.alertVol)) S.alertVol = 0;
+  if (typeof S.timeVoice !== 'boolean') S.timeVoice = false;
   if (typeof S.prayerVol !== 'number' || Number.isNaN(S.prayerVol)) S.prayerVol = 0.10;
   S.alertVol = Math.min(1, Math.max(0, S.alertVol));
   S.prayerVol = Math.min(1, Math.max(0, S.prayerVol));
@@ -860,6 +861,16 @@
     const elV = $(`#${id}`);
     if (elV) elV.addEventListener('input', (e) => applyPrayerVolume(Number(e.target.value) / 100));
   });
+  function syncTimeVoiceUI() {
+    const on = !!S.timeVoice;
+    const b = $('#qTimeVoiceBtn');
+    if (b) b.textContent = on ? '🔊 Time Over Voice: On' : '🔇 Time Over Voice: Off';
+    const cb = $('#sideTimeVoice');
+    if (cb) cb.checked = on;
+  }
+  $('#qTimeVoiceBtn')?.addEventListener('click', () => { S.timeVoice = !S.timeVoice; store.set('nt:settings', S); syncTimeVoiceUI(); });
+  $('#sideTimeVoice')?.addEventListener('change', (e) => { S.timeVoice = !!e.target.checked; store.set('nt:settings', S); syncTimeVoiceUI(); });
+  syncTimeVoiceUI();
   applyAlertVolume(S.alertVol);
   applyPrayerVolume(S.prayerVol);
 
@@ -904,12 +915,71 @@
   // Set to your deployed quran-proxy.js URL. The API secret stays on the proxy, never here.
   const QURAN_PROXY = '';
   // The room OWNER holds the session; guests send requests, the owner broadcasts snapshots. No Quran text is ever sent.
-  const Q = { s: null, end: 0, beat: 0, chapters: [], cache: new Map(), surah: 1, ayah: 1, translator: '', shown: '', guide: { open: false, y: 0 }, view: 'home' };
+  const Q = { s: null, end: 0, beat: 0, chapters: [], cache: new Map(), surah: 1, ayah: 1, translator: '', shown: '', guide: { open: false, y: 0 }, view: 'home', ai: { open: false, msgs: [] }, showAll: true, aiPublic: true };
   let hostSyncedId = '', helloRetryTimer = 0, helloTries = 0, lastHostView = '';
+  const EYE_ON_ICO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF_ICO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.49M1 1l22 22"/></svg>';
+  function syncHostShareUI() {
+    const owner = embedded && isOwner();
+    const on = Q.showAll !== false;
+    const label = on ? 'Showing to Everyone' : 'Hidden from Everyone';
+    const b1 = $('#hostShareBtn');
+    if (b1) {
+      b1.hidden = !owner;
+      b1.title = label;
+      b1.setAttribute('aria-label', label);
+      b1.setAttribute('aria-checked', on ? 'true' : 'false');
+      b1.classList.toggle('on', on);
+      b1.classList.toggle('off', !on);
+      const ico = b1.querySelector('.hs-ico');
+      if (ico) ico.innerHTML = on ? EYE_ON_ICO : EYE_OFF_ICO;
+    }
+    const b2 = $('#sideHostShareBtn');
+    if (b2) {
+      b2.hidden = !owner;
+      b2.classList.toggle('on', on);
+      b2.classList.toggle('off', !on);
+      const st = $('#sideHostShareVal');
+      if (st) st.textContent = label;
+    }
+    const av = $('#aiViewBtn');
+    if (av) {
+      const aiOn = Q.aiPublic !== false;
+      av.hidden = !owner;
+      av.textContent = aiOn ? '👁 Views' : '🔒 Only You';
+      av.classList.toggle('on', aiOn);
+      av.classList.toggle('off', !aiOn);
+      $('#aiViewAll')?.classList.toggle('active', aiOn);
+      $('#aiViewOnly')?.classList.toggle('active', !aiOn);
+    }
+  }
+  window.amSetHostAIShare = (pub) => {
+    if (!embedded || !isOwner()) return;
+    Q.aiPublic = !!pub;
+    syncHostShareUI();
+    broadcast();
+  };
+  window.amToggleHostShare = () => {
+    if (!embedded || !isOwner()) return;
+    Q.showAll = !Q.showAll;
+    syncHostShareUI();
+    updateSyncPill();
+    broadcast();
+  };
   window.amHostView = (v) => {
     if (!v || !embedded || !isOwner()) return;
     if (Q.view === v) return;
     Q.view = v;
+    broadcast();
+  };
+  window.amHostAI = (open, msgs) => {
+    if (!embedded || !isOwner()) return;
+    Q.ai = { open: !!open, msgs: Array.isArray(msgs) ? msgs.slice(-6) : (Q.ai?.msgs || []), say: open ? (Q.ai?.say || null) : { n: Date.now(), stop: true } };
+    broadcast();
+  };
+  window.amHostAISay = (say) => {
+    if (!embedded || !isOwner()) return;
+    Q.ai = { ...(Q.ai || {}), open: true, say: say || null };
     broadcast();
   };
   function updateSyncPill() {
@@ -918,7 +988,7 @@
     if (!embedded || myId() === 'local') { pill.hidden = true; return; }
     pill.hidden = false;
     if (isOwner()) {
-      pill.textContent = 'Host · Live';
+      pill.textContent = Q.showAll !== false ? 'Host · Live' : 'Host · Hidden';
       pill.dataset.state = 'host';
     } else if (ownerId() && hostSyncedId === ownerId()) {
       pill.textContent = 'Host Synced';
@@ -927,9 +997,11 @@
       pill.textContent = 'Syncing…';
       pill.dataset.state = 'syncing';
     }
+    syncHostShareUI();
   }
   const myId = () => f4t.me && f4t.me.id;
   const isOwner = () => !!f4t.me && f4t.me.role === 'OWNER';
+  window.amIsOwner = () => !embedded || myId() === 'local' || isOwner();
   const ownerId = () => (isOwner() ? myId() : (f4t.participants.find((p) => p.role === 'OWNER') || {}).id);
   const reader = () => Q.s && Q.s.queue[Q.s.turn];
   // Scroll control: active reciter controls scrolling during their turn;
@@ -963,23 +1035,43 @@
       });
     } catch {}
   }
+  function pickRealisticMaleVoice() {
+    if (!window.speechSynthesis) return null;
+    const voices = speechSynthesis.getVoices() || [];
+    const femRe = /female|woman|girl|zira|samantha|victoria|karen|moira|tessa|fiona|veena|susan|helen|linda|hazel|catherine|jenny|aria|natasha|sonia|clara|emma|olivia|ava|allison|serena|kate|martha|stephanie|google us english$/i;
+    const maleRe = /male|man|daniel|arthur|alex|fred|david|mark|george|james|ryan|guy|andrew|brian|christopher|eric|roger|steffan|aaron|oliver|tom|bruce|lee|rishi|richard|william|thomas|liam|noah|adam/i;
+    const en = voices.filter((v) => /^en/i.test(v.lang || '') && !femRe.test(v.name || ''));
+    let best = null, bestScore = -999;
+    for (const v of en) {
+      let sc = 0;
+      if (/natural|neural|online|google uk english male/i.test(v.name)) sc += 50;
+      if (maleRe.test(v.name)) sc += 40;
+      if (/en-GB|en-US/i.test(v.lang)) sc += 10;
+      if (sc > bestScore) { bestScore = sc; best = v; }
+    }
+    return best;
+  }
   function timeUp() {
     $('#qAlert').hidden = false;
     if (isMinimized() || S.alertVol <= 0) return; // MINIMIZED => silent (Free4Talk rule)
     playSoftChime();
+    if (!S.timeVoice) return;
     setTimeout(() => {
-      if (isMinimized() || S.alertVol <= 0 || !window.speechSynthesis) return;
-      const say = new SpeechSynthesisUtterance('Time is over');
-      say.lang = 'en-US';
-      say.volume = S.alertVol;
-      say.rate = 0.95;
+      if (isMinimized() || S.alertVol <= 0 || !S.timeVoice || !window.speechSynthesis) return;
+      const say = new SpeechSynthesisUtterance('Time is over.');
+      const mv = pickRealisticMaleVoice();
+      if (mv) { say.voice = mv; say.lang = mv.lang; } else { say.lang = 'en-US'; }
+      say.volume = Math.min(1, Math.max(0.25, S.alertVol));
+      say.rate = 0.94;
+      say.pitch = 0.88;
       speechSynthesis.cancel();
       speechSynthesis.speak(say);
-    }, 1100);
+    }, 1050);
   }
   function broadcast() {
     Q.beat = Date.now();
-    post(f4t.participants.map((p) => p.id).filter((id) => id !== myId()).join('|'), { t: 'STATE', s: snapshot(), l: Q.lobby || {}, g: Q.guide, v: Q.view });
+    const aiOut = Q.aiPublic !== false ? Q.ai : { open: false, msgs: [] };
+    post(f4t.participants.map((p) => p.id).filter((id) => id !== myId()).join('|'), { t: 'STATE', s: snapshot(), l: Q.lobby || {}, g: Q.guide, v: Q.view, ai: aiOut, sa: Q.showAll !== false });
   }
   function newTurn(i) { const s = Q.s; s.turn = i % s.queue.length; s.n += 1; s.running = false; s.marks = []; s.see = null; if (s.au) s.au.on = false; } // waits for Start
   function apply(from, a, v) { // owner only
@@ -1070,17 +1162,26 @@
       Q.lobby = d.l || {};
       if (d.g && typeof d.g === 'object') Q.guide = { open: !!d.g.open, y: Number(d.g.y) || 0 };
       Q.s = d.s;
+      const hostShowing = d.sa !== false;
       if (d.s) {
         Q.end = Date.now() + d.s.left;
         if (d.s.au) d.s.au.at = Date.now();
-        window.amExitHome?.('group', true);
-      } else if (d.v && d.v !== lastHostView) {
+        if (hostShowing) window.amExitHome?.('group', true);
+      } else if (hostShowing && d.v && d.v !== lastHostView) {
         lastHostView = d.v;
         Q.view = d.v;
         if (d.v === 'home') window.amGoHome?.(true);
-        else if ((d.v === 'solo' || d.v === 'recite') && !Q.s) window.amExitHome?.('solo', true);
+        else if (d.v === 'solo' || d.v === 'recite') window.amExitHome?.('solo', true);
         else if (d.v === 'group') window.amExitHome?.('group', true);
         else if (d.v === 'hadith') window.amExitHome?.('hadith', true);
+        else if (d.v === 'prayer') window.amExitHome?.('prayer', true);
+      }
+      if (!hostShowing) {
+        lastHostView = '';
+        window.amSyncAI?.({ open: false, msgs: [] });
+      } else if (d.ai && typeof d.ai === 'object') {
+        Q.ai = { open: !!d.ai.open, msgs: Array.isArray(d.ai.msgs) ? d.ai.msgs : [], say: d.ai.say || null };
+        window.amSyncAI?.(Q.ai);
       }
       if (rang) timeUp();
       updateSyncPill();
@@ -1138,7 +1239,7 @@
     if (!s) return;
     if (isOwner()) {
       if (s.running && Date.now() >= Q.end) { bank(); s.up += 1; newTurn(s.turn + 1); timeUp(); broadcast(); renderQuran(); return; }
-      if (Date.now() - Q.beat > 5000) broadcast();
+      if (Date.now() - Q.beat > 2500) broadcast();
     }
     labelPeople();
     $('#qTotal').textContent = `Total recitation time: ${mmss(Object.keys({ ...s.used, [reader()]: 1 }).reduce((n, id) => n + spent(id), 0))}`;
@@ -1452,10 +1553,11 @@
     if (!canSteer() || !Q.chapters[surah - 1] || ayah < 1 || ayah > Q.chapters[surah - 1].verses_count) return;
     if (Q.s) { act('go', { surah, ayah, pick }); document.body.classList.remove('header-hidden', 'dock-hidden'); if (typeof scheduleDock === 'function') scheduleDock(); } else { Q.surah = surah; Q.ayah = ayah; Q.pick = pick; renderText(); }
   }
-  /* surah chosen from the list or search: show it without auto-playing audio */
+  /* surah chosen from the list or search: show it without auto-playing */
   function selectSurah(n) {
     if (!canSteer() || !Q.chapters[n - 1]) return;
     goTo(n, 1);
+    window.amPrepareSurah?.(n);
   }
   const NEED_TWO = 'You need at least 2 people to start a session.';
   let needTimer = null;
@@ -1482,14 +1584,21 @@
     $('#qJoin').hidden = !showPick;
     $('#qLeave').hidden = !showPick;
     $('#qJoin').setAttribute('aria-pressed', String(mine === 'join'));
+    if (s) {
+      window.amCloseRolePopForce?.();
+    } else if (showPick && (!mine || !isOwner()) && !document.body.classList.contains('on-home') && !document.body.classList.contains('solo') && !document.body.classList.contains('on-hadith') && !document.body.classList.contains('on-prayer')) {
+      window.amShowRolePop?.();
+    }
     $('#qLeave').setAttribute('aria-pressed', String(mine === 'watch'));
     document.body.classList.toggle('insession', !!s);
     if (typeof scheduleDock === 'function') scheduleDock();
     // Next participant sees Start Reciting; Host always sees Move Turn & End Session (top and scrolled)
-    const showGuestReacts = !!s && !owner && reader() !== myId() && joined;
     $('#qBegin').hidden = !isMyTurnToStart;
+    const tp = $('#turnPopModal');
+    if (tp) tp.hidden = !isMyTurnToStart;
     $('#qNext').hidden = !hostInSession;
     $('#qEnd').hidden = !hostInSession;
+    const showGuestReacts = !!s && !owner && reader() !== myId() && joined;
     if ($('#qReactGood')) $('#qReactGood').hidden = !showGuestReacts;
     if ($('#qReactAgain')) $('#qReactAgain').hidden = !showGuestReacts;
     if ($('#qReactDua')) $('#qReactDua').hidden = !showGuestReacts;
@@ -1525,10 +1634,12 @@
   }
   function together() {
     const s = Q.s;
+    if (s && live.dataset.min === undefined) live.dataset.min = '1'; // Minimized as chat bubble by default
     const liveMinimized = !!s && live.dataset.min === '1';
     live.hidden = !s || liveMinimized;
     $('#liveRestore').hidden = !liveMinimized;
     document.body.classList.toggle('in-session', !!s);
+    scheduleDock();
     showMarks();
     if (!s) { fxSeen = 0; seen = heard = ''; hostTarget = null; delete live.dataset.min; $('#liveRestore').hidden = true; clearTimeout(fxTimer); $('#fxPop').hidden = true; delete $('#fxContent').dataset.id; $('#fxContent').replaceChildren(); document.body.classList.remove('follow-lock'); $('#syncBadge').hidden = true; window.amSync?.(null); return; }
     if ($('#liveWho').dataset.id !== reader()) {
@@ -1563,12 +1674,16 @@
         msgEl = el('b', 'fx-msg');
         fxBox.replaceChildren(whoWrap, msgEl);
       }
-      // Only rebuild the name iframe when a DIFFERENT person reacts (zero blink for same person)
+      // Only rebuild the avatar when a DIFFERENT person reacts (zero blink for same person)
       if (fxBox.dataset.id !== senderId) {
         fxBox.dataset.id = senderId;
-        whoWrap.replaceChildren(...(embedded && senderId && senderId !== 'local'
-          ? [profile('name', senderId, { color: '#EFE6D0', fontSize: '12px', fontWeight: '600', lineHeight: '20px' })]
-          : []));
+        if (embedded && senderId && senderId !== 'local') {
+          const avaWrap = el('span', 'fx-ava');
+          avaWrap.append(profile('avatar', senderId, { width: '26px', height: '26px', borderRadius: '50%' }));
+          whoWrap.replaceChildren(avaWrap);
+        } else {
+          whoWrap.replaceChildren();
+        }
       }
       msgEl.classList.remove('swap');
       void msgEl.offsetWidth;
@@ -1688,7 +1803,7 @@
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) e.preventDefault();
   });
   $('#liveMin').onclick = () => { live.dataset.min = '1'; live.hidden = true; $('#liveRestore').hidden = false; };
-  $('#liveRestore').onclick = () => { delete live.dataset.min; live.hidden = false; $('#liveRestore').hidden = true; };
+  $('#liveRestore').onclick = () => { live.dataset.min = '0'; live.hidden = false; $('#liveRestore').hidden = true; };
   $('#fxClose').onclick = () => { clearTimeout(fxTimer); $('#fxPop').hidden = true; delete $('#fxContent').dataset.id; $('#fxContent').replaceChildren(); };
   let grab = null; // drag the reaction box anywhere on screen
   $('#live').onpointerdown = (e) => {
@@ -1723,18 +1838,18 @@
       return;
     }
     const top = 66;
-    const inSession = document.body.classList.contains('insession') || document.body.classList.contains('in-session');
+    const inSession = document.body.classList.contains('in-session') || document.body.classList.contains('insession');
     const on = inSession || r.bottom <= top + 56;
     if (on !== wasStuck) {
-      if (on) groupSlotEl.style.height = `${Math.max(r.height, 74)}px`; // keep its place: no jump
+      if (on) groupSlotEl.style.height = '44px';
       else groupSlotEl.style.height = '';
       document.body.classList.toggle('stuck', on);
       wasStuck = on;
     }
-    const left = on ? `${r.left}px` : '';
-    const width = on ? `${r.width}px` : '';
-    if (left !== lastDockLeft) { groupEl.style.left = left; lastDockLeft = left; }
-    if (width !== lastDockWidth) { groupEl.style.width = width; lastDockWidth = width; }
+    if (groupEl.style.left) groupEl.style.left = '';
+    if (groupEl.style.width) groupEl.style.width = '';
+    lastDockLeft = '';
+    lastDockWidth = '';
   }
   window.amResetDock = dockBar;
   const scheduleDock = () => { if (!dockRaf) dockRaf = requestAnimationFrame(dockBar); };
@@ -1810,6 +1925,9 @@
       else byId.set(li.dataset.id, li);
     });
     // Use CSS flex order instead of DOM insertBefore so avatar/name iframes NEVER reload on reorder
+    // Active reciter (current turn) is ALWAYS placed in 1st position (order 0), followed by upcoming turns in rotation order
+    const qLen = queue.length;
+    const curTurn = Q.s ? Q.s.turn : 0;
     ids.forEach((id, i) => {
       let li = byId.get(id);
       if (!li) {
@@ -1817,9 +1935,13 @@
         list.append(li);
         byId.set(id, li);
       }
-      const ord = String(i); if (li.style.order !== ord) li.style.order = ord;
-      const posTxt = `#${i + 1}`;
-      if (li.dataset.pos !== posTxt) li.dataset.pos = posTxt;
+      let ordNum = i + 100;
+      if (Q.s && qLen > 0) {
+        const qIdx = queue.indexOf(id);
+        if (qIdx >= 0) ordNum = (qIdx - curTurn + qLen) % qLen;
+      }
+      const ord = String(ordNum);
+      if (li.style.order !== ord) li.style.order = ord;
       const isTurn = !!Q.s && id === reader();
       li.classList.toggle('now', isTurn);
       li.classList.toggle('is-active', isTurn && Q.s.running);
@@ -1831,6 +1953,9 @@
     [...$('#qQueue').children].forEach((li) => {
       const id = li.dataset.id, i = s ? s.queue.indexOf(id) : -1;
       const pick = choice(id);
+      li.classList.toggle('is-reciter', pick === 'join' || i >= 0);
+      if (i >= 0) li.dataset.rank = String(i + 1);
+      else delete li.dataset.rank;
       const isTurn = !!s && i === s.turn;
       const isActive = isTurn && s.running;
       const role = !s
@@ -1901,10 +2026,10 @@
     renderQuran();
   };
   $('#qNext').onclick = () => { if (Q.s && isOwner()) act('next', { n: Q.s.n }); };
-  $('#qReactGood') && ($('#qReactGood').onclick = () => act('react', { r: 'good' }));
-  $('#qReactAgain') && ($('#qReactAgain').onclick = () => act('react', { r: 'again' }));
-  $('#qReactDua') && ($('#qReactDua').onclick = () => act('react', { r: 'dua' }));
-  $('#qSurah').onchange = (e) => { if (!Q.s && document.body.classList.contains('on-home')) window.amExitHome?.('solo'); selectSurah(Number(e.target.value)); document.body.classList.remove('header-hidden', 'dock-hidden'); if (typeof scheduleDock === 'function') scheduleDock(); };
+  if ($('#qReactGood')) $('#qReactGood').onclick = () => act('react', { r: 'good' });
+  if ($('#qReactAgain')) $('#qReactAgain').onclick = () => act('react', { r: 'again' });
+  if ($('#qReactDua')) $('#qReactDua').onclick = () => act('react', { r: 'dua' });
+  $('#qSurah').onchange = (e) => { window.amExitHome?.('solo'); selectSurah(Number(e.target.value)); };
   /* Reading settings: saved on this device */
   const pref = { lang: 'ar', theme: 'cream', size: 100 };
   try { Object.assign(pref, JSON.parse(localStorage.getItem('am:read'))); } catch {}
@@ -1943,11 +2068,9 @@
       b.onclick = () => {
         $('#qFind').value = ''; $('#qHits').replaceChildren();
         document.body.classList.remove('side-open');
-        if (!Q.s && document.body.classList.contains('on-home')) window.amExitHome?.('solo');
+        window.amExitHome?.('solo');
         Q.shown = '-'; // scroll even if this Surah is already the selected one
         selectSurah(c.id);
-        document.body.classList.remove('header-hidden', 'dock-hidden');
-        if (typeof scheduleDock === 'function') scheduleDock();
       };
       li.append(b);
       return li;

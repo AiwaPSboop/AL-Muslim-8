@@ -184,7 +184,40 @@
 
   const FANAR_URL = 'https://fanar-proxy.islamdhormo407.workers.dev';
   const FANAR_MODELS = ['Islamic-RAG', 'Fanar'];
+  const HIST_KEY = 'am:ai:history';
   const history = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+    if (Array.isArray(saved)) saved.filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-40).forEach((m) => history.push(m));
+  } catch {}
+  const saveHistory = () => {
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(history.slice(-40))); } catch {}
+  };
+  const renderSavedHistory = () => {
+    const chat = document.getElementById('aiChat');
+    if (!chat || chat.children.length > 0 || !history.length) return;
+    history.forEach((item) => {
+      if (item.role === 'user') {
+        appendMsg(`<p>${esc(item.content)}</p>`, 'user');
+      } else {
+        const b = appendMsg(`<p class="ai-ans-body">${formatMd(item.content)}</p><div class="ai-msg-acts"><button type="button" class="ai-spk-btn" aria-label="Listen">${SPK_ICO}<span>Listen</span></button></div>`, 'bot');
+        const btn = b?.querySelector('.ai-spk-btn');
+        btn?.addEventListener('click', () => {
+          if (speaking && activeSpkBtn === btn) stopSpeak();
+          else speakText(item.content, detectLang(item.content), btn);
+        });
+      }
+    });
+    chat.scrollTop = chat.scrollHeight;
+  };
+  window.amClearAI = () => {
+    stopSpeak();
+    history.length = 0;
+    try { localStorage.removeItem(HIST_KEY); } catch {}
+    const chat = document.getElementById('aiChat');
+    if (chat) chat.innerHTML = '';
+    window.amHostAI?.(true, history);
+  };
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const withTimeout = (prom, ms = 25000) => Promise.race([
@@ -193,25 +226,123 @@
   ]);
 
   const formatMd = (raw) => {
-    const safe = esc(raw || '');
+    const safe = esc(String(raw || '').replace(/<\/?(?:quran|hadith)_(?:start|end)>/gi, ''));
     return safe
+      .replace(/^&gt;\s?(.*)$/gm, '<blockquote class="ai-quote">$1</blockquote>')
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\*([^*]+?)\*/g, '<em>$1</em>')
       .replace(/\n/g, '<br>');
   };
 
-  const callFanarAI = async (question, setThinking) => {
-    const sysPrompt = 'You are AL Muslim Ai, a warm, knowledgeable, respectful Islamic assistant powered by Fanar Islamic AI. Answer the user clearly, thoroughly, and kindly in easy-to-understand language grounded in authentic Islam. Do not cut your answer short; give a complete, helpful response. For simple greetings like hi or salam, greet back warmly with Assalamu Alaikum and ask how you can help. For specific personal fiqh rulings, kindly advise consulting a qualified scholar.';
-    const recent = history.slice(-6);
+  const detectLang = (text) => {
+    const t = String(text || '');
+    if (/[\u0980-\u09FF]/.test(t)) return 'bn-BD';
+    if (/[\u0900-\u097F]/.test(t)) return 'hi-IN';
+    if (/[\u0B80-\u0BFF]/.test(t)) return 'ta-IN';
+    if (/[\u0C00-\u0C7F]/.test(t)) return 'te-IN';
+    if (/[\u0D00-\u0D7F]/.test(t)) return 'ml-IN';
+    if (/[\u0A80-\u0AFF]/.test(t)) return 'gu-IN';
+    if (/[\u0A00-\u0A7F]/.test(t)) return 'pa-IN';
+    if (/[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(t)) return 'ur-PK';
+    if (/[\u067E\u0686\u0698\u06AF]/.test(t)) return 'fa-IR';
+    if (/[\u0600-\u06FF]/.test(t)) return 'ar-SA';
+    if (/[\u0400-\u04FF]/.test(t)) return 'ru-RU';
+    if (/[\u3040-\u30FF]/.test(t)) return 'ja-JP';
+    if (/[\uAC00-\uD7AF]/.test(t)) return 'ko-KR';
+    if (/[\u4E00-\u9FFF]/.test(t)) return 'zh-CN';
+    if (/[ğüşöçıİĞÜŞÖÇ]/.test(t)) return 'tr-TR';
+    if (/\b(apa|tidak|saya|kamu|dengan|yang|untuk|boleh|shalat)\b/i.test(t)) return 'id-ID';
+    if (/\b(bonjour|merci|comment|pourquoi|est-ce)\b/i.test(t)) return 'fr-FR';
+    if (/\b(hola|gracias|por\s+favor|buenos\s+dias|como\s+estas|quiero\s+saber)\b/i.test(t)) return 'es-ES';
+    if (/\b(hallo|danke|warum|bitte|guten\s+tag)\b/i.test(t)) return 'de-DE';
+    return 'en-US';
+  };
+
+  const MALE_HINTS = /male|guy|ryan|andrew|brian|christopher|eric|davis|daniel|alex|aaron|arthur|george|david|mark|james|liam|noah|oliver|william|hamed|shakir|maged|tarik|naayf|bassel|jamal|omar|fahed|hamdan|laith|rami|asad|pradeep|salman|madhur|bashkar/i;
+  const FEMALE_HINTS = /female|woman|girl|zira|jenny|aria|samantha|victoria|karen|moira|tessa|fiona|sonia|libby|natasha|neerja|zariyah|salma|laila|layla|hoda|mariam|amina|fatima|noura|rana|samira|nabanita|tanisha|uzma|swara|kalpana|heera|hazel|susan|catherine|martha|nicky|shelley|sandy|google us english$|google العربية|google বাংলা|google हिन्दी/i;
+
+  const pickMaleVoice = (lang) => {
+    const voices = window.speechSynthesis?.getVoices?.() || [];
+    if (!voices.length) return null;
+    const base = (lang || 'en').split('-')[0].toLowerCase();
+    const isFemale = (v) => FEMALE_HINTS.test(`${v.name} ${v.voiceURI}`);
+    const isMale = (v) => MALE_HINTS.test(`${v.name} ${v.voiceURI}`);
+    const score = (v) => {
+      const n = `${v.name} ${v.voiceURI}`;
+      let s = 0;
+      if (isMale(v)) s += 80;
+      if (/natural|neural|online|premium|enhanced|google/i.test(n)) s += 30;
+      if (!v.localService) s += 10;
+      return s;
+    };
+    const langMales = voices.filter((v) => (v.lang || '').toLowerCase().startsWith(base) && !isFemale(v));
+    if (langMales.length) return [...langMales].sort((a, b) => score(b) - score(a))[0];
+    const anyMales = voices.filter((v) => isMale(v) && !isFemale(v));
+    if (anyMales.length) return [...anyMales].sort((a, b) => score(b) - score(a))[0];
+    return null;
+  };
+
+  let voiceOn = false;
+  let speaking = false;
+  const SPK_ICO = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>';
+  const STOP_ICO = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+  const WAVE_DOTS = '<span class="ai-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+  let activeSpkBtn = null;
+
+  const stopSpeak = (fromSync = false) => {
+    try { window.speechSynthesis?.cancel(); } catch {}
+    speaking = false;
+    if (activeSpkBtn) {
+      activeSpkBtn.classList.remove('playing');
+      activeSpkBtn.innerHTML = `${SPK_ICO}<span>Listen</span>`;
+      activeSpkBtn = null;
+    }
+    document.querySelector('.ai-box')?.classList.remove('siri-active');
+    if (!fromSync) window.amHostAISay?.({ n: Date.now(), stop: true });
+  };
+  const speakText = (text, lang, btn = null, fromSync = false) => {
+    if (!('speechSynthesis' in window) || !text) return;
+    stopSpeak(true);
+    const clean = text.replace(/[*_>#`]/g, '').trim();
+    if (!clean) return;
+    const targetLang = lang || detectLang(clean);
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = targetLang;
+    const maleV = pickMaleVoice(targetLang);
+    if (maleV) u.voice = maleV;
+    u.rate = 0.94;
+    u.pitch = 0.88;
+    u.onstart = () => {
+      speaking = true;
+      activeSpkBtn = btn;
+      if (btn) {
+        btn.classList.add('playing');
+        btn.innerHTML = `${STOP_ICO}${WAVE_DOTS}<span>Speaking</span>`;
+      }
+      document.querySelector('.ai-box')?.classList.add('siri-active');
+    };
+    u.onend = u.onerror = () => stopSpeak(true);
+    try { window.speechSynthesis.speak(u); } catch {}
+    if (!fromSync) window.amHostAISay?.({ n: Date.now(), text: clean, lang: targetLang });
+  };
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.getVoices(); } catch {}
+  }
+
+  const callFanarAI = async (question) => {
+    const modelsOrder = ['Fanar', 'Islamic-RAG'];
+    const sysPrompt = 'You are AL Muslim Ai, a warm Islamic assistant. CRITICAL RULE: Automatically detect the exact language AND script of the user\'s message (ANY language in the world — English, Arabic, Bengali, Urdu, Hindi, Roman Urdu/Hinglish, Banglish, Arabizi, Turkish, Indonesian, Malay, French, Spanish, German, Russian, Somali, Swahili, Bosnian, Pashto, Persian, Chinese, etc.) and reply ONLY in that exact same language and script. Never switch languages. Be direct and short (2-3 crisp sentences max) to save tokens, while citing exact Quran (Surah:Ayah) or Sahih Hadith evidence. Only write longer if the user explicitly asks for detail.';
+    const recent = history.slice(-4);
+    const userMsg = `${question}\n\n[Reply ONLY in the exact same language and script as my message above.]`;
     const messages = [
       { role: 'system', content: sysPrompt },
       ...recent,
-      { role: 'user', content: question }
+      { role: 'user', content: userMsg }
     ];
 
     for (let attempt = 0; attempt < 2; attempt++) {
-      for (let i = 0; i < FANAR_MODELS.length; i++) {
-        const model = FANAR_MODELS[i];
-        setThinking('AL Muslim Ai is thinking…');
+      for (let i = 0; i < modelsOrder.length; i++) {
+        const model = modelsOrder[i];
         try {
           const r = await withTimeout(fetch(FANAR_URL, {
             method: 'POST',
@@ -219,48 +350,39 @@
             body: JSON.stringify({
               model,
               messages,
-              temperature: 0.4,
+              temperature: 0.35,
+              max_tokens: 240,
               stream: false
             })
           }), 25000);
-          if (r.status === 429 || r.status >= 500) {
-            setThinking('AL Muslim Ai is thinking…');
-            continue;
-          }
+          if (r.status === 429 || r.status >= 500) continue;
           if (!r.ok) continue;
           const d = await r.json();
           const msg = d?.choices?.[0]?.message;
           const txt = (msg?.content || '').trim();
-          if (txt) {
-            const refs = Array.isArray(msg?.references) ? msg.references : [];
-            return { text: txt, via: `AL Muslim Ai · ${model}`, refs };
-          }
-        } catch {
-          setThinking('AL Muslim Ai is thinking…');
-        }
+          if (txt) return { text: txt, via: `AL Muslim Ai · ${model}` };
+        } catch {}
       }
-      if (attempt === 0) {
-        setThinking('AL Muslim Ai is thinking…');
-        await wait(2000);
-      }
+      if (attempt === 0) await wait(2000);
     }
     return null;
   };
 
   const typeText = (el, text, onDone) => {
     const chat = document.getElementById('aiChat');
-    const words = text.split(/(\s+)/);
+    const tokens = text.split(/(\s+)/).filter(Boolean);
+    const wordSteps = Math.max(1, tokens.length);
+    // Fast, crisp iOS 27 typing reveal (~2.2s)
+    const stepMs = Math.min(34, Math.max(10, Math.round(2200 / wordSteps)));
     let idx = 0;
     let built = '';
     el.classList.add('ai-typing');
     const step = () => {
-      const chunk = words.slice(idx, idx + 3).join('');
-      idx += 3;
-      built += chunk;
+      built += tokens[idx++];
       el.innerHTML = formatMd(built);
       if (chat) chat.scrollTop = chat.scrollHeight;
-      if (idx < words.length) {
-        setTimeout(step, 20);
+      if (idx < tokens.length) {
+        setTimeout(step, stepMs);
       } else {
         el.classList.remove('ai-typing');
         onDone?.();
@@ -269,46 +391,108 @@
     step();
   };
 
-  const isGreeting = (q) => /^(hi|hello|hey|salam|salaam|assalamu\s*alaikum|as-salamu\s*alaykum|aoa|yo)\b[!.?\s]*$/i.test(q.trim());
-
   const CC_GLYPHS = ['·', '✢', '✳', '✶', '✻', '✽', '✻', '✶', '✳', '✢'];
+  const STAGES = [
+    { at: 0,    label: 'Understanding question & language…' },
+    { at: 450,  label: 'Searching Quran verses…' },
+    { at: 900,  label: 'Collecting Sahih Hadith & scholarly evidence…' }
+  ];
 
-  const ask = async (rawQ) => {
+  let busy = false;
+  const localGreetingReply = (q) => {
+    const low = q.trim().toLowerCase();
+    if (/^(hi|hello|hey|yo)[!.?\s]*$/.test(low)) return 'Assalamu Alaikum! How can I help you today?';
+    if (/^(salam|salaam|assalamu\s*alaikum|as-salamu\s*alaykum|aoa)[!.?\s]*$/.test(low)) return 'Wa Alaikum Assalam wa Rahmatullahi wa Barakatuh! How can I help you today?';
+    return null;
+  };
+
+  const ask = async (rawQ, fromVoice = false) => {
     const q = (rawQ || '').trim();
-    if (!q) return;
+    if (!q || busy) return;
+    busy = true;
+    stopSpeak();
+    const box = document.querySelector('.ai-box');
+    const sendBtn = document.getElementById('aiSendBtn');
+    if (box) box.classList.add('siri-active');
+    if (sendBtn) sendBtn.disabled = true;
+
     appendMsg(`<p>${esc(q)}</p>`, 'user');
 
+    const localGreet = localGreetingReply(q);
+    if (localGreet) {
+      const bubble = appendMsg(`<p class="ai-ans-body ai-type-target"></p>`, 'bot');
+      const target = bubble?.querySelector('.ai-type-target');
+      typeText(target, localGreet, () => {
+        busy = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (box) box.classList.remove('siri-active');
+        if (voiceOn || fromVoice) speakText(localGreet, 'en-US');
+      });
+      return;
+    }
+
     const loader = appendMsg(
-      `<div class="cc-think"><span class="cc-spin" aria-hidden="true">✳</span><span class="cc-shimmer">Thinking…</span><span class="cc-sec">(0.0s)</span></div>`,
+      `<div class="cc-think-wrap">
+        <div class="cc-think"><span class="cc-spin" aria-hidden="true">✳</span><span class="cc-shimmer">Thinking…</span><span class="cc-sec">(0.0s)</span></div>
+        <div class="cc-stage">${STAGES[0].label}</div>
+      </div>`,
       'bot'
     );
     const spinEl = loader?.querySelector('.cc-spin');
     const secEl = loader?.querySelector('.cc-sec');
+    const stageEl = loader?.querySelector('.cc-stage');
     const t0 = performance.now();
     let gIdx = 0;
     const spinTimer = setInterval(() => {
+      const elapsed = performance.now() - t0;
       gIdx = (gIdx + 1) % CC_GLYPHS.length;
       if (spinEl) spinEl.textContent = CC_GLYPHS[gIdx];
-      if (secEl) secEl.textContent = `(${((performance.now() - t0) / 1000).toFixed(1)}s)`;
+      if (secEl) secEl.textContent = `(${(elapsed / 1000).toFixed(1)}s)`;
+      if (stageEl) {
+        let cur = STAGES[0].label;
+        for (const st of STAGES) if (elapsed >= st.at) cur = st.label;
+        if (stageEl.textContent !== cur) stageEl.textContent = cur;
+      }
     }, 110);
 
-    const setThinking = (msg) => {
-      const lbl = loader?.querySelector('.cc-shimmer');
-      if (lbl && msg) lbl.textContent = msg;
-    };
-
-    const aiRes = await callFanarAI(q, setThinking);
+    // Fetch Fanar in parallel with a fast 1.4s iOS 27 thinking animation
+    const [aiRes] = await Promise.all([
+      callFanarAI(q),
+      wait(1400)
+    ]);
     clearInterval(spinTimer);
+
     const mainText = aiRes?.text || 'AL Muslim Ai is currently busy. Please try again in a moment.';
+    const lang = detectLang(q);
 
     history.push({ role: 'user', content: q });
     history.push({ role: 'assistant', content: mainText });
-    if (history.length > 12) history.splice(0, history.length - 12);
+    if (history.length > 40) history.splice(0, history.length - 40);
+    saveHistory();
 
     if (loader) {
-      loader.innerHTML = `<p class="ai-ans-body ai-type-target"></p>`;
+      loader.innerHTML = `<p class="ai-ans-body ai-type-target"></p><div class="ai-msg-acts" hidden><button type="button" class="ai-spk-btn" aria-label="Listen">${SPK_ICO}<span>Listen</span></button></div>`;
       const target = loader.querySelector('.ai-type-target');
-      typeText(target, mainText);
+      const acts = loader.querySelector('.ai-msg-acts');
+      const spkBtn = loader.querySelector('.ai-spk-btn');
+      spkBtn?.addEventListener('click', () => {
+        if (speaking && activeSpkBtn === spkBtn) stopSpeak();
+        else speakText(mainText, lang, spkBtn);
+      });
+      typeText(target, mainText, () => {
+        if (acts) acts.hidden = false;
+        busy = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (box) box.classList.remove('siri-active');
+        window.amHostAI?.(true, history);
+        if (voiceOn || fromVoice) speakText(mainText, lang, spkBtn);
+        const chat = document.getElementById('aiChat');
+        if (chat) chat.scrollTop = chat.scrollHeight;
+      });
+    } else {
+      busy = false;
+      if (sendBtn) sendBtn.disabled = false;
+      if (box) box.classList.remove('siri-active');
     }
   };
 
@@ -322,17 +506,17 @@
     }
     const inp = document.getElementById('aiInput');
     const sendBtn = document.getElementById('aiSendBtn');
-    const sendNow = () => {
+    const sendNow = (fromVoice = false) => {
       const val = inp?.value || '';
       if (!val.trim()) return;
       if (inp) inp.value = '';
-      ask(val);
+      ask(val, fromVoice);
     };
-    sendBtn?.addEventListener('click', sendNow);
+    sendBtn?.addEventListener('click', () => sendNow(false));
     inp?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        sendNow();
+        sendNow(false);
       }
     });
 
@@ -342,15 +526,68 @@
     aboutToggle?.addEventListener('click', () => {
       if (aboutPanel) aboutPanel.hidden = !aboutPanel.hidden;
     });
+
+    // Auto-speak voice toggle
+    const voiceBtn = document.getElementById('aiVoiceBtn');
+    voiceBtn?.addEventListener('click', () => {
+      voiceOn = !voiceOn;
+      if (!voiceOn) stopSpeak();
+      voiceBtn.classList.toggle('on', voiceOn);
+      voiceBtn.setAttribute('aria-pressed', String(voiceOn));
+      voiceBtn.textContent = voiceOn ? '🔊 Voice On' : '🔇 Voice';
+    });
+
+    document.getElementById('aiClose')?.addEventListener('click', stopSpeak);
   };
 
-  window.amOpenAI = () => {
+  let lastSyncSig = '';
+  window.amOpenAI = (fromSync = false) => {
+    renderSavedHistory();
     const m = document.getElementById('aiModal');
     if (m) {
       m.hidden = false;
-      loadMiniHadiths();
-      setTimeout(() => document.getElementById('aiInput')?.focus(), 80);
+      if (!fromSync) {
+        window.amHostAI?.(true, history);
+        setTimeout(() => document.getElementById('aiInput')?.focus(), 80);
+      }
     }
+  };
+  window.amCloseAI = (fromSync = false) => {
+    stopSpeak();
+    const m = document.getElementById('aiModal');
+    if (m) m.hidden = true;
+    if (!fromSync) window.amHostAI?.(false, history);
+  };
+  let lastSayN = 0;
+  window.amSyncAI = (st) => {
+    if (!st) return;
+    const m = document.getElementById('aiModal');
+    if (m) m.hidden = !st.open;
+    if (!st.open) { stopSpeak(true); return; }
+    if (st.say && st.say.n && st.say.n > lastSayN) {
+      lastSayN = st.say.n;
+      if (st.say.stop) stopSpeak(true);
+      else if (st.say.text && (Date.now() - st.say.n) < 8000) speakText(st.say.text, st.say.lang || detectLang(st.say.text), null, true);
+    }
+    const msgs = Array.isArray(st.msgs) ? st.msgs : [];
+    const sig = JSON.stringify(msgs);
+    if (sig === lastSyncSig) return;
+    lastSyncSig = sig;
+    const chat = document.getElementById('aiChat');
+    if (!chat || !msgs.length) return;
+    chat.innerHTML = '';
+    msgs.forEach((item) => {
+      if (item.role === 'user') {
+        appendMsg(`<p>${esc(item.content)}</p>`, 'user');
+      } else {
+        const b = appendMsg(`<p class="ai-ans-body">${formatMd(item.content)}</p><div class="ai-msg-acts"><button type="button" class="ai-spk-btn" aria-label="Listen">${SPK_ICO}<span>Listen</span></button></div>`, 'bot');
+        const btn = b?.querySelector('.ai-spk-btn');
+        btn?.addEventListener('click', () => {
+          if (speaking && activeSpkBtn === btn) stopSpeak();
+          else speakText(item.content, detectLang(item.content), btn);
+        });
+      }
+    });
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
