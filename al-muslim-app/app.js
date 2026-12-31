@@ -1722,7 +1722,7 @@
       return;
     }
     const top = 66;
-    const inSession = document.body.classList.contains('insession');
+    const inSession = document.body.classList.contains('insession') || document.body.classList.contains('in-session');
     const on = inSession || r.bottom <= top + 56;
     if (on !== wasStuck) {
       if (on) groupSlotEl.style.height = `${Math.max(r.height, 74)}px`; // keep its place: no jump

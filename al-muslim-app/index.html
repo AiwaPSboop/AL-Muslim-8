@@ -19,11 +19,11 @@
   <link rel="dns-prefetch" href="https://api.aladhan.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=182">
+  <link rel="stylesheet" href="style.css?v=183">
   <script src="themes.js?v=154" defer></script>
   <script src="messages.js?v=140" defer></script>
   <script src="words.js?v=124" defer></script>
-  <script src="app.js?v=180" defer></script>
+  <script src="app.js?v=183" defer></script>
   <script src="hadith.js?v=158" defer></script>
   <script src="ai.js?v=171" defer></script>
   <script src="player.js?v=84" defer></script>
@@ -1307,7 +1307,8 @@
       window.addEventListener('scroll', () => {
         const y = window.scrollY;
         const delta = y - lastScrollY;
-        if (y <= 24 || delta < -6) {
+        const keepStatic = document.body.classList.contains('in-session') || document.body.classList.contains('insession') || document.body.classList.contains('stuck');
+        if (keepStatic || y <= 24 || delta < -6) {
           document.body.classList.remove('header-hidden', 'dock-hidden');
         } else if (delta > 6 && y > 48 && !document.body.classList.contains('side-open')) {
           document.body.classList.add('header-hidden', 'dock-hidden');
@@ -1354,12 +1355,12 @@
             const dist = Math.abs(cursor - center);
             const sigma = 64;
             const boost = Math.exp(-(dist * dist) / (2 * sigma * sigma));
-            const scale = 1 + boost * 0.45;
             if (vertical) {
-              const push = boost * 8;
-              ico.style.transform = `translateX(${push.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+              const scale = 1 + boost * 0.14;
+              ico.style.transform = `scale(${scale.toFixed(3)})`;
             } else {
-              const lift = -boost * 9;
+              const scale = 1 + boost * 0.35;
+              const lift = -boost * 8;
               ico.style.transform = `translateY(${lift.toFixed(1)}px) scale(${scale.toFixed(3)})`;
             }
           });
@@ -1369,7 +1370,7 @@
         // Reveal hidden dock smoothly when cursor approaches left edge on PC (or bottom edge on narrow screens)
         window.addEventListener('mousemove', (e) => {
           if (!document.body.classList.contains('dock-hidden')) return;
-          const nearEdge = window.innerWidth >= 900 ? e.clientX <= 48 : e.clientY >= window.innerHeight - 44;
+          const nearEdge = window.innerWidth >= 900 ? e.clientX >= window.innerWidth - 48 : e.clientY >= window.innerHeight - 44;
           if (nearEdge) document.body.classList.remove('dock-hidden');
         }, { passive: true });
       }
