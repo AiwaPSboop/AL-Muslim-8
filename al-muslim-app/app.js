@@ -1486,9 +1486,13 @@
     document.body.classList.toggle('insession', !!s);
     if (typeof scheduleDock === 'function') scheduleDock();
     // Next participant sees Start Reciting; Host always sees Move Turn & End Session (top and scrolled)
+    const showGuestReacts = !!s && !owner && reader() !== myId() && joined;
     $('#qBegin').hidden = !isMyTurnToStart;
     $('#qNext').hidden = !hostInSession;
     $('#qEnd').hidden = !hostInSession;
+    if ($('#qReactGood')) $('#qReactGood').hidden = !showGuestReacts;
+    if ($('#qReactAgain')) $('#qReactAgain').hidden = !showGuestReacts;
+    if ($('#qReactDua')) $('#qReactDua').hidden = !showGuestReacts;
     $('#qTotal').hidden = !s;
     $('#qSurah').disabled = $('#qFind').disabled = !canSteer();
     const canRec = canPlayRecitation();
@@ -1814,6 +1818,8 @@
         byId.set(id, li);
       }
       const ord = String(i); if (li.style.order !== ord) li.style.order = ord;
+      const posTxt = `#${i + 1}`;
+      if (li.dataset.pos !== posTxt) li.dataset.pos = posTxt;
       const isTurn = !!Q.s && id === reader();
       li.classList.toggle('now', isTurn);
       li.classList.toggle('is-active', isTurn && Q.s.running);
@@ -1895,6 +1901,9 @@
     renderQuran();
   };
   $('#qNext').onclick = () => { if (Q.s && isOwner()) act('next', { n: Q.s.n }); };
+  $('#qReactGood') && ($('#qReactGood').onclick = () => act('react', { r: 'good' }));
+  $('#qReactAgain') && ($('#qReactAgain').onclick = () => act('react', { r: 'again' }));
+  $('#qReactDua') && ($('#qReactDua').onclick = () => act('react', { r: 'dua' }));
   $('#qSurah').onchange = (e) => { window.amExitHome?.('solo'); selectSurah(Number(e.target.value)); };
   /* Reading settings: saved on this device */
   const pref = { lang: 'ar', theme: 'cream', size: 100 };
