@@ -19,7 +19,7 @@
   <link rel="dns-prefetch" href="https://api.aladhan.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=181">
+  <link rel="stylesheet" href="style.css?v=182">
   <script src="themes.js?v=154" defer></script>
   <script src="messages.js?v=140" defer></script>
   <script src="words.js?v=124" defer></script>
@@ -252,7 +252,7 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h11"/></svg>
         </button>
         <div id="barMenuOpts" class="bar-menu-opts" hidden>
-          <button type="button" class="bmo-btn" id="bmoHome">Home</button>
+          <button type="button" class="bmo-btn bmo-surah" id="bmoSurah">Surah ▾</button>
           <button type="button" class="bmo-btn bmo-prayer" id="bmoPrayer"><span class="nav-dot" aria-hidden="true"></span><span id="bmoPName">—</span><b id="bmoPLeft">--:--:--</b></button>
           <span class="bmo-pill" id="bmoHost" hidden>Host · Live</span>
           <button type="button" class="bmo-btn bmo-rules" id="bmoRules">Rules</button>
@@ -1693,7 +1693,7 @@
       });
       mirrorBar();
 
-      document.getElementById('bmoHome')?.addEventListener('click', () => document.getElementById('homeBtn')?.click());
+      document.getElementById('bmoSurah')?.addEventListener('click', () => document.getElementById('surahPopBtn')?.click());
       document.getElementById('bmoPrayer')?.addEventListener('click', () => document.getElementById('prayerOpen')?.click());
       document.getElementById('bmoRules')?.addEventListener('click', () => document.getElementById('rulesTopBtn')?.click());
 

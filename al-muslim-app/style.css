@@ -3906,3 +3906,33 @@ body.stuck #group #qQueue{
   box-sizing:border-box !important;
   overflow:hidden !important;
 }
+
+
+/* v182: Swap vertical dock to RIGHT, zoom/jump to LEFT, hide .reader-head in Group Quran, Surah button style */
+@media(min-width:900px){
+  #appTabBar{
+    left:auto !important;
+    right:10px !important;
+  }
+  #jump{
+    left:16px !important;
+    right:auto !important;
+  }
+  .zoom-pill{
+    left:16px !important;
+    right:auto !important;
+  }
+  body.header-hidden .zoom-pill,
+  body.header-hidden #jump{
+    transform:translateX(calc(-100% - 24px)) !important;
+  }
+}
+body.in-session #quran .reader-head,
+body.stuck #quran .reader-head{
+  display:none !important;
+}
+.bmo-surah{
+  background:rgba(212,166,74,.14) !important;
+  border-color:rgba(212,166,74,.48) !important;
+  color:#f9e6b2 !important;
+}
