@@ -247,13 +247,13 @@
   const savedSettings = store.get('nt:settings', {});
   const autoTz = !savedSettings.manualLoc ? detectByTimezone() : null;
   const S = Object.assign(
-    { lang:'en', country:'PK', cityId:'Islamabad', method:1, school:1, alerts:false, alertsSince:0, alertVol:0.05, prayerVol:0.10, volVer:2, custom:null, manualLoc:false },
+    { lang:'en', country:'PK', cityId:'Islamabad', method:1, school:1, alerts:false, alertsSince:0, alertVol:0, prayerVol:0.10, volVer:3, custom:null, manualLoc:false },
     savedSettings,
     autoTz ? { country: autoTz.country, cityId: autoTz.cityId, method: autoTz.method, school: autoTz.school, custom: null } : {}
   );
   S.lang = 'en'; // English only
-  if (S.volVer !== 2) { S.alertVol = 0.05; S.prayerVol = 0.10; S.volVer = 2; }
-  if (typeof S.alertVol !== 'number' || Number.isNaN(S.alertVol)) S.alertVol = 0.05;
+  if (S.volVer !== 3) { S.alertVol = 0; S.prayerVol = S.prayerVol ?? 0.10; S.volVer = 3; }
+  if (typeof S.alertVol !== 'number' || Number.isNaN(S.alertVol)) S.alertVol = 0;
   if (typeof S.prayerVol !== 'number' || Number.isNaN(S.prayerVol)) S.prayerVol = 0.10;
   S.alertVol = Math.min(1, Math.max(0, S.alertVol));
   S.prayerVol = Math.min(1, Math.max(0, S.prayerVol));
@@ -1450,7 +1450,7 @@
   };
   function goTo(surah, ayah, pick = false) {
     if (!canSteer() || !Q.chapters[surah - 1] || ayah < 1 || ayah > Q.chapters[surah - 1].verses_count) return;
-    if (Q.s) act('go', { surah, ayah, pick }); else { Q.surah = surah; Q.ayah = ayah; Q.pick = pick; renderText(); }
+    if (Q.s) { act('go', { surah, ayah, pick }); document.body.classList.remove('header-hidden', 'dock-hidden'); if (typeof scheduleDock === 'function') scheduleDock(); } else { Q.surah = surah; Q.ayah = ayah; Q.pick = pick; renderText(); }
   }
   /* surah chosen from the list or search: show it without auto-playing audio */
   function selectSurah(n) {
@@ -1472,6 +1472,7 @@
     const owner = isOwner();
     const hostInSession = !!s && owner;
     const isMyTurnToStart = !!s && !s.running && reader() === myId();
+    if (!s || s.running) { const qa = $('#qAlert'); if (qa && !qa.hidden) qa.hidden = true; }
     $('#qStart').hidden = $('#qDur').hidden = !!s || !owner; // only the host starts
     $('#qStart').disabled = !guestReady();
     const mine = choice(myId());

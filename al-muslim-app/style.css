@@ -4151,3 +4151,58 @@ body.stuck #appTabBar{
     border-radius:5px !important;
   }
 }
+
+
+/* v185: Slightly larger right dock moved slightly lower + hide #quranAudioBar during Group Quran sessions */
+body.in-session #quranAudioBar,
+body.insession #quranAudioBar,
+body.stuck #quranAudioBar{
+  display:none !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+@media(min-width:900px){
+  #appTabBar{
+    top:84px !important;
+    width:54px !important;
+    padding:7px 4px !important;
+    gap:5px !important;
+    border-radius:18px !important;
+    max-height:calc(100vh - 96px) !important;
+  }
+  #appTabBar .tab-item{
+    width:46px !important;
+    max-width:46px !important;
+    padding:4px 2px !important;
+    gap:3px !important;
+    border-radius:12px !important;
+    font-size:9px !important;
+  }
+  #appTabBar .tab-ico-wrap{
+    width:26px !important;
+    height:26px !important;
+    border-radius:7px !important;
+  }
+  body:not(.on-home):not(.solo) .app{
+    padding-right:72px !important;
+  }
+}
+@media(max-height:440px) and (min-width:900px){
+  #appTabBar{
+    top:68px !important;
+    width:46px !important;
+    padding:4px 2px !important;
+    gap:2px !important;
+  }
+  #appTabBar .tab-item{
+    width:40px !important;
+    max-width:40px !important;
+    padding:2px 1px !important;
+    font-size:8px !important;
+  }
+  #appTabBar .tab-ico-wrap{
+    width:20px !important;
+    height:20px !important;
+    border-radius:5px !important;
+  }
+}
