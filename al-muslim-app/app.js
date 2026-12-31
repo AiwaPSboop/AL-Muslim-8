@@ -1078,7 +1078,7 @@
         lastHostView = d.v;
         Q.view = d.v;
         if (d.v === 'home') window.amGoHome?.(true);
-        else if (d.v === 'solo' || d.v === 'recite') window.amExitHome?.('solo', true);
+        else if ((d.v === 'solo' || d.v === 'recite') && !Q.s) window.amExitHome?.('solo', true);
         else if (d.v === 'group') window.amExitHome?.('group', true);
         else if (d.v === 'hadith') window.amExitHome?.('hadith', true);
       }
@@ -1456,6 +1456,11 @@
   function selectSurah(n) {
     if (!canSteer() || !Q.chapters[n - 1]) return;
     goTo(n, 1);
+    if (Q.s) {
+      document.body.classList.remove('solo', 'header-hidden', 'dock-hidden');
+      document.body.classList.add('in-session', 'insession', 'stuck');
+      if (typeof scheduleDock === 'function') scheduleDock();
+    }
   }
   const NEED_TWO = 'You need at least 2 people to start a session.';
   let needTimer = null;
@@ -1904,7 +1909,7 @@
   $('#qReactGood') && ($('#qReactGood').onclick = () => act('react', { r: 'good' }));
   $('#qReactAgain') && ($('#qReactAgain').onclick = () => act('react', { r: 'again' }));
   $('#qReactDua') && ($('#qReactDua').onclick = () => act('react', { r: 'dua' }));
-  $('#qSurah').onchange = (e) => { window.amExitHome?.('solo'); selectSurah(Number(e.target.value)); };
+  $('#qSurah').onchange = (e) => { if (!Q.s && document.body.classList.contains('on-home')) window.amExitHome?.('solo'); selectSurah(Number(e.target.value)); document.body.classList.remove('header-hidden', 'dock-hidden'); if (typeof scheduleDock === 'function') scheduleDock(); };
   /* Reading settings: saved on this device */
   const pref = { lang: 'ar', theme: 'cream', size: 100 };
   try { Object.assign(pref, JSON.parse(localStorage.getItem('am:read'))); } catch {}
@@ -1943,9 +1948,11 @@
       b.onclick = () => {
         $('#qFind').value = ''; $('#qHits').replaceChildren();
         document.body.classList.remove('side-open');
-        window.amExitHome?.('solo');
+        if (!Q.s && document.body.classList.contains('on-home')) window.amExitHome?.('solo');
         Q.shown = '-'; // scroll even if this Surah is already the selected one
         selectSurah(c.id);
+        document.body.classList.remove('header-hidden', 'dock-hidden');
+        if (typeof scheduleDock === 'function') scheduleDock();
       };
       li.append(b);
       return li;
