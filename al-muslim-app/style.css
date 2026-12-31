@@ -3720,3 +3720,155 @@ body.stuck.tb-open #group{
     width:calc(100vw - 16px) !important;
   }
 }
+
+
+/* v178: Slim top-attached static bar with ☰ menu button integrated on the left before avatars */
+#barMenuBtn{display:none}
+body.stuck #barMenuBtn{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:34px !important;height:34px !important;min-width:34px !important;
+  padding:0 !important;border-radius:50% !important;flex:none !important;
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(212,166,74,.45) !important;
+  color:#f7e2a8 !important;cursor:pointer !important;
+}
+body.stuck #barMenuBtn:hover{background:rgba(212,166,74,.18) !important}
+body.stuck #barMenuBtn:active{transform:scale(.93)}
+
+/* Hide the separate floating ☰ pill while compact static bar is docked (it lives inside the bar now!) */
+body.stuck:not(.tb-open) #topbar.tb-collapsed{
+  display:none !important;
+}
+
+/* Attach bar right to the very top with minimal compact height */
+body.stuck:not(.tb-open) #group{
+  top:0 !important;
+  left:50% !important;
+  transform:translateX(-50%) !important;
+  width:min(1060px,calc(100vw - 8px)) !important;
+  border-radius:0 0 18px 18px !important;
+  border-top:0 !important;
+  padding:3px 10px !important;
+  min-height:0 !important;
+}
+body.stuck.tb-open #group{
+  top:52px !important;
+  left:50% !important;
+  transform:translateX(-50%) !important;
+  width:min(1060px,calc(100vw - 8px)) !important;
+  border-radius:16px !important;
+  padding:3px 10px !important;
+}
+body.stuck #group .q-wrap{
+  gap:6px !important;
+  align-items:center !important;
+}
+body.stuck #group #qQueue{
+  padding:4px 6px 3px 4px !important;
+  gap:6px !important;
+}
+body.stuck #group #qQueue li{
+  min-height:0 !important;
+  padding:2px 6px !important;
+  gap:5px !important;
+}
+body.stuck #group #qQueue li.is-active{
+  padding-right:10px !important;
+}
+body.stuck #group #qQueue li::after{
+  top:-3px;right:-3px;
+  min-width:16px;height:16px;font-size:9.5px;line-height:16px;padding:0 3px;
+}
+body.stuck #group .lobby-actions > *{
+  min-height:28px !important;
+  padding:4px 10px !important;
+  font-size:11px !important;
+}
+@media(max-width:640px){
+  body.stuck:not(.tb-open) #group{
+    top:0 !important;
+    left:50% !important;
+    width:100vw !important;
+    border-radius:0 0 14px 14px !important;
+    padding:3px 6px !important;
+  }
+  body.stuck.tb-open #group{
+    top:50px !important;
+    left:50% !important;
+    width:calc(100vw - 8px) !important;
+    padding:3px 6px !important;
+  }
+  body.stuck #group .q-wrap{
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    gap:4px !important;
+  }
+  body.stuck #group #qQueue{
+    flex:1 1 calc(100% - 42px) !important;
+    padding:3px 4px !important;
+  }
+  body.stuck #group .lobby-actions{
+    width:100% !important;
+    justify-content:center !important;
+    padding-bottom:2px !important;
+  }
+}
+
+
+/* v179: Expand menu options inline right next to ☰ inside the bar; avatars smoothly adjust */
+#barMenuBtn.is-open{
+  background:rgba(212,166,74,.25) !important;
+  border-color:var(--brass) !important;
+}
+.bar-menu-opts{display:none}
+body.stuck .bar-menu-opts:not([hidden]){
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:5px !important;
+  flex:0 0 auto !important;
+  padding:2px 4px !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.05) !important;
+  border:1px solid rgba(212,166,74,.32) !important;
+  animation:barOptsIn .18s ease-out !important;
+}
+@keyframes barOptsIn{
+  from{opacity:0;transform:translateX(-6px) scale(.96)}
+  to{opacity:1;transform:translateX(0) scale(1)}
+}
+.bmo-btn{
+  cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;
+  height:28px;padding:0 9px;border-radius:999px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);
+  color:#efe6d0;font-size:11px;font-weight:600;white-space:nowrap;
+}
+.bmo-btn:hover{background:rgba(212,166,74,.18);border-color:rgba(212,166,74,.5)}
+.bmo-prayer{border-color:rgba(212,166,74,.45)}
+.bmo-prayer b{color:#fff;font-variant-numeric:tabular-nums}
+.bmo-prayer #bmoPName{color:var(--brass);font-weight:700}
+.bmo-rules{
+  background:linear-gradient(180deg,rgba(237,208,122,.22),rgba(226,184,87,.12));
+  border-color:rgba(226,184,87,.45);color:#f9e6b2;
+}
+.bmo-pill{
+  display:inline-flex;align-items:center;height:28px;padding:0 9px;border-radius:999px;
+  background:rgba(226,184,87,.16);border:1px solid rgba(226,184,87,.42);
+  color:#f9e6b2;font-size:11px;font-weight:700;white-space:nowrap;
+}
+.bmo-pill[hidden]{display:none !important}
+body.stuck #group #qQueue{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  transition:all .18s ease !important;
+}
+@media(max-width:640px){
+  body.stuck .bar-menu-opts:not([hidden]){
+    max-width:calc(100% - 42px) !important;
+    overflow-x:auto !important;
+  }
+}

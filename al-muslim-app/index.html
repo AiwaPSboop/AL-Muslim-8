@@ -19,11 +19,11 @@
   <link rel="dns-prefetch" href="https://api.aladhan.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=177">
+  <link rel="stylesheet" href="style.css?v=179">
   <script src="themes.js?v=154" defer></script>
   <script src="messages.js?v=140" defer></script>
   <script src="words.js?v=124" defer></script>
-  <script src="app.js?v=177" defer></script>
+  <script src="app.js?v=179" defer></script>
   <script src="hadith.js?v=158" defer></script>
   <script src="ai.js?v=171" defer></script>
   <script src="player.js?v=84" defer></script>
@@ -253,6 +253,15 @@
 
     <div id="groupSlot"><details id="group" open><summary><img src="quran-icon.png" alt="" width="20" height="20" onerror="this.style.display='none'">Group Quran Lobby</summary>
       <div class="q-wrap">
+        <button id="barMenuBtn" type="button" aria-expanded="false" aria-label="Toggle menu options" title="Menu">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h11"/></svg>
+        </button>
+        <div id="barMenuOpts" class="bar-menu-opts" hidden>
+          <button type="button" class="bmo-btn" id="bmoHome">Home</button>
+          <button type="button" class="bmo-btn bmo-prayer" id="bmoPrayer"><span class="nav-dot" aria-hidden="true"></span><span id="bmoPName">—</span><b id="bmoPLeft">--:--:--</b></button>
+          <span class="bmo-pill" id="bmoHost" hidden>Host · Live</span>
+          <button type="button" class="bmo-btn bmo-rules" id="bmoRules">Rules</button>
+        </div>
         <p id="qInfo" role="status"></p>
         <ol id="qQueue"></ol>
         <p id="qTotal"></p>
@@ -1509,7 +1518,13 @@
           const enName = parts[0] || o.textContent;
           const arName = parts.slice(1).join(' · ');
           btn.innerHTML = `<span class="sp-num">${o.value}</span><span class="sp-name">${enName}</span>${arName ? `<span class="sp-ar" dir="rtl">${arName}</span>` : ''}`;
-          btn.addEventListener('click', () => {
+          document.getElementById('barMenuBtn')?.addEventListener('click', () => {
+        const open = tb.classList.toggle('tb-open');
+        tb.classList.toggle('tb-collapsed', !open);
+        document.body.classList.toggle('tb-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+      });
+      btn.addEventListener('click', () => {
             qSurahSel.value = o.value;
             qSurahSel.dispatchEvent(new Event('change', { bubbles: true }));
             closeSurahModal(true);
@@ -1663,8 +1678,45 @@
     (function () {
       const tb = document.getElementById('topbar');
       const btn = document.getElementById('tbToggle');
-      if (!tb || !btn) return;
-      btn.addEventListener('click', () => {
+      const barBtn = document.getElementById('barMenuBtn');
+      const opts = document.getElementById('barMenuOpts');
+      const mirrorBar = () => {
+        const pn = document.getElementById('navName')?.textContent || '—';
+        const pl = document.getElementById('navLeft')?.textContent || '--:--:--';
+        const bpn = document.getElementById('bmoPName');
+        const bpl = document.getElementById('bmoPLeft');
+        if (bpn && bpn.textContent !== pn) bpn.textContent = pn;
+        if (bpl && bpl.textContent !== pl) bpl.textContent = pl;
+        const hp = document.getElementById('hostSyncPill');
+        const bh = document.getElementById('bmoHost');
+        if (hp && bh) {
+          bh.hidden = hp.hidden;
+          if (!hp.hidden && hp.textContent) bh.textContent = hp.textContent;
+        }
+      };
+      const obs = new MutationObserver(mirrorBar);
+      ['navName', 'navLeft', 'hostSyncPill'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, { childList: true, characterData: true, subtree: true, attributes: true });
+      });
+      mirrorBar();
+
+      document.getElementById('bmoHome')?.addEventListener('click', () => document.getElementById('homeBtn')?.click());
+      document.getElementById('bmoPrayer')?.addEventListener('click', () => document.getElementById('prayerOpen')?.click());
+      document.getElementById('bmoRules')?.addEventListener('click', () => document.getElementById('rulesTopBtn')?.click());
+
+      barBtn?.addEventListener('click', () => {
+        if (!opts) return;
+        const show = opts.hidden;
+        opts.hidden = !show;
+        barBtn.setAttribute('aria-expanded', String(show));
+        barBtn.classList.toggle('is-open', show);
+        document.body.classList.toggle('bar-opts-open', show);
+        mirrorBar();
+      });
+
+      btn?.addEventListener('click', () => {
+        if (!tb) return;
         const open = tb.classList.toggle('tb-open');
         tb.classList.toggle('tb-collapsed', !open);
         document.body.classList.toggle('tb-open', open);
