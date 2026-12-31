@@ -1435,13 +1435,7 @@
       if (Q.shown !== key) return;
       const [sNum, aNum] = key.split(':').map(Number);
       if (aNum === 1) {
-        const banner = page.querySelector(`.sura[data-s="${sNum}"]`) || $(`#qText .sura[data-s="${sNum}"]`);
-        if (banner && !isTypingOrKeyboard()) {
-          const y = Math.max(0, banner.getBoundingClientRect().top + window.scrollY - 64);
-          window.scrollTo({ top: y, behavior: 'auto' });
-        } else if (!isTypingOrKeyboard()) {
-          scrollToSurahHeading(sNum);
-        }
+        if (!isTypingOrKeyboard()) scrollToSurahHeading(sNum);
       } else {
         const at = page.querySelector(`[data-k="${key}"]`) || page, r = at.getBoundingClientRect();
         if ((r.top < 90 || r.bottom > innerHeight - 20) && !isTypingOrKeyboard()) scrollSelfTo(at, 0.4, false);
@@ -1465,28 +1459,38 @@
   }
   /* surah chosen from the list or search: show it without auto-playing audio */
   let scrollSeq = 0;
-  function scrollToSurahHeading(n) {
+  function cancelSurahLock() { scrollSeq++; }
+  window.addEventListener('wheel', cancelSurahLock, { passive: true });
+  window.addEventListener('touchstart', cancelSurahLock, { passive: true });
+  window.addEventListener('pointerdown', (e) => { if (!e.target?.closest?.('#surahModal,#bmoSurah,#surahPopBtn')) cancelSurahLock(); }, { passive: true });
+
+  async function scrollToSurahHeading(n) {
     const seq = ++scrollSeq;
     const surahId = Number(n);
-    const attempt = (tries) => {
+    try {
+      await loadChapters();
+      ensurePages();
+      const ch = Q.chapters[surahId - 1];
+      if (!ch || seq !== scrollSeq) return;
+      const startPageNum = ch.pages?.[0] || await pageForVerse(`${surahId}:1`);
       if (seq !== scrollSeq) return;
-      const target = $(`#qText .sura[data-s="${surahId}"]`);
-      if (target) {
-        const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 64);
-        window.scrollTo({ top: y, behavior: 'auto' });
-        return;
-      }
-      if (tries > 0) {
-        setTimeout(() => attempt(tries - 1), 120);
-        return;
-      }
-      const ayah1 = $(`#qText [data-k="${surahId}:1"]`);
-      if (ayah1) {
-        const y = Math.max(0, ayah1.getBoundingClientRect().top + window.scrollY - 120);
-        window.scrollTo({ top: y, behavior: 'auto' });
-      }
-    };
-    setTimeout(() => attempt(25), 80);
+      const pg = pageBox(startPageNum);
+      if (!pg) return;
+      await fillPage(pg);
+      if (seq !== scrollSeq) return;
+
+      const snapToBanner = () => {
+        if (seq !== scrollSeq) return;
+        const banner = pg.querySelector(`.sura[data-s="${surahId}"]`) || $(`#qText .sura[data-s="${surahId}"]`) || pg.querySelector(`[data-k="${surahId}:1"]`) || pg;
+        const y = Math.max(0, banner.getBoundingClientRect().top + window.scrollY - 64);
+        window.scrollTo({ top: y, behavior: 'instant' });
+      };
+
+      snapToBanner();
+      // Re-snap twice after nearby pages finish expanding so layout shifts never push the user onto the wrong Surah
+      setTimeout(snapToBanner, 220);
+      setTimeout(snapToBanner, 550);
+    } catch {}
   }
   window.amScrollToSurahHeading = scrollToSurahHeading;
   function selectSurah(n) {

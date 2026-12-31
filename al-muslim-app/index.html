@@ -19,11 +19,11 @@
   <link rel="dns-prefetch" href="https://api.aladhan.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=190">
+  <link rel="stylesheet" href="style.css?v=191">
   <script src="themes.js?v=154" defer></script>
   <script src="messages.js?v=140" defer></script>
   <script src="words.js?v=124" defer></script>
-  <script src="app.js?v=190" defer></script>
+  <script src="app.js?v=191" defer></script>
   <script src="hadith.js?v=158" defer></script>
   <script src="ai.js?v=171" defer></script>
   <script src="player.js?v=84" defer></script>
@@ -1521,12 +1521,6 @@
           const enName = parts[0] || o.textContent;
           const arName = parts.slice(1).join(' · ');
           btn.innerHTML = `<span class="sp-num">${o.value}</span><span class="sp-name">${enName}</span>${arName ? `<span class="sp-ar" dir="rtl">${arName}</span>` : ''}`;
-          document.getElementById('barMenuBtn')?.addEventListener('click', () => {
-        const open = tb.classList.toggle('tb-open');
-        tb.classList.toggle('tb-collapsed', !open);
-        document.body.classList.toggle('tb-open', open);
-        btn.setAttribute('aria-expanded', String(open));
-      });
       btn.addEventListener('click', () => {
             qSurahSel.value = o.value;
             qSurahSel.dispatchEvent(new Event('change', { bubbles: true }));
