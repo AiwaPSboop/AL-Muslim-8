@@ -1452,11 +1452,10 @@
     if (!canSteer() || !Q.chapters[surah - 1] || ayah < 1 || ayah > Q.chapters[surah - 1].verses_count) return;
     if (Q.s) act('go', { surah, ayah, pick }); else { Q.surah = surah; Q.ayah = ayah; Q.pick = pick; renderText(); }
   }
-  /* surah chosen from the list or search: show it and recite it */
+  /* surah chosen from the list or search: show it without auto-playing audio */
   function selectSurah(n) {
     if (!canSteer() || !Q.chapters[n - 1]) return;
     goTo(n, 1);
-    window.amPlaySurah?.(n);
   }
   const NEED_TWO = 'You need at least 2 people to start a session.';
   let needTimer = null;

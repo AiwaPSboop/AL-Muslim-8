@@ -19,21 +19,16 @@
   <link rel="dns-prefetch" href="https://api.aladhan.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=179">
+  <link rel="stylesheet" href="style.css?v=180">
   <script src="themes.js?v=154" defer></script>
   <script src="messages.js?v=140" defer></script>
   <script src="words.js?v=124" defer></script>
-  <script src="app.js?v=179" defer></script>
+  <script src="app.js?v=180" defer></script>
   <script src="hadith.js?v=158" defer></script>
   <script src="ai.js?v=171" defer></script>
   <script src="player.js?v=84" defer></script>
 </head>
 <body class="on-home ios-locked">
-  <button id="iosBackBtn" type="button" aria-label="Back to Home" hidden>
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-    <span>Back</span>
-  </button>
-
   <header id="topbar" class="tb-collapsed" dir="ltr">
     <button id="tbToggle" type="button" aria-expanded="false" aria-label="Show top menu" title="Menu">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -845,7 +840,6 @@
       window.amGoHome = goHome;
       window.amExitHome = exitHome;
 
-      document.getElementById('iosBackBtn')?.addEventListener('click', goHome);
       document.getElementById('homeBtn')?.addEventListener('click', goHome);
       document.getElementById('backHomeBtn')?.addEventListener('click', goHome);
       document.getElementById('sideHome')?.addEventListener('click', goHome);
@@ -1201,8 +1195,6 @@
         const onHome = document.body.classList.contains('on-home');
         const onHadith = document.body.classList.contains('on-hadith');
         const soloOn = document.body.classList.contains('solo');
-        const backBtn = document.getElementById('iosBackBtn');
-        if (backBtn) backBtn.hidden = onHome;
         if (guideOpen) setActive('rules');
         else if (prayerOpen) setActive('prayer');
         else if (alarmOpen) setActive('adhan');
