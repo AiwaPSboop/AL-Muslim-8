@@ -19,11 +19,11 @@
   <link rel="dns-prefetch" href="https://api.aladhan.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="style.css?v=188">
+  <link rel="stylesheet" href="style.css?v=189">
   <script src="themes.js?v=154" defer></script>
   <script src="messages.js?v=140" defer></script>
   <script src="words.js?v=124" defer></script>
-  <script src="app.js?v=188" defer></script>
+  <script src="app.js?v=189" defer></script>
   <script src="hadith.js?v=158" defer></script>
   <script src="ai.js?v=171" defer></script>
   <script src="player.js?v=84" defer></script>
@@ -476,7 +476,7 @@
     <div id="fxPop" role="status" aria-live="polite" hidden><div id="fxContent"></div><button id="fxClose" type="button" aria-label="Close">×</button></div>
     <div id="quranZoom" class="zoom-pill" role="group" aria-label="Quran text zoom">
       <button id="zoomInBtn" type="button" aria-label="Zoom in Quran text" title="Zoom in">A+</button>
-      <span id="zoomVal" aria-live="polite">100%</span>
+      <span id="zoomVal" aria-live="polite">80%</span>
       <button id="zoomOutBtn" type="button" aria-label="Zoom out Quran text" title="Zoom out">A−</button>
     </div>
     <button id="jump" type="button" aria-label="Scroll to top or bottom"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -1459,7 +1459,7 @@
         const q = document.getElementById('quran');
         const zv = document.getElementById('zoomVal');
         if (!q || !zv) return;
-        const as = parseFloat(q.style.getPropertyValue('--as')) || 1;
+        const as = parseFloat(q.style.getPropertyValue('--as')) || 0.8;
         zv.textContent = `${Math.round(as * 100)}%`;
         const zIn = document.getElementById('zoomInBtn');
         const zOut = document.getElementById('zoomOutBtn');
@@ -1496,7 +1496,17 @@
         const q = filter.trim().toLowerCase();
         const qn = norm(filter);
         const curVal = qSurahSel.value;
-        const matches = opts.filter((o) => !q || o.textContent.toLowerCase().includes(q) || norm(o.textContent).includes(qn) || o.value === q);
+        let matches;
+        if (!q) {
+          matches = opts;
+        } else if (/^\d+$/.test(q)) {
+          matches = opts.filter((o) => o.value === String(Number(q)));
+        } else {
+          const enOf = (o) => norm(o.textContent.replace(/^\d+\.\s*/, '').split(/\s*[—·]\s*/)[0] || '');
+          const exact = opts.filter((o) => enOf(o) === qn);
+          const starts = opts.filter((o) => enOf(o).startsWith(qn) || enOf(o).startsWith('al' + qn) || enOf(o).startsWith('an' + qn) || enOf(o).startsWith('as' + qn) || enOf(o).startsWith('ar' + qn) || enOf(o).startsWith('at' + qn) || enOf(o).startsWith('az' + qn));
+          matches = exact.length ? exact : (starts.length ? starts : opts.filter((o) => o.textContent.toLowerCase().includes(q) || norm(o.textContent).includes(qn)));
+        }
         if (!matches.length) {
           surahPopList.innerHTML = '<p class="surah-pop-empty">No matching Surah found.</p>';
           return;
@@ -1520,6 +1530,7 @@
       btn.addEventListener('click', () => {
             qSurahSel.value = o.value;
             qSurahSel.dispatchEvent(new Event('change', { bubbles: true }));
+            setTimeout(() => window.amScrollToSurahHeading?.(Number(o.value)), 120);
             closeSurahModal(true);
           });
           frag.appendChild(btn);

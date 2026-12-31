@@ -1007,7 +1007,7 @@
     else if (a === 'end' && from === ownerId()) { Q.s = null; Q.end = 0; }
     else if (a === 'begin' && from === reader() && v.n === s.n && !s.running) { s.running = true; Q.end = Date.now() + s.dur * 1000; }
     else if (a === 'next' && from === ownerId() && v.n === s.n) { bank(); newTurn(s.turn + 1); }
-    else if (a === 'go' && (from === ownerId() || (s.running && from === reader()))) {
+    else if (a === 'go' && (from === ownerId() || from === reader())) {
       const c = Q.chapters[v.surah - 1];
       if (!c || v.ayah < 1 || v.ayah > c.verses_count) return;
       s.surah = v.surah; s.ayah = v.ayah; s.pick = !!v.pick;
@@ -1453,9 +1453,24 @@
     if (Q.s) { act('go', { surah, ayah, pick }); document.body.classList.remove('header-hidden', 'dock-hidden'); if (typeof scheduleDock === 'function') scheduleDock(); } else { Q.surah = surah; Q.ayah = ayah; Q.pick = pick; renderText(); }
   }
   /* surah chosen from the list or search: show it without auto-playing audio */
+  function scrollToSurahHeading(n) {
+    const attempt = (tries) => {
+      const target = $(`#qText [data-surah="${n}"]`) || $(`#qText .surah-head, #qText .shead, #qText .bismillah, #qText [data-k="${n}:1"]`);
+      if (target) {
+        const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 62);
+        window.scrollTo({ top: y, behavior: 'auto' });
+      } else if (tries > 0) {
+        setTimeout(() => attempt(tries - 1), 160);
+      }
+    };
+    setTimeout(() => attempt(8), 100);
+  }
+  window.amScrollToSurahHeading = scrollToSurahHeading;
   function selectSurah(n) {
     if (!canSteer() || !Q.chapters[n - 1]) return;
+    Q.shown = '-';
     goTo(n, 1);
+    scrollToSurahHeading(n);
     if (Q.s) {
       document.body.classList.remove('solo', 'header-hidden', 'dock-hidden');
       document.body.classList.add('in-session', 'insession', 'stuck');
@@ -1912,7 +1927,7 @@
   $('#qReactDua') && ($('#qReactDua').onclick = () => act('react', { r: 'dua' }));
   $('#qSurah').onchange = (e) => { if (!Q.s && document.body.classList.contains('on-home')) window.amExitHome?.('solo'); selectSurah(Number(e.target.value)); document.body.classList.remove('header-hidden', 'dock-hidden'); if (typeof scheduleDock === 'function') scheduleDock(); };
   /* Reading settings: saved on this device */
-  const pref = { lang: 'ar', theme: 'cream', size: 100 };
+  const pref = { lang: 'ar', theme: 'cream', size: 80 };
   try { Object.assign(pref, JSON.parse(localStorage.getItem('am:read'))); } catch {}
   function applyPref() {
     const q = $('#quran');
