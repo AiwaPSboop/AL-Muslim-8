@@ -5234,3 +5234,61 @@ body.stuck #quranAudioBar{
   box-sizing:border-box !important;
   overflow:hidden !important;
 }
+
+
+/* =====================================================================
+   v253: Hide separate #topbar & 3-dots #qOptsBtn in session, keep slim static bar at top:0 with inline ☰ -> options (Surah, Prayer, Host·Live, Rules)
+   ===================================================================== */
+body.in-session #topbar,
+body.insession #topbar,
+body.stuck #topbar{
+  display:none !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+#qOptsBtn,
+body.in-session #group #qPopCloseX,
+body.insession #group #qPopCloseX,
+body.stuck #group #qPopCloseX,
+body.in-session #group #qTimeVoiceBtn,
+body.insession #group #qTimeVoiceBtn,
+body.stuck #group #qTimeVoiceBtn,
+body.in-session #group #qPickRoleBtn,
+body.insession #group #qPickRoleBtn,
+body.stuck #group #qPickRoleBtn,
+body.in-session #group #qDurPopBtn,
+body.insession #group #qDurPopBtn,
+body.stuck #group #qDurPopBtn{
+  display:none !important;
+}
+.bmo-rules{
+  background:linear-gradient(180deg,rgba(237,208,122,.22),rgba(226,184,87,.12)) !important;
+  border-color:rgba(226,184,87,.45) !important;
+  color:#f9e6b2 !important;
+}
+body.in-session #group .lobby-actions .chip,
+body.insession #group .lobby-actions .chip,
+body.stuck #group .lobby-actions .chip{
+  height:28px !important;
+  min-height:28px !important;
+  padding:0 10px !important;
+  font-size:11px !important;
+  border-radius:999px !important;
+  white-space:nowrap !important;
+}
+body.in-session #group .lobby-actions .chip[hidden],
+body.insession #group .lobby-actions .chip[hidden],
+body.stuck #group .lobby-actions .chip[hidden]{
+  display:none !important;
+}
+body.in-session #group .q-wrap,
+body.insession #group .q-wrap,
+body.stuck #group .q-wrap{
+  min-height:40px !important;
+  padding:0 !important;
+}
+body.in-session .app,
+body.insession .app,
+body.stuck .app{
+  padding-top:58px !important;
+}
