@@ -2425,8 +2425,15 @@ body.on-home .hp-t{font-size:14.5px}
 .wel-step-enter .wel-prayer-msg{
   animation:welSlowReveal .88s cubic-bezier(.16,1,.3,1) .68s both;
 }
+.wel-load-meta{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  margin-top:8px;margin-bottom:-4px;padding:0 2px;
+  font-size:11px;font-weight:700;letter-spacing:.03em;
+}
+.wel-load-lbl{color:#9fc0b4}
+.wel-pct{color:var(--brass,#f5d98c);font-variant-numeric:tabular-nums}
 .wel-bar{
-  position:relative;width:100%;height:7px;margin-top:10px;border-radius:999px;overflow:hidden;
+  position:relative;width:100%;height:7px;margin-top:6px;border-radius:999px;overflow:hidden;
   background:rgba(255,255,255,.10);
   border:1px solid rgba(255,255,255,.18);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.10);
@@ -2804,7 +2811,8 @@ body:not(.on-hadith) #hadithView{display:none!important}
   body.on-home #homeScreen{
     display:grid!important;
     grid-template-columns:1.42fr .78fr;
-    gap:16px;
+    grid-template-rows:auto 1fr;
+    gap:12px 16px;
     align-items:stretch;
     max-width:1140px!important;
     width:100%;
@@ -2812,6 +2820,20 @@ body:not(.on-hadith) #hadithView{display:none!important}
     min-height:0!important;
     flex:0 1 auto!important;
   }
+  body.on-home #dailyVerse{
+    grid-column:1 / -1;
+    display:flex!important;align-items:center;justify-content:space-between;gap:14px;
+    padding:9px 16px!important;border-radius:18px!important;
+  }
+  body.on-home #dailyVerse .dv-head{display:contents!important}
+  body.on-home #dailyVerse .dv-badge{order:1;flex:none}
+  body.on-home #dailyVerse .dv-body{
+    order:2;flex:1;min-width:0;text-align:center;
+    display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;
+  }
+  body.on-home #dailyVerse .dv-text{font-size:13px!important;line-height:1.35!important;margin:0}
+  body.on-home #dailyVerse .dv-ref{font-size:11px!important;margin:0!important;opacity:.85;white-space:nowrap}
+  body.on-home #dailyVerse .dv-next{order:3;flex:none}
   .home-col-main{display:flex;flex-direction:column;min-height:0}
   .home-col-main .home-prayer-hero{
     flex:1;min-height:0!important;
@@ -2871,9 +2893,9 @@ body:not(.on-hadith) #hadithView{display:none!important}
     color:var(--brass);padding:0 2px;
   }
   .dq-card{
-    cursor:pointer;width:100%;text-align:left;min-height:0;
-    display:flex;align-items:center;gap:9px;
-    padding:8px 10px;border-radius:15px;
+    cursor:pointer;width:100%;text-align:center;min-height:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    padding:10px 8px;border-radius:16px;
     background:rgba(255,255,255,.05);
     border:1px solid rgba(255,255,255,.11);
     color:var(--text);overflow:hidden;
@@ -2886,13 +2908,13 @@ body:not(.on-hadith) #hadithView{display:none!important}
   }
   .dq-card:active{transform:scale(.98)}
   .dq-card img{
-    width:32px;height:32px;border-radius:9px;object-fit:cover;flex:none;
+    width:38px;height:38px;border-radius:11px;object-fit:cover;flex:none;
     border:1px solid rgba(255,255,255,.22);
     box-shadow:0 4px 10px rgba(0,0,0,.35);
   }
-  .dq-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-  .dq-copy strong{font-size:12.5px;font-weight:700;color:#fff8e6;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dq-copy small{font-size:10px;color:#9fc0b4;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dq-copy{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .dq-copy strong{font-size:12.5px;font-weight:700;color:#fff8e6;line-height:1.18}
+  .dq-copy small{font-size:10.5px;color:#9fc0b4;line-height:1.28;white-space:normal;overflow:visible;text-overflow:unset}
   .dq-chev{display:none}
 }
 
@@ -3536,295 +3558,1495 @@ body.stuck #group #qQueue .turn{
   color:var(--brass) !important;
   font-variant-numeric:tabular-nums !important;
 }
+body.stuck #group .lobby-steps{display:none!important}
 
-
-/* v175: Guarantee #groupSlot never traps position:fixed, and keep active reciter/participants bar 100% static */
-#groupSlot{
-  animation:none !important;
-  transform:none !important;
-  filter:none !important;
-  perspective:none !important;
-  contain:none !important;
-  will-change:auto !important;
+/* ============================================================================
+   Active Reciters Marks + Compact Upper-Section Comments/Reactions Bar (v176)
+   ============================================================================ */
+#qQueue li{position:relative}
+#qQueue li.is-reciter{
+  border-color:rgba(52,211,153,.42)!important;
+  background:linear-gradient(160deg,rgba(16,185,129,.12),rgba(255,255,255,.04))!important;
 }
+#qQueue li.is-reciter::after{
+  content:"✓";
+  position:absolute;top:5px;right:5px;
+  width:16px;height:16px;border-radius:50%;
+  display:grid;place-items:center;
+  font-size:10px;font-weight:800;line-height:1;
+  color:#052e16;background:#4ade80;
+  box-shadow:0 2px 6px rgba(34,197,94,.45);
+}
+#qQueue li.is-reciter[data-rank]::after{
+  content:"#" attr(data-rank);
+  width:auto;min-width:18px;padding:0 4px;border-radius:999px;
+  font-size:9.5px;
+}
+#qQueue li.now::after,
+#qQueue li.is-active::after{
+  content:"●";
+  color:#4ade80;background:rgba(5,46,22,.88);
+  border:1px solid #4ade80;
+  width:16px;height:16px;padding:0;font-size:9px;
+  box-shadow:0 0 8px rgba(74,222,128,.65);
+}
+body.stuck #qQueue li.is-reciter::after{
+  top:2px;right:2px;width:13px;height:13px;font-size:8px;min-width:0;padding:0;
+}
+
+/* Compact Live Comments / Reactions Bar pinned cleanly in the Upper Section */
+#live{
+  top:58px!important;bottom:auto!important;
+  left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;
+  width:auto!important;max-width:min(420px,calc(100vw - 20px))!important;
+  padding:5px 30px 5px 10px!important;
+  border-radius:999px!important;
+  font-size:11px!important;z-index:19!important;
+  background:var(--th-pill,linear-gradient(180deg,rgba(15,44,38,.92),rgba(7,21,18,.96)))!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+body.stuck #live{top:74px!important}
+#live .lr{gap:4px!important;flex-wrap:nowrap!important;align-items:center}
+#live #liveWho{display:none!important}
+#live .chip{
+  padding:2px 9px!important;min-height:24px!important;
+  font-size:10.5px!important;border-radius:999px!important;white-space:nowrap;
+}
+#live .live-ctrl{top:50%!important;right:5px!important;transform:translateY(-50%)}
+#liveMin{width:22px!important;height:22px!important;font-size:13px!important}
+#liveRestore{
+  top:58px!important;bottom:auto!important;
+  right:12px!important;left:auto!important;
+  width:34px!important;height:34px!important;z-index:19!important;
+}
+body.stuck #liveRestore{top:74px!important}
+#liveRestore svg{width:15px!important;height:15px!important}
+#fxPop{
+  top:94px!important;height:36px!important;
+  padding:0 30px 0 12px!important;font-size:12px!important;
+  width:min(280px,calc(100vw - 24px))!important;
+}
+body.stuck #fxPop{top:110px!important}
+body.in-session .app{padding-bottom:64px!important}
+
+/* ============================================================================
+   Siri / Apple Intelligence iOS 27 AI Interface + Voice + Custom Scrollbar (v181)
+   ============================================================================ */
+.siri-orb-wrap{
+  position:relative;width:34px;height:34px;border-radius:50%;flex:none;
+  display:grid;place-items:center;padding:2.5px;
+  box-shadow:0 0 16px rgba(56,189,248,.42);
+}
+.siri-orb-wrap::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,#34d399,#38bdf8,#a855f7,#f472b6,#e2b857,#34d399);
+  animation:siriSpin 4.5s linear infinite;
+}
+.siri-orb-wrap img{
+  position:relative;z-index:1;width:100%!important;height:100%!important;
+  border-radius:50%!important;object-fit:cover;border:1.5px solid #071513!important;display:block;
+}
+.ai-box.siri-active{
+  border-color:rgba(168,85,247,.58)!important;
+  box-shadow:0 0 0 1.5px rgba(56,189,248,.55),0 0 28px rgba(168,85,247,.32),0 24px 60px rgba(0,0,0,.68)!important;
+}
+.ai-box.siri-active .siri-orb-wrap::before{animation:siriSpin 1.4s linear infinite}
+.ai-box.siri-active .siri-orb-wrap{
+  box-shadow:0 0 22px rgba(168,85,247,.75),0 0 10px rgba(52,211,153,.75);
+}
+@keyframes siriSpin{to{transform:rotate(360deg)}}
+
+/* Clean arrow-free iOS 27 scrollbar inside AI chat */
+#aiChat::-webkit-scrollbar{width:5px}
+#aiChat::-webkit-scrollbar-track{background:transparent}
+#aiChat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
+#aiChat::-webkit-scrollbar-button{display:none;width:0;height:0}
+
+.cc-think-wrap{display:flex;flex-direction:column;gap:4px}
+.cc-stage{font-size:11.5px;color:#9fc0b4;padding-left:23px;line-height:1.35}
+.ai-quote{
+  margin:6px 0;padding:6px 10px;border-left:2.5px solid var(--brass);
+  background:rgba(255,255,255,.04);border-radius:0 10px 10px 0;
+  color:#fff8e6;font-style:italic;
+}
+.ai-msg-acts{margin-top:9px;display:flex;gap:6px;align-items:center}
+.ai-msg-acts[hidden]{display:none!important}
+.ai-spk-btn{
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+  color:#e4f2ec;font-size:11.5px;font-weight:700;
+  padding:5px 12px;border-radius:999px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .12s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease;
+}
+.ai-spk-btn:hover{border-color:var(--brass);color:#ffffff}
+.ai-spk-btn:active{transform:scale(.95)}
+.ai-spk-btn.playing{
+  border-color:var(--brass)!important;color:#ffffff!important;
+  background:rgba(var(--th-acc-rgb,226,184,87),.24)!important;
+  box-shadow:0 0 14px rgba(var(--th-acc-rgb,226,184,87),.42),inset 0 1px 0 rgba(255,255,255,.32)!important;
+}
+#aiVoiceBtn.on{
+  border-color:var(--brass)!important;color:var(--brass)!important;
+  background:rgba(var(--th-acc-rgb,226,184,87),.16)!important;
+}
+.ai-mic{
+  cursor:pointer;width:38px;height:38px;border-radius:50%;flex:none;
+  display:grid;place-items:center;color:#e3f3ec;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);
+  transition:transform .12s ease,background .16s ease,border-color .16s ease;
+}
+.ai-mic:hover{border-color:var(--brass);color:#ffffff}
+.ai-mic:active{transform:scale(.93)}
+.ai-mic.listening{
+  color:#ffffff;border-color:#f472b6;
+  background:linear-gradient(145deg,rgba(168,85,247,.45),rgba(244,114,182,.35));
+  box-shadow:0 0 16px rgba(244,114,182,.55);
+}
+.ai-send:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* ═══ CLEAN GROUP SESSION OPTIONS BUTTON & POPOVER (v186) ═══ */
+.q-opts-btn{display:none}
+body.stuck #group .q-opts-btn{
+  display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto;
+  height:34px;padding:0 13px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);
+  color:#f4f7f5;font:700 12px/1 var(--sans);cursor:pointer;white-space:nowrap;
+  transition:background .15s,border-color .15s,transform .12s;
+}
+body.stuck #group .q-opts-btn:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.28)}
+body.stuck #group .q-opts-btn:active{transform:scale(.95)}
+body.stuck #group:not(.opts-open) .lobby-actions{display:none!important}
+body.stuck #group.opts-open .lobby-actions{
+  display:flex!important;flex-direction:column;gap:6px;
+  position:absolute;top:calc(100% + 8px);right:10px;z-index:260;
+  min-width:170px;padding:8px;border-radius:16px;
+  background:rgba(10,20,16,.92);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+  box-shadow:0 16px 38px rgba(0,0,0,.55);
+}
+body.stuck #group.opts-open .lobby-actions>*{
+  width:100%;justify-content:center;min-height:36px;border-radius:11px;font-size:12.5px;
+}
+body.stuck #group{overflow:visible!important}
+body.stuck #syncBadge,
+body.stuck .reader-head [data-open-rules],
+body.stuck #groupSlot + #quran .rh-sub{display:none!important}
+body.stuck #quran{margin-top:4px!important;padding-top:4px!important}
+
+
+/* ═══ HIDE NON-ESSENTIAL OPTIONS PER PAGE & FIX CLIPPING (v187) ═══ */
+body.on-home .side-quran-only,
+body.on-hadith .side-quran-only,
+body.on-prayer .side-quran-only{display:none!important}
+#side{display:flex!important;flex-direction:column!important;max-height:min(82vh,520px)!important;overflow:hidden!important}
+#sideHead{flex:0 0 auto!important}
+#sideBody{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:12px 14px 16px!important}
+/* Hide topbar when Group Session bar is stuck so bars never stack or overlap */
+body.stuck #topbar{display:none!important}
+body.stuck #group{top:8px!important}
+
+
+/* ═══ HIDE MAIN HEADER (#topbar) ON QURAN PAGE & ON SCROLL (v188) ═══ */
+body.scrolled #topbar,
+body.solo #topbar,
+body:not(.on-home):not(.on-hadith):not(.on-prayer) #topbar{
+  display:none!important;
+}
+
+body.in-session #topbar,
+body.header-hidden #topbar{display:none!important}
+
+
+/* ═══ iOS 27 CENTERED POP-UP FOR GROUP SESSION OPTIONS (v190) ═══ */
+body.stuck #group.opts-open::after{
+  content:'';position:fixed;inset:0;z-index:255;
+  background:rgba(4,10,8,.58);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  animation:fadeIn .18s ease-out;
+}
+body.stuck #group.opts-open .lobby-actions{
+  position:fixed!important;left:50%!important;top:50%!important;right:auto!important;
+  transform:translate(-50%,-50%)!important;z-index:260!important;
+  width:min(320px,calc(100vw - 32px))!important;
+  padding:18px 16px 16px!important;gap:10px!important;border-radius:26px!important;
+  background:rgba(12,24,19,.92)!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  box-shadow:0 24px 64px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  animation:iosPopIn .24s cubic-bezier(.22,1,.36,1)!important;
+}
+body.stuck #group.opts-open .lobby-actions::before{
+  content:'Session Options';display:block;text-align:center;
+  font:700 14px/1.2 var(--sans);color:rgba(244,247,245,.88);
+  letter-spacing:.02em;padding-bottom:8px;margin-bottom:2px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+body.stuck #group.opts-open .lobby-actions>*{
+  min-height:44px!important;border-radius:14px!important;
+  font:700 13.5px/1 var(--sans)!important;
+}
+@keyframes iosPopIn{
+  from{opacity:0;transform:translate(-50%,-46%) scale(.93)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+
+
+/* ═══ COMPACT CENTERED DYNAMIC-ISLAND GROUP BAR + ICON OPTIONS BTN (v191) ═══ */
 body.stuck #group{
-  position:fixed !important;
-  top:66px !important;
-  left:50% !important;
-  right:auto !important;
-  transform:translateX(-50%) !important;
-  width:min(1024px,calc(100vw - 24px)) !important;
-  max-width:none !important;
-  z-index:12 !important;
-}
-@media(max-width:899px){
-  body.stuck #group{
-    top:60px !important;
-    width:calc(100vw - 16px) !important;
-  }
-}
-
-
-/* v176: Static Active Reciter Bar + Visible Role Buttons (no hidden 3-dots) + Queue Badges */
-body.stuck #group{
-  position:fixed !important;
-  top:64px !important;
-  left:50% !important;
-  transform:translateX(-50%) !important;
-  width:min(1040px,calc(100vw - 20px)) !important;
-  padding:6px 10px !important;
-  border-radius:999px !important;
-  z-index:12 !important;
+  width:fit-content!important;max-width:calc(100vw - 20px)!important;
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  padding:5px 8px!important;border-radius:999px!important;
+  margin:0!important;
 }
 body.stuck #group .q-wrap{
-  display:flex !important;
-  align-items:center !important;
-  gap:8px !important;
-  flex-wrap:nowrap !important;
-  min-width:0 !important;
+  flex-direction:row!important;align-items:center!important;
+  justify-content:center!important;gap:6px!important;width:auto!important;
 }
 body.stuck #group #qQueue{
-  flex:1 1 auto !important;
-  min-width:0 !important;
-  display:flex !important;
-  flex-wrap:nowrap !important;
-  align-items:center !important;
-  gap:8px !important;
-  padding:6px 8px 6px 6px !important;
-  overflow-x:auto !important;
-  overflow-y:hidden !important;
+  flex:0 1 auto!important;width:auto!important;padding:0!important;gap:5px!important;
 }
-body.stuck #group #qQueue li{
-  position:relative !important;
-  flex:0 0 auto !important;
-  display:flex !important;
-  align-items:center !important;
-  gap:6px !important;
-  padding:4px 6px !important;
-  border-radius:999px !important;
-}
-body.stuck #group #qQueue li::after{
-  content:attr(data-pos);
-  position:absolute;
-  top:-3px;right:-3px;
-  min-width:18px;height:18px;padding:0 4px;
-  border-radius:999px;
-  background:#16c66a;color:#052214;
-  font-size:10px;font-weight:800;line-height:18px;text-align:center;
-  border:1.5px solid #071915;
-  pointer-events:none;z-index:4;
-}
-body.stuck #group .lobby-actions{
-  display:flex !important;
-  flex:0 0 auto !important;
-  align-items:center !important;
-  gap:5px !important;
-  flex-wrap:nowrap !important;
-  margin:0 !important;
-}
-body.stuck #group .lobby-actions > *{
-  flex:0 0 auto !important;
-  min-height:32px !important;
-  padding:5px 11px !important;
-  font-size:11.5px !important;
-  font-weight:700 !important;
-  border-radius:999px !important;
-  white-space:nowrap !important;
-}
-.p-react{
-  background:rgba(255,255,255,.08) !important;
-  border:1px solid rgba(212,166,74,.42) !important;
-  color:#f7e2a8 !important;
-}
-.p-react:hover{background:rgba(212,166,74,.18) !important}
-@media(max-width:640px){
-  body.stuck #group{
-    top:58px !important;
-    border-radius:20px !important;
-    padding:6px 8px !important;
-  }
-  body.stuck #group .q-wrap{
-    flex-direction:column !important;
-    align-items:stretch !important;
-    gap:4px !important;
-  }
-  body.stuck #group .lobby-actions{
-    width:100% !important;
-    overflow-x:auto !important;
-    justify-content:center !important;
-  }
-  body.stuck #group .lobby-actions > *{
-    flex:0 0 auto !important;
-    padding:5px 10px !important;
-    font-size:11px !important;
-  }
+body.stuck #group .q-opts-btn{
+  width:34px!important;height:34px!important;min-width:34px!important;
+  padding:0!important;justify-content:center!important;margin-left:2px!important;
+  border-radius:50%!important;
 }
 
 
-/* v177: Remove #lobbySteps; collapse #topbar to only 3 horizontal lines until clicked */
-#lobbySteps{display:none !important}
-#tbToggle{
-  width:34px;height:34px;min-width:34px;padding:0;
-  border-radius:50%;flex:none;cursor:pointer;
+/* ═══ REACTION TOAST PROFILE AVATAR ON LEFT (v192) ═══ */
+#fxContent{display:inline-flex!important;align-items:center!important;gap:8px!important}
+#fxContent .fx-who{display:inline-flex!important;align-items:center!important;width:auto!important;min-width:0!important}
+#fxContent .fx-ava{
+  width:26px;height:26px;min-width:26px;border-radius:50%;overflow:hidden;
   display:inline-flex;align-items:center;justify-content:center;
-  background:rgba(255,255,255,.09);
-  border:1px solid rgba(212,166,74,.45);
-  color:#f7e2a8;
-  transition:background .18s var(--ease),transform .12s var(--ease);
+  border:1.5px solid rgba(226,184,87,.55);background:rgba(255,255,255,.08);
 }
-#tbToggle:hover{background:rgba(212,166,74,.2)}
-#tbToggle:active{transform:scale(.94)}
+#fxContent .fx-ava iframe{width:26px!important;height:26px!important;border:0!important;display:block!important}
 
-#topbar.tb-collapsed{
-  left:10px !important;
-  transform:none !important;
-  padding:5px !important;
-  width:46px !important;
-  height:46px !important;
-  gap:0 !important;
-  justify-content:center !important;
+
+/* ═══ HOST SHOW/HIDE EVERYONE TOGGLE (v193) ═══ */
+.host-share-btn.on,.host-share-trigger.on{
+  background:rgba(16,185,129,.2)!important;border-color:rgba(16,185,129,.5)!important;color:#ecfdf5!important;
 }
-#topbar.tb-collapsed .topbar-left,
-#topbar.tb-collapsed #navNext,
-#topbar.tb-collapsed .topbar-right{
-  display:none !important;
+.host-share-btn.off,.host-share-trigger.off{
+  background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.18)!important;color:rgba(244,247,245,.7)!important;
 }
-#topbar.tb-open{
-  left:50% !important;
-  transform:translateX(-50%) !important;
-  width:fit-content !important;
-  max-width:calc(100vw - 16px) !important;
-  padding:0 8px !important;
-  gap:6px !important;
-  overflow-x:auto !important;
+
+
+/* ═══ iOS 27 ROLE PICKER POP-UP (Recite / Listen) (v194) ═══ */
+.role-pop-box{
+  width:min(360px,calc(100vw - 28px))!important;
+  padding:18px 16px 18px!important;border-radius:26px!important;
+  background:rgba(12,24,19,.92)!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  box-shadow:0 26px 68px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12)!important;
 }
-body.stuck:not(.tb-open) #group{
-  top:10px !important;
-  left:calc(50% + 26px) !important;
-  width:min(1000px,calc(100vw - 78px)) !important;
+.role-pop-sub{margin:2px 0 0;font:500 12px/1.2 var(--sans);color:rgba(244,247,245,.62)}
+.role-pop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.role-pop-card{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:18px 12px;border-radius:20px;cursor:pointer;text-align:center;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);
+  color:#f4f7f5;transition:transform .14s,background .15s,border-color .15s;
 }
-body.stuck.tb-open #group{
-  top:64px !important;
-  left:50% !important;
-  width:min(1040px,calc(100vw - 20px)) !important;
+.role-pop-card.recite{
+  background:linear-gradient(155deg,rgba(232,192,102,.24),rgba(198,148,54,.14));
+  border-color:rgba(232,192,102,.48);
 }
+.role-pop-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
+.role-pop-card:active{transform:scale(.96)}
+.role-pop-card .rpc-ico{font-size:26px;line-height:1}
+.role-pop-card strong{font:800 15px/1.15 var(--sans);color:#fff}
+.role-pop-card small{font:500 11.5px/1.25 var(--sans);color:rgba(244,247,245,.72)}
+
+
+/* ═══ CLEAN GROUP LOBBY: HIDE REDUNDANT INLINE ROLE BUTTONS & STEPS (v195) ═══ */
+#lobbySteps,#qJoin,#qLeave{display:none!important}
+
+
+/* ═══ iOS 27 CATEGORY TABS INSIDE #side (v196) ═══ */
+.side-cat-tabs{
+  display:flex;gap:4px;padding:4px;border-radius:14px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+}
+.side-tab{
+  flex:1 1 0;height:32px;border:0;border-radius:10px;background:transparent;
+  color:rgba(244,247,245,.68);font:700 12px/1 var(--sans);cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.side-tab.active{
+  background:rgba(226,184,87,.22);color:#fef3c7;
+  box-shadow:0 2px 8px rgba(0,0,0,.22);
+}
+.side-cat-pane{display:flex;flex-direction:column;gap:10px}
+.side-cat-pane[hidden]{display:none!important}
+
+body.in-session #qPickRoleBtn{display:none!important}
+
+
+/* ═══ CLEAN iOS 27 GROUP LOBBY UI + GUARANTEED ROLE POPUP Z-INDEX (v198) ═══ */
+#rolePopModal{z-index:9999!important}
+#group:not(.stuck){
+  max-width:560px!important;margin:14px auto 12px!important;
+  padding:18px 18px 16px!important;border-radius:26px!important;
+  background:rgba(10,22,17,.86)!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  backdrop-filter:blur(24px) saturate(165%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(165%)!important;
+  box-shadow:0 20px 54px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+#group summary{font:800 18px/1.2 var(--serif)!important;margin-bottom:6px!important}
+#group #qInfo{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  margin:4px auto 12px!important;padding:6px 14px!important;border-radius:999px!important;
+  background:rgba(226,184,87,.1)!important;border:1px solid rgba(226,184,87,.24)!important;
+  color:rgba(244,247,245,.86)!important;font:600 12px/1.2 var(--sans)!important;
+}
+#group .lobby-actions{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;
+  gap:8px!important;margin-top:14px!important;
+}
+#group .lobby-actions>*{
+  min-height:42px!important;border-radius:14px!important;font:700 12.5px/1 var(--sans)!important;
+}
+#qPickRoleBtn{
+  background:linear-gradient(155deg,rgba(232,192,102,.22),rgba(198,148,54,.12))!important;
+  border-color:rgba(232,192,102,.45)!important;color:#fef3c7!important;
+}
+
+
+/* ═══ HOST-ONLY FLOATING CORNER EYE ICON (v199) ═══ */
+.host-share-fab{
+  position:fixed;top:10px;right:12px;z-index:240;
+  width:36px;height:36px;border-radius:50%;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(12,24,19,.82);color:#f4f7f5;cursor:pointer;
+  backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  box-shadow:0 8px 22px rgba(0,0,0,.38);
+  transition:transform .14s,background .18s,border-color .18s,box-shadow .18s;
+}
+.host-share-fab.on{
+  background:rgba(16,185,129,.22);border-color:rgba(16,185,129,.55);color:#ecfdf5;
+  box-shadow:0 0 16px rgba(16,185,129,.32),0 6px 18px rgba(0,0,0,.35);
+}
+.host-share-fab.off{
+  background:rgba(12,24,19,.78);border-color:rgba(255,255,255,.16);color:rgba(244,247,245,.55);
+}
+.host-share-fab:hover{transform:scale(1.06)}
+.host-share-fab:active{transform:scale(.93)}
+.host-share-fab[hidden]{display:none!important}
+
+
+/* ═══ iOS 27 LIQUID GLASS SWITCH FOR HOST CORNER TOGGLE (v200) ═══ */
+.host-share-fab.ios-switch{
+  width:auto!important;height:34px!important;padding:0 6px 0 9px!important;
+  gap:7px!important;border-radius:999px!important;
+  background:rgba(12,24,19,.82)!important;border:1px solid rgba(255,255,255,.16)!important;
+}
+.host-share-fab .hs-ico{display:inline-flex;align-items:center;justify-content:center;color:rgba(244,247,245,.86)}
+.host-share-fab.off .hs-ico{color:rgba(244,247,245,.45)}
+.ios-sw-track{
+  position:relative;width:40px;height:22px;border-radius:999px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.14);
+  transition:background .26s cubic-bezier(.22,1,.36,1),border-color .26s,box-shadow .26s;
+  display:inline-flex;align-items:center;padding:2px;
+}
+.host-share-fab.on .ios-sw-track{
+  background:linear-gradient(180deg,#34d399,#10b981);
+  border-color:rgba(167,243,208,.55);
+  box-shadow:0 0 12px rgba(16,185,129,.45);
+}
+.ios-sw-thumb{
+  width:16px;height:16px;border-radius:50%;
+  background:linear-gradient(180deg,#fff,#e5e7eb);
+  box-shadow:0 2px 6px rgba(0,0,0,.38);
+  transform:translateX(0);
+  transition:transform .28s cubic-bezier(.34,1.45,.64,1),width .16s;
+}
+.host-share-fab.on .ios-sw-thumb{transform:translateX(18px)}
+.host-share-fab:active .ios-sw-thumb{width:20px}
+
+
+/* ═══ CAPSULE OUTLINE WHITE LOADING BAR (v201) ═══ */
+.wel-load-meta{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:10px!important;margin:14px 0 8px!important;
+}
+.wel-load-lbl{
+  font:600 12px/1 var(--sans)!important;letter-spacing:.36em!important;
+  text-transform:none!important;color:rgba(255,255,255,.94)!important;
+}
+.wel-pct{
+  font:700 12px/1 var(--sans)!important;letter-spacing:.04em!important;
+  color:rgba(255,255,255,.82)!important;
+}
+.wel-bar.ios-upd-bar{
+  height:20px!important;padding:3px!important;border-radius:999px!important;
+  border:2px solid rgba(255,255,255,.9)!important;
+  background:rgba(255,255,255,.08)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.32),0 0 18px rgba(255,255,255,.14)!important;
+  overflow:hidden!important;
+}
+#welBarFill.wel-bar-fill{
+  height:100%!important;width:0%;min-width:10px;border-radius:999px!important;
+  background:linear-gradient(180deg,#ffffff 0%,#e6effa 100%)!important;
+  box-shadow:0 0 12px rgba(255,255,255,.55)!important;
+  animation:none!important;transition:width .06s linear!important;
+}
+
+
+/* ═══ AI HEADER VIEWS BUTTON & iOS 27 VISIBILITY POP-UP (v202) ═══ */
+.ai-view-btn.on{background:rgba(16,185,129,.22)!important;border-color:rgba(16,185,129,.5)!important;color:#ecfdf5!important}
+.ai-view-btn.off{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.18)!important;color:rgba(244,247,245,.75)!important}
+.ai-view-pop{
+  position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;
+  background:rgba(4,10,8,.56);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.ai-view-pop[hidden]{display:none!important}
+.ai-vp-card{
+  width:min(340px,calc(100vw - 28px));padding:16px;border-radius:24px;
+  background:rgba(12,24,19,.94);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
+  box-shadow:0 24px 64px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.ai-vp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.ai-vp-head strong{font:700 14px/1.2 var(--sans);color:#fff}
+.ai-view-pop .role-pop-card.active{
+  border-color:rgba(16,185,129,.65)!important;
+  box-shadow:0 0 16px rgba(16,185,129,.25)!important;
+}
+
+
+/* ═══ REAL PHOTO ICONS & TOP-RIGHT CLOSE IN ROLE POP-UP (v203) ═══ */
+.role-pop-box .pop-head{
+  display:flex!important;align-items:flex-start!important;
+  justify-content:space-between!important;gap:12px!important;
+}
+.role-pop-box .pop-head h3{margin:0!important;font:800 16px/1.2 var(--sans)!important;color:#fff!important}
+.rpc-img{
+  width:48px;height:48px;border-radius:14px;object-fit:cover;
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 6px 16px rgba(0,0,0,.38);
+}
+
+
+/* ═══ 60FPS SCROLL & GPU COMPOSITING OPTIMIZATION (v205) ═══ */
+.mushaf-page,.q-page{contain:layout style}
+body.stuck #group,.host-share-fab,#iosBackBtn{will-change:transform;transform:translateZ(0)}
+body.stuck #group{transform:translate3d(-50%,0,0)!important}
+
+
+/* ═══ iOS 27 LIQUID GLASS APP ICONS (v206) ═══ */
+.hd-item img,.dq-card img,.rpc-img,.side-brand img,.brand-icon-wrap img{
+  border-radius:16px!important;
+  border:1px solid rgba(255,255,255,.32)!important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.48),
+    inset 0 -2px 4px rgba(0,0,0,.32),
+    0 10px 24px rgba(0,0,0,.42),
+    0 0 18px rgba(226,184,87,.16)!important;
+  filter:saturate(1.18) contrast(1.04);
+  transition:transform .22s cubic-bezier(.34,1.5,.64,1),box-shadow .22s ease,filter .22s ease!important;
+}
+.hd-item:hover img,.dq-card:hover img,.role-pop-card:hover .rpc-img{
+  transform:translateY(-2px) scale(1.08)!important;
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255,255,255,.62),
+    0 14px 30px rgba(0,0,0,.52),
+    0 0 24px rgba(226,184,87,.32)!important;
+  filter:saturate(1.26) brightness(1.06);
+}
+.hd-item:active img,.dq-card:active img,.role-pop-card:active .rpc-img{
+  transform:scale(.93)!important;
+}
+#homeDock{
+  background:rgba(14,26,22,.56)!important;
+  border:1px solid rgba(255,255,255,.2)!important;
+  backdrop-filter:blur(24px) saturate(190%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(190%)!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.24)!important;
+}
+
+body.on-home #homeBtn{display:none!important}
+
+
+/* ═══ SMOOTH PROFESSIONAL AI ANIMATIONS & LIQUID GLASS UI (v209) ═══ */
+#aiModal:not([hidden]) .ai-box{
+  animation:aiBoxIn .28s cubic-bezier(.22,1,.36,1) both!important;
+  border-radius:26px!important;
+  box-shadow:0 28px 80px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+@keyframes aiBoxIn{
+  from{opacity:0;transform:translateY(14px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+#aiChat .ai-msg{
+  animation:aiMsgGlide .24s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes aiMsgGlide{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+#aiChat .ai-msg.user{
+  background:linear-gradient(145deg,rgba(16,185,129,.28),rgba(226,184,87,.2))!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.2)!important;
+  border-radius:18px 18px 5px 18px!important;
+}
+#aiChat .ai-msg.bot{
+  background:rgba(255,255,255,.055)!important;
+  border:1px solid rgba(255,255,255,.11)!important;
+  box-shadow:0 6px 20px rgba(0,0,0,.2)!important;
+  border-radius:18px 18px 18px 5px!important;
+  line-height:1.65!important;
+}
+#aiInput:focus{
+  border-color:rgba(16,185,129,.55)!important;
+  box-shadow:0 0 0 3px rgba(16,185,129,.16)!important;
+}
+
+
+/* ═══ AI SPEAKING MULTI-DOT VOICE WAVE + REAL HADITH BOOK THUMBNAILS (v210) ═══ */
+.ai-wave{display:inline-flex;align-items:center;gap:3px;height:14px;margin:0 2px}
+.ai-wave i{
+  display:block;width:3px;height:4px;border-radius:999px;
+  background:#6ee7b7;box-shadow:0 0 6px rgba(110,231,183,.75);
+  animation:aiDotWave .85s ease-in-out infinite;
+}
+.ai-wave i:nth-child(2){animation-delay:.1s}
+.ai-wave i:nth-child(3){animation-delay:.2s}
+.ai-wave i:nth-child(4){animation-delay:.3s}
+.ai-wave i:nth-child(5){animation-delay:.4s}
+.ai-wave i:nth-child(6){animation-delay:.5s}
+.ai-wave i:nth-child(7){animation-delay:.6s}
+@keyframes aiDotWave{
+  0%,100%{height:4px;opacity:.55;transform:translateY(0)}
+  50%{height:14px;opacity:1;transform:translateY(-1px)}
+}
+.hb-real-cover{position:relative;overflow:hidden;background:#0b1512!important}
+.hb-bg-img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:.42;filter:saturate(1.15) contrast(1.08) brightness(.72);
+  pointer-events:none;transition:transform .28s ease,opacity .28s ease;
+}
+.hb-card:hover .hb-bg-img{transform:scale(1.07);opacity:.55}
+.hb-real-cover>*:not(.hb-bg-img){position:relative;z-index:1}
+.hb-real-cover::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,14,11,.28) 0%,rgba(6,14,11,.78) 100%);
+}
+
+
+/* ═══ CLEAN STUCK GROUP PILL: PROFILES ONLY, NO #qInfo OR SCROLLBAR (v216) ═══ */
+body.stuck #group #qInfo,body.stuck #group #qTotal{display:none!important}
+body.stuck #group #qQueue{overflow-x:auto!important;scrollbar-width:none!important}
+body.stuck #group #qQueue::-webkit-scrollbar{display:none!important}
+
+
+/* ═══ HIDE RULES FROM TOPBAR (MOVED INTO #side MENU) (v217) ═══ */
+#topbar [data-open-rules]{display:none!important}
+
+
+/* ═══ SIDE ABOUT TAB CARD + WAVING PALESTINE FLAG (v219) ═══ */
+.side-about-card{
+  display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);
+  text-align:center;
+}
+.sa-salam{margin:0;font:700 13px/1.35 var(--serif);color:#fef3c7}
+.sa-desc,.sa-dua{margin:0;font:400 12px/1.55 var(--sans);color:rgba(244,247,245,.82)}
+.sa-dua{color:rgba(244,247,245,.72);font-style:italic}
+.sa-pal{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  margin:2px auto;padding:6px 14px;border-radius:999px;
+  background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);
+}
+.sa-pal strong{font:700 12px/1 var(--sans);color:#ecfdf5;letter-spacing:.03em}
+.pal-flag{
+  position:relative;display:inline-flex;flex-direction:column;width:24px;height:15px;
+  border-radius:2px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.4);
+  animation:flagWave 2.2s ease-in-out infinite;transform-origin:left center;
+}
+.pal-flag span{flex:1;display:block}
+.pal-flag span:nth-child(1){background:#111}
+.pal-flag span:nth-child(2){background:#fff}
+.pal-flag span:nth-child(3){background:#009736}
+.pal-flag i{
+  position:absolute;left:0;top:0;width:0;height:0;
+  border-top:7.5px solid transparent;border-bottom:7.5px solid transparent;
+  border-left:10px solid #ee2a35;
+}
+@keyframes flagWave{
+  0%,100%{transform:skewY(0deg) scaleX(1)}
+  50%{transform:skewY(-3deg) scaleX(.96)}
+}
+
+.sa-creator{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:2px}
+.sa-ava{
+  width:52px;height:52px;border-radius:50%;object-fit:cover;
+  border:2px solid rgba(226,184,87,.65);
+  box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 14px rgba(226,184,87,.25);
+}
+.sa-cmeta{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.sa-cmeta small{font:600 10.5px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.08em;color:rgba(244,247,245,.6)}
+.sa-cmeta strong{font:800 15px/1.25 var(--serif);color:#fef3c7}
+
+
+/* ═══ macOS 27.2 HUMAN VERIFY POP-UP ("I stand with Palestine") (v224) ═══ */
+.mac-win{
+  width:min(400px,calc(100vw - 26px));border-radius:22px;overflow:hidden;
+  background:rgba(250,251,253,.94);color:#1f2937;
+  border:1px solid rgba(255,255,255,.72);
+  backdrop-filter:blur(28px) saturate(185%);-webkit-backdrop-filter:blur(28px) saturate(185%);
+  box-shadow:0 28px 72px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .26s cubic-bezier(.22,1,.36,1),width .26s cubic-bezier(.22,1,.36,1);
+  animation:macWinIn .32s cubic-bezier(.22,1,.36,1) both;
+}
+.mac-win.mac-zoomed{width:min(480px,calc(100vw - 20px));transform:scale(1.03)}
+.mac-win.mac-mini{transform:scale(.94)}
+.mac-win.mac-shake{animation:macShake .34s ease}
+@keyframes macWinIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes macShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(7px)}80%{transform:translateX(-4px)}}
+.mac-titlebar{
+  display:flex;align-items:center;justify-content:space-between;
+  height:38px;padding:0 14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(236,240,245,.72));
+  border-bottom:1px solid rgba(0,0,0,.08);
+}
+.mac-lights{display:inline-flex;align-items:center;gap:8px}
+.mac-dot{
+  width:12px;height:12px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18);
+  transition:transform .14s,filter .14s;
+}
+.mac-dot:hover{transform:scale(1.12);filter:brightness(1.08)}
+.mac-red{background:#ff5f57}
+.mac-yellow{background:#febc2e}
+.mac-green{background:#28c840}
+.mac-title{font:700 12.5px/1 var(--sans);color:#374151;letter-spacing:.02em}
+.mac-spacer{width:52px}
+.mac-body{padding:26px 22px 24px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.pal-verify-title{margin:0;font:600 18px/1.25 var(--sans);color:#262626;text-align:center}
+.pal-check-box{
+  width:100%;display:flex;align-items:center;gap:14px;
+  padding:14px 16px;border-radius:12px;cursor:pointer;text-align:left;
+  background:#f8f9fa;border:1.5px solid #d4d8dd;
+  box-shadow:0 2px 6px rgba(0,0,0,.06);
+  transition:border-color .18s,box-shadow .18s,transform .12s;
+}
+.pal-check-box:hover{border-color:#9ca3af;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.pal-check-box:active{transform:scale(.985)}
+.pal-check-box.checked{border-color:#16a34a;background:#f0fdf4}
+.pal-cb{
+  width:28px;height:28px;min-width:28px;border-radius:6px;
+  border:2px solid #c4c9d0;background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:border-color .18s,background .18s;
+}
+.pal-check-box.checked .pal-cb{border-color:#16a34a;background:#fff}
+.pal-cb-tick{
+  stroke-dasharray:32;stroke-dashoffset:32;
+  transition:stroke-dashoffset .28s cubic-bezier(.22,1,.36,1);
+}
+.pal-check-box.checked .pal-cb-tick{stroke-dashoffset:0}
+.pal-cb-label{flex:1;font:500 15.5px/1.2 var(--sans);color:#374151}
+.pal-emblem{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto}
+.pal-emblem small{font:700 8.5px/1 var(--sans);letter-spacing:.08em;color:#6b7280}
+.pal-load-wrap{width:100%}
+.pal-load-wrap .wel-load-lbl,.pal-load-wrap .wel-pct{color:#1f2937!important}
+.pal-load-wrap .wel-bar.ios-upd-bar{
+  border-color:#16a34a!important;background:rgba(22,163,74,.1)!important;
+  box-shadow:0 4px 14px rgba(22,163,74,.18)!important;
+}
+.pal-load-wrap #welBarFill.wel-bar-fill{
+  background:linear-gradient(180deg,#22c55e,#16a34a)!important;
+  box-shadow:0 0 10px rgba(22,163,74,.45)!important;
+}
+@media(max-width:480px){
+  .mac-body{padding:20px 16px 20px;gap:14px}
+  .pal-verify-title{font-size:16.5px}
+  .pal-cb-label{font-size:14.5px}
+}
+
+
+/* ═══ MOBILE PHONE AI MODAL FIT (KEYBOARD-SAFE, ZERO CUTOFF) (v225) ═══ */
 @media(max-width:640px){
-  body.stuck:not(.tb-open) #group{
-    top:8px !important;
-    left:calc(50% + 26px) !important;
-    width:calc(100vw - 72px) !important;
+  #aiModal{padding:4px!important;align-items:stretch!important;justify-content:center!important}
+  #aiModal .ai-box{
+    width:100%!important;height:100%!important;max-height:100dvh!important;
+    border-radius:16px!important;padding:8px 10px 10px!important;
+    display:flex!important;flex-direction:column!important;overflow:hidden!important;
   }
-  body.stuck.tb-open #group{
-    top:58px !important;
-    left:50% !important;
-    width:calc(100vw - 16px) !important;
+  #aiModal .sheet-grab,#aiModal #aiKeyStatus{display:none!important}
+  #aiModal .panel-head{padding:0 0 8px!important;gap:6px!important;flex-wrap:nowrap!important}
+  #aiModal .siri-orb-wrap{width:30px!important;height:30px!important;min-width:30px!important}
+  #aiModal #aiTitle{font-size:14.5px!important;white-space:nowrap}
+  #aiModal .th-head-acts{gap:4px!important;flex-shrink:0}
+  #aiModal .th-reset{height:28px!important;padding:0 8px!important;font-size:11px!important}
+  #aiModal #aiClose{width:28px!important;height:28px!important;min-width:28px!important}
+  #aiChat{flex:1 1 auto!important;min-height:0!important;padding:6px 2px!important}
+  #aiModal .ai-form{padding-top:6px!important;gap:6px!important}
+  #aiInput{height:38px!important;font-size:13.5px!important;padding:0 12px!important}
+  #aiSendBtn{height:38px!important;padding:0 14px!important;font-size:13px!important}
+}
+
+.pal-cw-svg{animation:palSpinCW 6s linear infinite;transform-origin:center}
+.pal-check-box.checked .pal-cw-svg{animation-duration:1.4s}
+@keyframes palSpinCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+
+/* ═══ 3-STEP VERIFY POP-UPS (CHECKMARK -> LOADING TEXT -> VERIFIED HUMAN) (v228) ═══ */
+.mac-center-step{padding:28px 22px!important;gap:12px!important;text-align:center}
+.pal-big-check{
+  width:68px;height:68px;border-radius:50%;
+  background:rgba(22,163,74,.12);border:2px solid rgba(22,163,74,.45);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 26px rgba(22,163,74,.2);
+  animation:popCheckScale .36s cubic-bezier(.34,1.5,.64,1) both;
+}
+.pal-big-tick{
+  stroke-dasharray:60;stroke-dashoffset:60;
+  animation:drawBigTick .42s .1s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes popCheckScale{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes drawBigTick{to{stroke-dashoffset:0}}
+.pal-loading-txt{
+  margin:4px 0 0;font:600 15px/1.2 var(--sans);letter-spacing:.14em;color:#374151;
+  animation:pulseLoad 1.1s ease-in-out infinite;
+}
+@keyframes pulseLoad{0%,100%{opacity:.45}50%{opacity:1}}
+.pal-verified-h{margin:2px 0 0;font:800 19px/1.2 var(--sans);color:#14532d}
+.pal-verified-sub{margin:0;font:500 13px/1.3 var(--sans);color:#4b5563}
+
+
+/* ═══ RICH EMERALD GREEN macOS 27.2 LIQUID GLASS VERIFY POP-UPS (v230) ═══ */
+.mac-win{
+  background:linear-gradient(155deg,rgba(6,78,59,.92) 0%,rgba(4,47,46,.95) 100%)!important;
+  color:#ecfdf5!important;
+  border:1px solid rgba(52,211,153,.38)!important;
+  box-shadow:0 28px 72px rgba(0,0,0,.62),0 0 36px rgba(16,185,129,.22),inset 0 1px 0 rgba(167,243,208,.28)!important;
+}
+.mac-titlebar{
+  background:linear-gradient(180deg,rgba(16,185,129,.22),rgba(6,78,59,.28))!important;
+  border-bottom:1px solid rgba(52,211,153,.22)!important;
+}
+.mac-title{color:#d1fae5!important}
+.pal-verify-title{color:#ecfdf5!important;text-shadow:0 2px 10px rgba(0,0,0,.28)}
+.pal-check-box{
+  background:rgba(240,253,244,.95)!important;border:1.5px solid rgba(52,211,153,.55)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.24)!important;
+}
+.pal-check-box.checked{
+  background:#dcfce7!important;border-color:#22c55e!important;
+  box-shadow:0 0 22px rgba(34,197,94,.38)!important;
+}
+.pal-cb-label{color:#064e3b!important;font-weight:600!important}
+.pal-big-check{
+  background:rgba(52,211,153,.18)!important;border-color:rgba(110,231,183,.65)!important;
+  box-shadow:0 0 28px rgba(16,185,129,.35)!important;
+}
+.pal-big-tick{stroke:#6ee7b7!important}
+.pal-loading-txt{color:#a7f3d0!important}
+.pal-verified-h{color:#ecfdf5!important;font-size:21px!important;text-shadow:0 0 18px rgba(52,211,153,.45)}
+.pal-verified-sub{color:#a7f3d0!important}
+
+.pal-big-tick-solid{stroke:#4ade80!important;filter:drop-shadow(0 0 8px rgba(74,222,128,.65))}
+
+.pal-cb-label{color:#ffffff!important;font-weight:700!important;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.pal-emblem small{color:#d1fae5!important;font-weight:700!important}
+.pal-check-box{background:rgba(16,185,129,.22)!important;border-color:rgba(110,231,183,.55)!important}
+.pal-check-box.checked{background:rgba(34,197,94,.32)!important;border-color:#4ade80!important}
+
+
+/* ═══ KEEP FLOATING AUDIO BAR VISIBLE ON HOME/ALL PAGES WHILE PLAYING (v234) ═══ */
+body.audio-playing #quranAudioBar{
+  display:flex!important;
+  position:fixed!important;left:50%!important;transform:translateX(-50%)!important;
+  bottom:86px!important;z-index:220!important;
+  width:min(420px,calc(100vw - 24px))!important;
+}
+@media(min-width:900px){
+  body.audio-playing.on-home #quranAudioBar{bottom:20px!important}
+}
+
+
+/* ═══ STATIC GROUP LOBBY SCREEN + iOS 27 DURATION POP-UP (v235) ═══ */
+body:not(.on-home):not(.solo):not(.on-hadith):not(.on-prayer):not(.in-session){
+  overflow:hidden!important;
+}
+body:not(.on-home):not(.solo):not(.on-hadith):not(.on-prayer):not(.in-session) #quran{
+  display:none!important;
+}
+body:not(.on-home):not(.solo):not(.on-hadith):not(.on-prayer):not(.in-session) #groupSlot{
+  position:fixed!important;inset:0!important;z-index:80!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:16px!important;
+}
+body:not(.on-home):not(.solo):not(.on-hadith):not(.on-prayer):not(.in-session) #group{
+  width:min(560px,100%)!important;margin:0!important;
+}
+body.in-session #qDurPopBtn,#qDur{display:none!important}
+#durPopModal{z-index:9999!important}
+.dur-pop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.dur-opt{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:14px 10px;border-radius:16px;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#f4f7f5;
+  transition:transform .12s,background .15s,border-color .15s;
+}
+.dur-opt.active{
+  background:linear-gradient(155deg,rgba(16,185,129,.26),rgba(232,192,102,.16));
+  border-color:rgba(52,211,153,.55);color:#ecfdf5;
+}
+.dur-opt:active{transform:scale(.96)}
+.dur-opt strong{font:800 15px/1.2 var(--sans)}
+.dur-opt small{font:500 11px/1.2 var(--sans);color:rgba(244,247,245,.66)}
+
+
+/* ═══ GUEST-ONLY ROLE POP-UP WITH ANIMATED GREEN CHECKMARK & LIVE SWITCH (v236) ═══ */
+.role-pop-card{position:relative}
+.rpc-check{
+  position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:#16a34a;color:#fff;box-shadow:0 0 14px rgba(34,197,94,.55);
+  opacity:0;transform:scale(.4);pointer-events:none;
+  transition:opacity .2s,transform .28s cubic-bezier(.34,1.56,.64,1);
+}
+.role-pop-card.selected{
+  border-color:#22c55e!important;
+  background:linear-gradient(155deg,rgba(22,163,74,.28),rgba(16,185,129,.14))!important;
+  box-shadow:0 0 22px rgba(34,197,94,.28)!important;
+}
+.role-pop-card.selected .rpc-check{opacity:1;transform:scale(1)}
+.role-pop-card.pop-anim .rpc-check{animation:rpcCheckBounce .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes rpcCheckBounce{0%{transform:scale(.35)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.role-pop-status{
+  margin-top:12px;padding:9px 12px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:rgba(22,163,74,.16);border:1px solid rgba(52,211,153,.42);
+  color:#d1fae5;font:600 12px/1.3 var(--sans);text-align:center;
+}
+.role-pop-status.pop-anim{animation:aiMsgGlide .24s cubic-bezier(.22,1,.36,1)}
+.role-pop-status[hidden]{display:none!important}
+.rps-dot{
+  width:20px;height:20px;min-width:20px;border-radius:50%;
+  background:#16a34a;color:#fff;font:800 12px/1 var(--sans);
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 0 10px rgba(34,197,94,.5);
+}
+#rolePopModal.guest-only{background:rgba(5,14,11,.94)!important;backdrop-filter:blur(22px)!important}
+
+
+/* ═══ MINIMIZED CHAT BUBBLE (#liveRestore) & REACTIONS BAR AT BOTTOM BY DEFAULT (v238) ═══ */
+#liveRestore,body.stuck #liveRestore{
+  top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;
+  left:16px!important;right:auto!important;transform:none!important;
+  width:42px!important;height:42px!important;border-radius:50%!important;
+  z-index:225!important;
+}
+#live,body.stuck #live{
+  top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  z-index:225!important;
+}
+
+
+/* ═══ iOS 27 YOUR TURN TO RECITE POP-UP (v239) ═══ */
+#turnPopModal{z-index:9998!important}
+.turn-pop-box{text-align:center!important;padding:24px 20px 22px!important}
+.turn-pop-badge{
+  width:56px;height:56px;margin:0 auto 10px;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  background:linear-gradient(145deg,rgba(16,185,129,.28),rgba(232,192,102,.2));
+  border:1px solid rgba(52,211,153,.48);
+  box-shadow:0 10px 26px rgba(16,185,129,.25);
+}
+.turn-pop-h{margin:0;font:800 18px/1.2 var(--sans);color:#ecfdf5}
+.turn-pop-sub{margin:6px 0 18px;font:500 12.5px/1.35 var(--sans);color:rgba(244,247,245,.72)}
+.turn-pop-btn{
+  width:100%;height:46px;border:0;border-radius:15px;cursor:pointer;
+  background:linear-gradient(180deg,#34d399 0%,#10b981 100%);
+  color:#042f2e;font:800 15px/1 var(--sans);letter-spacing:.01em;
+  box-shadow:0 10px 28px rgba(16,185,129,.42),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .14s,filter .14s;
+}
+.turn-pop-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.turn-pop-btn:active{transform:scale(.96)}
+
+
+/* ═══ ULTRA-COMPACT DYNAMIC ISLAND GROUP PILL (GROWS WITH USERS) (v240) ═══ */
+body.stuck #group{
+  padding:3px 6px!important;
+  max-width:calc(100vw - 16px)!important;
+  transition:width .24s cubic-bezier(.22,1,.36,1),max-width .24s ease!important;
+}
+body.stuck #group #qQueue{gap:4px!important}
+body.stuck #group #qQueue li{padding:2px!important;gap:5px!important}
+body.stuck #group #qQueue li.is-active{padding:2px 8px 2px 2px!important}
+body.stuck #group #qQueue .avatar-wrap,
+body.stuck #group #qQueue .avatar-clip,
+body.stuck #group #qQueue .avatar-clip iframe.avatar{
+  width:28px!important;height:28px!important;
+  min-width:28px!important;min-height:28px!important;
+  max-width:28px!important;max-height:28px!important;
+  flex:0 0 28px!important;
+}
+body.stuck #group #qQueue .turn{font-size:11px!important;gap:4px!important}
+body.stuck #group #qQueue .q-rank{font-size:9px!important;min-width:15px!important;height:15px!important}
+body.stuck #group .q-opts-btn{
+  width:28px!important;height:28px!important;min-width:28px!important;
+}
+body.stuck #group .q-opts-btn svg{width:14px!important;height:14px!important}
+
+
+/* ═══ SUPER-MINIMAL DYNAMIC ISLAND PILL (24px AVATARS + TIMER ONLY) (v241) ═══ */
+body.stuck #group{padding:3px 5px!important}
+body.stuck #group #qQueue .q-rank,
+body.stuck #group #qQueue .turn-state,
+body.stuck #group #qQueue .turn small{display:none!important}
+body.stuck #group #qQueue .avatar-wrap,
+body.stuck #group #qQueue .avatar-clip,
+body.stuck #group #qQueue .avatar-clip iframe.avatar{
+  width:24px!important;height:24px!important;
+  min-width:24px!important;min-height:24px!important;
+  max-width:24px!important;max-height:24px!important;
+  flex:0 0 24px!important;
+}
+body.stuck #group #qQueue li.is-active{padding:2px 7px 2px 2px!important;gap:4px!important}
+body.stuck #group #qQueue .turn{font-size:10.5px!important;font-weight:800!important}
+body.stuck #group .q-opts-btn{width:24px!important;height:24px!important;min-width:24px!important}
+body.stuck #group .q-opts-btn svg{width:12px!important;height:12px!important}
+
+
+/* ═══ DIRECT CLICK GROUP PILL -> iOS 27 ALL-USERS PROFILE POP-UP (NO 3-DOT) (v242) ═══ */
+body.stuck #group .q-opts-btn{display:none!important}
+.q-pop-close{display:none}
+body.stuck #group:not(.opts-open){cursor:pointer}
+body.stuck #group.opts-open{
+  position:fixed!important;left:50%!important;top:50%!important;right:auto!important;
+  transform:translate(-50%,-50%)!important;z-index:9995!important;
+  width:min(420px,calc(100vw - 26px))!important;max-width:420px!important;
+  padding:20px 16px 16px!important;border-radius:26px!important;
+  background:rgba(10,22,18,.95)!important;border:1px solid rgba(255,255,255,.16)!important;
+  backdrop-filter:blur(28px) saturate(185%)!important;-webkit-backdrop-filter:blur(28px) saturate(185%)!important;
+  box-shadow:0 28px 72px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.14)!important;
+  animation:iosPopIn .24s cubic-bezier(.22,1,.36,1)!important;
+}
+body.stuck #group.opts-open::after{display:none!important}
+body.stuck #group.opts-open .q-pop-close{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);
+  color:#fff;font:700 17px/1 var(--sans);cursor:pointer;
+}
+body.stuck #group.opts-open .q-wrap{
+  flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%!important;
+}
+body.stuck #group.opts-open #qQueue{
+  display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;
+  gap:10px!important;width:100%!important;max-height:46vh!important;overflow-y:auto!important;
+  padding:6px 2px!important;
+}
+body.stuck #group.opts-open #qQueue li{
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  padding:10px 6px!important;border-radius:16px!important;gap:6px!important;
+  background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;
+}
+body.stuck #group.opts-open #qQueue .avatar-wrap,
+body.stuck #group.opts-open #qQueue .avatar-clip,
+body.stuck #group.opts-open #qQueue .avatar-clip iframe.avatar{
+  width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;
+  max-width:46px!important;max-height:46px!important;flex:0 0 46px!important;
+}
+body.stuck #group.opts-open #qQueue li .who{display:block!important;text-align:center!important}
+body.stuck #group.opts-open #qQueue .q-rank{display:inline-flex!important}
+body.stuck #group.opts-open .lobby-actions{
+  position:static!important;transform:none!important;width:100%!important;
+  padding:10px 0 0!important;border:0!important;border-top:1px solid rgba(255,255,255,.1)!important;
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+  animation:none!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;
+}
+body.stuck #group.opts-open .lobby-actions::before{display:none!important}
+body.stuck #group.opts-open .lobby-actions>*{flex:1 1 120px!important;min-height:38px!important}
+
+
+/* ═══ CLEAN iOS 27 DYNAMIC ISLAND PILL (ZERO NESTED BOXES / OVALS) (v243) ═══ */
+body.stuck #quran{padding-top:46px!important}
+body.stuck #group:not(.opts-open){
+  height:38px!important;min-height:38px!important;
+  padding:4px 10px 4px 6px!important;border-radius:999px!important;
+  background:rgba(8,18,15,.88)!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  backdrop-filter:blur(22px) saturate(185%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(185%)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.16)!important;
+  display:inline-flex!important;align-items:center!important;
+  transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s ease!important;
+}
+body.stuck #group:not(.opts-open):hover{
+  border-color:rgba(226,184,87,.45)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.52),0 0 16px rgba(16,185,129,.2)!important;
+}
+body.stuck #group:not(.opts-open):active{
+  transform:translate3d(-50%,0,0) scale(.96)!important;
+}
+body.stuck #group:not(.opts-open) .q-wrap{
+  height:100%!important;padding:0!important;margin:0!important;gap:6px!important;
+}
+body.stuck #group:not(.opts-open) #qQueue{
+  padding:0 2px!important;margin:0!important;gap:6px!important;
+  align-items:center!important;height:100%!important;
+}
+body.stuck #group:not(.opts-open) #qQueue li,
+body.stuck #group:not(.opts-open) #qQueue li.is-reciter,
+body.stuck #group:not(.opts-open) #qQueue li.now,
+body.stuck #group:not(.opts-open) #qQueue li.is-active{
+  min-height:0!important;height:28px!important;
+  padding:0!important;margin:0!important;gap:6px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:999px!important;display:inline-flex!important;align-items:center!important;
+}
+body.stuck #group:not(.opts-open) #qQueue li::after{
+  display:none!important;content:none!important;
+}
+body.stuck #group:not(.opts-open) #qQueue .turn .rec-txt,
+body.stuck #group:not(.opts-open) #qQueue .turn iframe.name{
+  display:none!important;
+}
+body.stuck #group:not(.opts-open) #qQueue .avatar-wrap,
+body.stuck #group:not(.opts-open) #qQueue .avatar-clip,
+body.stuck #group:not(.opts-open) #qQueue .avatar-clip iframe.avatar{
+  width:26px!important;height:26px!important;
+  min-width:26px!important;min-height:26px!important;
+  max-width:26px!important;max-height:26px!important;
+  flex:0 0 26px!important;margin:0!important;
+}
+body.stuck #group:not(.opts-open) #qQueue li:not(.is-active) .avatar-clip{
+  border:1.5px solid rgba(255,255,255,.24)!important;border-radius:50%!important;
+}
+body.stuck #group:not(.opts-open) #qQueue li.is-active .avatar-wrap{
+  box-shadow:0 0 10px rgba(34,197,94,.45)!important;
+}
+body.stuck #group:not(.opts-open) #qQueue li.is-active .avatar-wrap::before{inset:-2px!important}
+body.stuck #group:not(.opts-open) #qQueue li.is-active .avatar-wrap::after{display:none!important}
+body.stuck #group:not(.opts-open) #qQueue .turn{
+  font:800 12px/1 var(--sans)!important;color:#fde68a!important;
+  letter-spacing:.02em!important;margin:0 2px 0 1px!important;
+}
+body.stuck #group:not(.opts-open) #qQueue .turn .t-val{min-width:30px!important}
+
+/* Clean expanded iOS 27 Profile Pop-up when pill is clicked (.opts-open) */
+body.stuck #group.opts-open #qQueue li{
+  min-height:96px!important;height:auto!important;
+}
+body.stuck #group.opts-open #qQueue .turn .rec-txt{display:inline!important}
+
+
+/* ═══ SPLIT PROFILES ONLY + PURE WARM GLOW (NO GREEN VIBES, RECITER 1ST) (v244) ═══ */
+body.in-session #topbar{display:none!important}
+body.in-session #quran,body.stuck #quran{padding-top:48px!important}
+
+/* Outer container invisible: profiles float split & clean with zero outer box or green tint */
+body.in-session #group:not(.opts-open),
+body.stuck #group:not(.opts-open){
+  position:fixed!important;top:8px!important;left:50%!important;right:auto!important;
+  transform:translate3d(-50%,0,0)!important;z-index:235!important;
+  width:fit-content!important;max-width:calc(100vw - 20px)!important;
+  height:auto!important;min-height:0!important;
+  padding:4px 6px!important;margin:0!important;
+  background:transparent!important;border:0!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  display:inline-flex!important;align-items:center!important;cursor:pointer!important;
+}
+body.in-session #group:not(.opts-open) summary,
+body.in-session #group:not(.opts-open) #qInfo,
+body.in-session #group:not(.opts-open) #qTotal,
+body.in-session #group:not(.opts-open) .lobby-actions,
+body.in-session #group:not(.opts-open) .q-opts-btn{
+  display:none!important;
+}
+body.in-session #group:not(.opts-open) .q-wrap,
+body.stuck #group:not(.opts-open) .q-wrap{
+  display:inline-flex!important;flex-direction:row!important;align-items:center!important;
+  gap:0!important;padding:0!important;margin:0!important;width:auto!important;
+}
+
+/* Split profile row: clean spacing between standalone circular avatars */
+body.in-session #group:not(.opts-open) #qQueue,
+body.stuck #group:not(.opts-open) #qQueue{
+  display:inline-flex!important;flex-direction:row!important;align-items:center!important;
+  gap:10px!important;padding:6px 8px!important;margin:0!important;
+  overflow-x:auto!important;overflow-y:visible!important;scrollbar-width:none!important;
+}
+body.in-session #group:not(.opts-open) #qQueue::-webkit-scrollbar{display:none!important}
+
+/* Strip all green boxes, green borders, and #1/#2 badges from every profile item */
+body.in-session #group:not(.opts-open) #qQueue li,
+body.in-session #group:not(.opts-open) #qQueue li.is-reciter,
+body.in-session #group:not(.opts-open) #qQueue li.now,
+body.in-session #group:not(.opts-open) #qQueue li.is-active,
+body.stuck #group:not(.opts-open) #qQueue li,
+body.stuck #group:not(.opts-open) #qQueue li.is-reciter,
+body.stuck #group:not(.opts-open) #qQueue li.now,
+body.stuck #group:not(.opts-open) #qQueue li.is-active{
+  min-height:0!important;height:auto!important;width:auto!important;
+  padding:0!important;margin:0!important;gap:6px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:999px!important;display:inline-flex!important;align-items:center!important;
+  flex:0 0 auto!important;
+}
+body.in-session #group:not(.opts-open) #qQueue li::after,
+body.stuck #group:not(.opts-open) #qQueue li::after,
+#qQueue li.is-reciter::after,
+#qQueue li.now::after,
+#qQueue li.is-active::after{
+  display:none!important;content:none!important;
+}
+#qQueue li.is-reciter{
+  border-color:rgba(255,255,255,.14)!important;
+  background:rgba(255,255,255,.05)!important;
+}
+body.in-session #group:not(.opts-open) #qQueue li .who,
+body.in-session #group:not(.opts-open) #qQueue .turn .rec-txt,
+body.in-session #group:not(.opts-open) #qQueue .turn iframe.name,
+body.stuck #group:not(.opts-open) #qQueue li .who,
+body.stuck #group:not(.opts-open) #qQueue .turn .rec-txt,
+body.stuck #group:not(.opts-open) #qQueue .turn iframe.name{
+  display:none!important;
+}
+
+/* Inactive split circular profiles */
+body.in-session #group:not(.opts-open) #qQueue .avatar-wrap,
+body.in-session #group:not(.opts-open) #qQueue .avatar-clip,
+body.in-session #group:not(.opts-open) #qQueue .avatar-clip iframe.avatar,
+body.stuck #group:not(.opts-open) #qQueue .avatar-wrap,
+body.stuck #group:not(.opts-open) #qQueue .avatar-clip,
+body.stuck #group:not(.opts-open) #qQueue .avatar-clip iframe.avatar{
+  width:30px!important;height:30px!important;
+  min-width:30px!important;min-height:30px!important;
+  max-width:30px!important;max-height:30px!important;
+  flex:0 0 30px!important;margin:0!important;border-radius:50%!important;
+}
+body.in-session #group:not(.opts-open) #qQueue li .avatar-wrap,
+body.stuck #group:not(.opts-open) #qQueue li .avatar-wrap{
+  border:1.5px solid rgba(255,255,255,.32)!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.42)!important;
+  background:rgba(15,18,24,.75)!important;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease!important;
+}
+
+/* 1st position Active Reciter: pure warm luminous glow ONLY (zero green ring!) */
+#qQueue li.is-active .avatar-wrap::before,
+#qQueue li.is-active .avatar-wrap::after{
+  display:none!important;content:none!important;animation:none!important;
+}
+body.in-session #group:not(.opts-open) #qQueue li.now .avatar-wrap,
+body.in-session #group:not(.opts-open) #qQueue li.is-active .avatar-wrap,
+body.stuck #group:not(.opts-open) #qQueue li.now .avatar-wrap,
+body.stuck #group:not(.opts-open) #qQueue li.is-active .avatar-wrap{
+  width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+  max-width:34px!important;max-height:34px!important;flex:0 0 34px!important;
+  border:2px solid rgba(255,238,186,.95)!important;
+  box-shadow:0 0 14px rgba(255,218,120,.85),0 0 28px rgba(255,245,214,.42),0 4px 14px rgba(0,0,0,.45)!important;
+}
+body.in-session #group:not(.opts-open) #qQueue li.now .avatar-clip,
+body.in-session #group:not(.opts-open) #qQueue li.now .avatar-clip iframe.avatar,
+body.in-session #group:not(.opts-open) #qQueue li.is-active .avatar-clip,
+body.in-session #group:not(.opts-open) #qQueue li.is-active .avatar-clip iframe.avatar,
+body.stuck #group:not(.opts-open) #qQueue li.now .avatar-clip,
+body.stuck #group:not(.opts-open) #qQueue li.now .avatar-clip iframe.avatar,
+body.stuck #group:not(.opts-open) #qQueue li.is-active .avatar-clip,
+body.stuck #group:not(.opts-open) #qQueue li.is-active .avatar-clip iframe.avatar{
+  width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
+  max-width:30px!important;max-height:30px!important;
+}
+
+/* Clean minimal timer pill beside 1st (active) profile — neutral frosted dark glass, zero green */
+body.in-session #group:not(.opts-open) #qQueue .turn:not(:empty),
+body.stuck #group:not(.opts-open) #qQueue .turn:not(:empty){
+  padding:3px 7px!important;border-radius:999px!important;
+  background:rgba(16,18,24,.78)!important;border:1px solid rgba(255,238,186,.35)!important;
+  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+  color:#fef3c7!important;font:800 11px/1 var(--sans)!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.35)!important;
+  margin:0 2px 0 0!important;
+}
+
+/* Expanded iOS 27 All-Users Pop-up (.opts-open): clean neutral dark frosted glass, no green tint */
+body.in-session #group.opts-open,
+body.stuck #group.opts-open{
+  position:fixed!important;left:50%!important;top:50%!important;right:auto!important;
+  transform:translate(-50%,-50%)!important;z-index:9995!important;
+  width:min(420px,calc(100vw - 26px))!important;max-width:420px!important;
+  padding:20px 16px 16px!important;border-radius:26px!important;
+  background:rgba(16,18,24,.94)!important;border:1px solid rgba(255,255,255,.16)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;-webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  box-shadow:0 28px 72px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+body.in-session #group.opts-open summary{display:none!important}
+body.in-session #group.opts-open .q-pop-close{display:inline-flex!important}
+body.in-session #group.opts-open #qQueue li.is-active{
+  border-color:rgba(255,230,150,.65)!important;
+  box-shadow:0 0 18px rgba(255,218,120,.32)!important;
+}
+
+
+/* ═══ TIMER BELOW ACTIVE PROFILE + ALIGNED TOP BASELINE + UNCLIPPED GLOW (v245) ═══ */
+body.in-session #group:not(.opts-open) #qQueue,
+body.stuck #group:not(.opts-open) #qQueue{
+  align-items:flex-start!important;gap:12px!important;
+  padding:8px 14px!important;overflow:visible!important;
+}
+body.in-session #group:not(.opts-open) #qQueue li,
+body.stuck #group:not(.opts-open) #qQueue li{
+  flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;gap:4px!important;
+  overflow:visible!important;
+}
+body.in-session #group:not(.opts-open) #qQueue .turn:not(:empty),
+body.stuck #group:not(.opts-open) #qQueue .turn:not(:empty){
+  padding:2px 6px!important;font-size:10px!important;margin:0!important;
+}
+body.in-session #group:not(.opts-open) #qQueue li:not(.now):not(.is-active),
+body.stuck #group:not(.opts-open) #qQueue li:not(.now):not(.is-active){
+  margin-top:2px!important;
+}
+
+
+/* ═══ iOS 26 LIQUID GLASS CAPSULE AROUND SPLIT PROFILES (v246) ═══ */
+body.in-session #group:not(.opts-open),
+body.stuck #group:not(.opts-open){
+  padding:4px 12px!important;border-radius:999px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.09) 55%,rgba(255,255,255,.18) 100%)!important;
+  border:1px solid rgba(255,255,255,.44)!important;
+  backdrop-filter:blur(22px) saturate(210%) brightness(1.05)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(210%) brightness(1.05)!important;
+  box-shadow:
+    0 10px 30px rgba(0,0,0,.22),
+    inset 0 1.5px 1px rgba(255,255,255,.68),
+    inset 0 -1px 2px rgba(0,0,0,.14)!important;
+}
+body.in-session #group:not(.opts-open) #qQueue,
+body.stuck #group:not(.opts-open) #qQueue{
+  padding:3px 4px!important;gap:10px!important;
+}
+body.in-session #group:not(.opts-open) #qQueue .turn:not(:empty),
+body.stuck #group:not(.opts-open) #qQueue .turn:not(:empty){
+  background:rgba(15,20,28,.62)!important;
+  border:1px solid rgba(255,255,255,.32)!important;
+  backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+  color:#fff!important;
+}
+
+
+/* ═══ TIGHT SYMMETRICAL iOS 26 LIQUID GLASS PILL + FLOATING TIMER BADGE (v247) ═══ */
+body.in-session #group:not(.opts-open),
+body.stuck #group:not(.opts-open){
+  height:44px!important;padding:4px 10px!important;overflow:visible!important;
+}
+body.in-session #group:not(.opts-open) #qQueue,
+body.stuck #group:not(.opts-open) #qQueue{
+  align-items:center!important;padding:0!important;gap:9px!important;overflow:visible!important;
+}
+body.in-session #group:not(.opts-open) #qQueue li,
+body.stuck #group:not(.opts-open) #qQueue li{
+  position:relative!important;margin-top:0!important;
+}
+body.in-session #group:not(.opts-open) #qQueue .turn:not(:empty),
+body.stuck #group:not(.opts-open) #qQueue .turn:not(:empty){
+  position:absolute!important;top:calc(100% + 6px)!important;left:50%!important;
+  transform:translateX(-50%)!important;white-space:nowrap!important;
+  padding:2px 7px!important;font-size:10px!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.28)!important;
+}
+
+
+/* ═══ MATCHED PROPORTIONAL SIZING ON LIQUID GLASS GROUP PILL (v248) ═══ */
+body.in-session #group:not(.opts-open),
+body.stuck #group:not(.opts-open){
+  height:42px!important;padding:4px 8px!important;
+}
+body.in-session #group:not(.opts-open) #qQueue .avatar-wrap,
+body.in-session #group:not(.opts-open) #qQueue .avatar-clip,
+body.in-session #group:not(.opts-open) #qQueue .avatar-clip iframe.avatar,
+body.stuck #group:not(.opts-open) #qQueue .avatar-wrap,
+body.stuck #group:not(.opts-open) #qQueue .avatar-clip,
+body.stuck #group:not(.opts-open) #qQueue .avatar-clip iframe.avatar,
+body.in-session #group:not(.opts-open) #qQueue li.now .avatar-wrap,
+body.in-session #group:not(.opts-open) #qQueue li.is-active .avatar-wrap,
+body.stuck #group:not(.opts-open) #qQueue li.now .avatar-wrap,
+body.stuck #group:not(.opts-open) #qQueue li.is-active .avatar-wrap{
+  width:32px!important;height:32px!important;
+  min-width:32px!important;min-height:32px!important;
+  max-width:32px!important;max-height:32px!important;
+  flex:0 0 32px!important;
+}
+body.in-session #group:not(.opts-open) #qQueue li.now .avatar-clip,
+body.in-session #group:not(.opts-open) #qQueue li.now .avatar-clip iframe.avatar,
+body.in-session #group:not(.opts-open) #qQueue li.is-active .avatar-clip,
+body.in-session #group:not(.opts-open) #qQueue li.is-active .avatar-clip iframe.avatar,
+body.stuck #group:not(.opts-open) #qQueue li.now .avatar-clip,
+body.stuck #group:not(.opts-open) #qQueue li.now .avatar-clip iframe.avatar,
+body.stuck #group:not(.opts-open) #qQueue li.is-active .avatar-clip,
+body.stuck #group:not(.opts-open) #qQueue li.is-active .avatar-clip iframe.avatar{
+  width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+  max-width:28px!important;max-height:28px!important;
+}
+@media(max-width:480px){
+  body.in-session #group:not(.opts-open),
+  body.stuck #group:not(.opts-open){height:38px!important;padding:3px 7px!important}
+  body.in-session #group:not(.opts-open) #qQueue .avatar-wrap,
+  body.stuck #group:not(.opts-open) #qQueue .avatar-wrap,
+  body.in-session #group:not(.opts-open) #qQueue li.is-active .avatar-wrap,
+  body.stuck #group:not(.opts-open) #qQueue li.is-active .avatar-wrap{
+    width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;flex:0 0 28px!important;
   }
 }
 
 
-/* v178: Slim top-attached static bar with ☰ menu button integrated on the left before avatars */
-#barMenuBtn{display:none}
-body.stuck #barMenuBtn{
-  display:inline-flex !important;
-  align-items:center !important;
-  justify-content:center !important;
-  width:34px !important;height:34px !important;min-width:34px !important;
-  padding:0 !important;border-radius:50% !important;flex:none !important;
-  background:rgba(255,255,255,.08) !important;
-  border:1px solid rgba(212,166,74,.45) !important;
-  color:#f7e2a8 !important;cursor:pointer !important;
+/* ═══ FIX EXPANDED GROUP POP-UP LAYOUT & BUTTON OVERFLOW (v249) ═══ */
+body.in-session #group.opts-open,
+body.stuck #group.opts-open{
+  padding:42px 16px 16px!important;
 }
-body.stuck #barMenuBtn:hover{background:rgba(212,166,74,.18) !important}
-body.stuck #barMenuBtn:active{transform:scale(.93)}
+body.in-session #group.opts-open #qQueue,
+body.stuck #group.opts-open #qQueue{
+  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
+  gap:10px!important;width:100%!important;padding:4px 0!important;
+}
+body.in-session #group.opts-open #qQueue li,
+body.stuck #group.opts-open #qQueue li{
+  width:118px!important;min-width:110px!important;flex:0 0 auto!important;
+  padding:12px 8px 10px!important;overflow:hidden!important;
+}
+body.in-session #group.opts-open #qQueue .turn,
+body.stuck #group.opts-open #qQueue .turn{
+  flex-direction:column!important;gap:2px!important;font-size:11px!important;
+  white-space:normal!important;text-align:center!important;
+}
+body.in-session #group.opts-open .lobby-actions,
+body.stuck #group.opts-open .lobby-actions{
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;
+  width:100%!important;padding:12px 0 0!important;
+}
+body.in-session #group.opts-open .lobby-actions>*,
+body.stuck #group.opts-open .lobby-actions>*{
+  width:100%!important;min-width:0!important;margin:0!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  padding:8px 10px!important;font-size:12.5px!important;
+}
+body.in-session #group.opts-open #qTimeVoiceBtn,
+body.stuck #group.opts-open #qTimeVoiceBtn{
+  grid-column:1 / -1!important;
+}
 
-/* Hide the separate floating ☰ pill while compact static bar is docked (it lives inside the bar now!) */
-body.stuck:not(.tb-open) #topbar.tb-collapsed{
+
+/* ═══ EMERALD GREEN LIQUID GLASS PILL & TIMER BG (v250) ═══ */
+body.in-session #group:not(.opts-open),
+body.stuck #group:not(.opts-open){
+  background:linear-gradient(135deg,rgba(16,185,129,.48) 0%,rgba(6,78,59,.68) 100%)!important;
+  border:1px solid rgba(110,231,183,.55)!important;
+  box-shadow:0 10px 28px rgba(6,78,59,.38),inset 0 1.5px 1px rgba(255,255,255,.48)!important;
+}
+body.in-session #group:not(.opts-open) #qQueue .turn:not(:empty),
+body.stuck #group:not(.opts-open) #qQueue .turn:not(:empty){
+  background:linear-gradient(135deg,rgba(16,185,129,.82),rgba(6,78,59,.9))!important;
+  border:1px solid rgba(167,243,208,.6)!important;
+  color:#ecfdf5!important;
+}
+
+
+/* =====================================================================
+   v251: Combined UI/UX updates (items 1-9)
+   ===================================================================== */
+
+/* 1 & 3. Hide About/creator leftovers, #lobbySteps, and #iosBackBtn */
+#aboutModal,#aboutOpenBtn,#lobbySteps,#iosBackBtn,.side-about-card,[data-cat="about"],[data-side-cat="about"]{
   display:none !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
 }
 
-/* Attach bar right to the very top with minimal compact height */
-body.stuck:not(.tb-open) #group{
-  top:0 !important;
-  left:50% !important;
-  transform:translateX(-50%) !important;
-  width:min(1060px,calc(100vw - 8px)) !important;
-  border-radius:0 0 18px 18px !important;
-  border-top:0 !important;
-  padding:3px 10px !important;
-  min-height:0 !important;
+/* 2. Fix Free4Talk cross-origin profile iframe white box & match 40x40px */
+iframe.avatar,.avatar-wrap iframe,.avatar-clip iframe{
+  color-scheme:light !important;
+  background:transparent !important;
+  width:40px !important;
+  height:40px !important;
 }
-body.stuck.tb-open #group{
-  top:52px !important;
-  left:50% !important;
-  transform:translateX(-50%) !important;
-  width:min(1060px,calc(100vw - 8px)) !important;
-  border-radius:16px !important;
-  padding:3px 10px !important;
+.avatar-wrap,.avatar-clip{
+  width:40px !important;
+  height:40px !important;
+}
+
+/* 3. Always-static top bar during Group Quran sessions; never trapped by transform */
+#groupSlot{
+  transform:none !important;
+  animation:none !important;
+}
+body.in-session #group,
+body.insession #group,
+body.stuck #group{
+  position:fixed !important;
+  top:0 !important;
+  left:0 !important;
+  right:0 !important;
+  width:100% !important;
+  z-index:40 !important;
+  margin:0 !important;
+  transform:none !important;
+  padding:4px 10px !important;
+  border-radius:0 0 16px 16px !important;
+  background:rgba(9,24,21,.92) !important;
+  backdrop-filter:blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%) !important;
+  border-top:0 !important;
+  border-bottom:1px solid rgba(212,166,74,.45) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.42) !important;
+  box-sizing:border-box !important;
+}
+body.stuck #group summary,
+body.stuck #group #qInfo,
+body.stuck #group #qTotal{
+  display:none !important;
 }
 body.stuck #group .q-wrap{
-  gap:6px !important;
+  display:flex !important;
   align-items:center !important;
-}
-body.stuck #group #qQueue{
-  padding:4px 6px 3px 4px !important;
   gap:6px !important;
+  flex-wrap:nowrap !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  overflow-x:auto !important;
+  scrollbar-width:none !important;
 }
-body.stuck #group #qQueue li{
-  min-height:0 !important;
-  padding:2px 6px !important;
-  gap:5px !important;
-}
-body.stuck #group #qQueue li.is-active{
-  padding-right:10px !important;
-}
-body.stuck #group #qQueue li::after{
-  top:-3px;right:-3px;
-  min-width:16px;height:16px;font-size:9.5px;line-height:16px;padding:0 3px;
-}
-body.stuck #group .lobby-actions > *{
-  min-height:28px !important;
-  padding:4px 10px !important;
-  font-size:11px !important;
-}
-@media(max-width:640px){
-  body.stuck:not(.tb-open) #group{
-    top:0 !important;
-    left:50% !important;
-    width:100vw !important;
-    border-radius:0 0 14px 14px !important;
-    padding:3px 6px !important;
-  }
-  body.stuck.tb-open #group{
-    top:50px !important;
-    left:50% !important;
-    width:calc(100vw - 8px) !important;
-    padding:3px 6px !important;
-  }
-  body.stuck #group .q-wrap{
-    flex-direction:row !important;
-    flex-wrap:wrap !important;
-    align-items:center !important;
-    gap:4px !important;
-  }
-  body.stuck #group #qQueue{
-    flex:1 1 calc(100% - 42px) !important;
-    padding:3px 4px !important;
-  }
-  body.stuck #group .lobby-actions{
-    width:100% !important;
-    justify-content:center !important;
-    padding-bottom:2px !important;
-  }
-}
+body.stuck #group .q-wrap::-webkit-scrollbar{display:none}
 
-
-/* v179: Expand menu options inline right next to ☰ inside the bar; avatars smoothly adjust */
-#barMenuBtn.is-open{
+/* 4. Inline hamburger menu (☰) & Surah button inside static bar */
+.bar-menu-btn{
+  cursor:pointer;
+  flex:0 0 auto;
+  width:32px;height:32px;
+  border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(212,166,74,.38);
+  color:#f5ebd2;
+  padding:0;
+}
+.bar-menu-btn.is-open{
   background:rgba(212,166,74,.25) !important;
-  border-color:var(--brass) !important;
+  border-color:var(--brass,#d4a64a) !important;
 }
 .bar-menu-opts{display:none}
-body.stuck .bar-menu-opts:not([hidden]){
+.bar-menu-opts:not([hidden]){
   display:inline-flex !important;
   align-items:center !important;
   gap:5px !important;
@@ -3833,11 +5055,6 @@ body.stuck .bar-menu-opts:not([hidden]){
   border-radius:999px !important;
   background:rgba(255,255,255,.05) !important;
   border:1px solid rgba(212,166,74,.32) !important;
-  animation:barOptsIn .18s ease-out !important;
-}
-@keyframes barOptsIn{
-  from{opacity:0;transform:translateX(-6px) scale(.96)}
-  to{opacity:1;transform:translateX(0) scale(1)}
 }
 .bmo-btn{
   cursor:pointer;
@@ -3848,13 +5065,15 @@ body.stuck .bar-menu-opts:not([hidden]){
   color:#efe6d0;font-size:11px;font-weight:600;white-space:nowrap;
 }
 .bmo-btn:hover{background:rgba(212,166,74,.18);border-color:rgba(212,166,74,.5)}
+.bmo-surah{
+  background:rgba(212,166,74,.14) !important;
+  border-color:rgba(212,166,74,.48) !important;
+  color:#f9e6b2 !important;
+}
 .bmo-prayer{border-color:rgba(212,166,74,.45)}
 .bmo-prayer b{color:#fff;font-variant-numeric:tabular-nums}
-.bmo-prayer #bmoPName{color:var(--brass);font-weight:700}
-.bmo-rules{
-  background:linear-gradient(180deg,rgba(237,208,122,.22),rgba(226,184,87,.12));
-  border-color:rgba(226,184,87,.45);color:#f9e6b2;
-}
+.bmo-prayer #bmoPDot{color:#34d399;font-size:9px}
+.bmo-prayer #bmoPName{color:var(--brass,#d4a64a);font-weight:700}
 .bmo-pill{
   display:inline-flex;align-items:center;height:28px;padding:0 9px;border-radius:999px;
   background:rgba(226,184,87,.16);border:1px solid rgba(226,184,87,.42);
@@ -3864,18 +5083,127 @@ body.stuck .bar-menu-opts:not([hidden]){
 body.stuck #group #qQueue{
   flex:1 1 0 !important;
   min-width:0 !important;
-  transition:all .18s ease !important;
+  overflow-x:auto !important;
+  scrollbar-width:none !important;
 }
-@media(max-width:640px){
-  body.stuck .bar-menu-opts:not([hidden]){
-    max-width:calc(100% - 42px) !important;
-    overflow-x:auto !important;
+body.stuck #group #qQueue::-webkit-scrollbar{display:none}
+body.stuck #group .lobby-actions{
+  display:inline-flex !important;
+  align-items:center !important;
+  flex-wrap:nowrap !important;
+  gap:5px !important;
+  flex:0 0 auto !important;
+}
+
+/* 6. Right-side vertical dock & left-side zoom/jump controls */
+body.in-session #appTabBar,
+body.insession #appTabBar,
+body.stuck #appTabBar{
+  opacity:1 !important;
+  pointer-events:auto !important;
+  visibility:visible !important;
+}
+@media(min-width:900px){
+  #appTabBar{
+    left:auto !important;
+    right:8px !important;
+    top:84px !important;
+    bottom:auto !important;
+    transform:none !important;
+    width:54px !important;
+    padding:7px 4px !important;
+    gap:5px !important;
+    border-radius:18px !important;
+    max-height:calc(100vh - 96px) !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    z-index:25 !important;
+    box-sizing:border-box !important;
+    scrollbar-width:none !important;
+  }
+  #appTabBar::-webkit-scrollbar{display:none}
+  body.dock-hidden #appTabBar{
+    transform:translateX(calc(100% + 24px)) !important;
+  }
+  #appTabBar .tab-item{
+    width:46px !important;
+    min-width:0 !important;
+    max-width:46px !important;
+    margin:0 auto !important;
+    padding:4px 2px !important;
+    gap:3px !important;
+    border-radius:12px !important;
+    font-size:9px !important;
+    line-height:1.05 !important;
+    letter-spacing:0 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    text-align:center !important;
+    box-sizing:border-box !important;
+  }
+  #appTabBar .tab-ico-wrap{
+    width:26px !important;
+    height:26px !important;
+    border-radius:7px !important;
+    margin:0 auto !important;
+    transform-origin:center center !important;
+    flex:0 0 auto !important;
+  }
+  #appTabBar .tab-item:hover .tab-ico-wrap,
+  #appTabBar .tab-item.active .tab-ico-wrap{
+    transform:scale(1.08) !important;
+  }
+  #jump{left:16px !important;right:auto !important}
+  .zoom-pill{left:16px !important;right:auto !important}
+  body.header-hidden .zoom-pill,
+  body.header-hidden #jump{
+    transform:translateX(calc(-100% - 24px)) !important;
+  }
+  body:not(.on-home):not(.solo) .app{
+    padding-right:72px !important;
+    padding-left:18px !important;
+    box-sizing:border-box !important;
+  }
+}
+@media(max-height:440px) and (min-width:900px){
+  #appTabBar{
+    top:68px !important;
+    width:46px !important;
+    padding:4px 2px !important;
+    gap:2px !important;
+  }
+  #appTabBar .tab-item{
+    width:40px !important;
+    max-width:40px !important;
+    padding:2px 1px !important;
+    font-size:8px !important;
+  }
+  #appTabBar .tab-ico-wrap{
+    width:20px !important;
+    height:20px !important;
+    border-radius:5px !important;
   }
 }
 
+/* 7. Hide .reader-head and #quranAudioBar during Group Quran sessions */
+body.in-session #quran .reader-head,
+body.insession #quran .reader-head,
+body.stuck #quran .reader-head,
+body.in-session #quranAudioBar,
+body.insession #quranAudioBar,
+body.stuck #quranAudioBar{
+  display:none !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
 
-/* v181: Fix Group Quran card clipping/overlap inside #quranModeModal + force #iosBackBtn hidden */
-#iosBackBtn{display:none !important;visibility:hidden !important;pointer-events:none !important}
+/* 9. Fix modal card stacking/clipping in #quranModeModal and #prayerModeModal */
 #quranModeModal .qm-box,#prayerModeModal .qm-box{
   width:min(94vw,420px) !important;
   height:auto !important;
@@ -3905,304 +5233,4 @@ body.stuck #group #qQueue{
   flex:0 0 auto !important;
   box-sizing:border-box !important;
   overflow:hidden !important;
-}
-
-
-/* v182: Swap vertical dock to RIGHT, zoom/jump to LEFT, hide .reader-head in Group Quran, Surah button style */
-@media(min-width:900px){
-  #appTabBar{
-    left:auto !important;
-    right:10px !important;
-  }
-  #jump{
-    left:16px !important;
-    right:auto !important;
-  }
-  .zoom-pill{
-    left:16px !important;
-    right:auto !important;
-  }
-  body.header-hidden .zoom-pill,
-  body.header-hidden #jump{
-    transform:translateX(calc(-100% - 24px)) !important;
-  }
-}
-body.in-session #quran .reader-head,
-body.stuck #quran .reader-head{
-  display:none !important;
-}
-.bmo-surah{
-  background:rgba(212,166,74,.14) !important;
-  border-color:rgba(212,166,74,.48) !important;
-  color:#f9e6b2 !important;
-}
-
-
-/* v183: Keep vertical dock static below top bar, fix centered icon alignment, prevent overlap with Start Reciting & Surah pages */
-body.in-session #group,
-body.insession #group,
-body.stuck #group{
-  z-index:30 !important;
-}
-body.stuck #group{
-  position:fixed !important;
-  top:0 !important;
-  box-sizing:border-box !important;
-}
-body.in-session #appTabBar,
-body.insession #appTabBar,
-body.stuck #appTabBar{
-  opacity:1 !important;
-  pointer-events:auto !important;
-  visibility:visible !important;
-}
-@media(min-width:900px){
-  body.in-session #appTabBar,
-  body.insession #appTabBar,
-  body.stuck #appTabBar{
-    transform:none !important;
-  }
-  #appTabBar{
-    left:auto !important;
-    right:10px !important;
-    top:76px !important;
-    bottom:auto !important;
-    transform:none !important;
-    width:62px !important;
-    max-height:calc(100vh - 92px) !important;
-    overflow-y:auto !important;
-    overflow-x:hidden !important;
-    padding:8px 5px !important;
-    display:flex !important;
-    flex-direction:column !important;
-    align-items:center !important;
-    justify-content:flex-start !important;
-    gap:6px !important;
-    z-index:20 !important;
-    box-sizing:border-box !important;
-    scrollbar-width:none !important;
-  }
-  #appTabBar::-webkit-scrollbar{display:none}
-  body.dock-hidden #appTabBar{
-    transform:translateX(calc(100% + 24px)) !important;
-  }
-  #appTabBar .tab-item{
-    width:50px !important;
-    min-width:0 !important;
-    max-width:50px !important;
-    margin:0 auto !important;
-    padding:5px 2px !important;
-    display:flex !important;
-    flex-direction:column !important;
-    align-items:center !important;
-    justify-content:center !important;
-    gap:3px !important;
-    text-align:center !important;
-    border-radius:14px !important;
-    box-sizing:border-box !important;
-  }
-  #appTabBar .tab-ico-wrap{
-    width:28px !important;
-    height:28px !important;
-    border-radius:8px !important;
-    margin:0 auto !important;
-    transform-origin:center center !important;
-    display:block !important;
-    flex:0 0 auto !important;
-  }
-  #appTabBar .tab-ico-wrap img{
-    width:100% !important;
-    height:100% !important;
-    object-fit:cover !important;
-    display:block !important;
-  }
-  body:not(.on-home):not(.solo) .app{
-    padding-right:82px !important;
-    padding-left:20px !important;
-    box-sizing:border-box !important;
-  }
-}
-@media(max-height:540px) and (min-width:900px){
-  #appTabBar{
-    top:66px !important;
-    max-height:calc(100vh - 76px) !important;
-    gap:3px !important;
-    padding:5px 4px !important;
-  }
-  #appTabBar .tab-item{padding:3px 2px !important;font-size:8.5px !important}
-  #appTabBar .tab-ico-wrap{width:24px !important;height:24px !important}
-}
-@media(max-width:899px){
-  body.in-session #appTabBar,
-  body.insession #appTabBar,
-  body.stuck #appTabBar{
-    transform:translateX(-50%) !important;
-  }
-  #appTabBar .tab-item{
-    min-width:0 !important;
-    padding:4px 2px !important;
-    text-align:center !important;
-  }
-  #appTabBar .tab-ico-wrap{
-    margin:0 auto !important;
-    transform-origin:center center !important;
-  }
-}
-/* Make all static bar controls neatly scrollable/adjustable so no button gets cut off */
-body.stuck #group .q-row,
-body.stuck #group .bar-inner{
-  min-width:0 !important;
-  max-width:100% !important;
-  overflow-x:auto !important;
-  scrollbar-width:none !important;
-}
-body.stuck #group .q-row::-webkit-scrollbar,
-body.stuck #group .bar-inner::-webkit-scrollbar{display:none}
-
-
-/* v184: Ultra-compact, always-visible vertical dock on the right side + rock-solid static top bar */
-body.in-session #group,
-body.insession #group,
-body.stuck #group{
-  z-index:40 !important;
-}
-body.in-session #appTabBar,
-body.insession #appTabBar,
-body.stuck #appTabBar{
-  opacity:1 !important;
-  pointer-events:auto !important;
-  visibility:visible !important;
-}
-@media(min-width:900px){
-  #appTabBar{
-    left:auto !important;
-    right:8px !important;
-    top:62px !important;
-    bottom:auto !important;
-    transform:none !important;
-    width:48px !important;
-    padding:5px 3px !important;
-    gap:3px !important;
-    border-radius:16px !important;
-    max-height:calc(100vh - 70px) !important;
-    overflow-y:auto !important;
-    overflow-x:hidden !important;
-    display:flex !important;
-    flex-direction:column !important;
-    align-items:center !important;
-    justify-content:flex-start !important;
-    z-index:25 !important;
-    box-sizing:border-box !important;
-    scrollbar-width:none !important;
-  }
-  #appTabBar::-webkit-scrollbar{display:none}
-  #appTabBar .tab-item{
-    width:40px !important;
-    min-width:0 !important;
-    max-width:40px !important;
-    margin:0 auto !important;
-    padding:3px 1px !important;
-    gap:2px !important;
-    border-radius:10px !important;
-    font-size:8px !important;
-    line-height:1.05 !important;
-    letter-spacing:0 !important;
-    display:flex !important;
-    flex-direction:column !important;
-    align-items:center !important;
-    justify-content:center !important;
-    text-align:center !important;
-    box-sizing:border-box !important;
-  }
-  #appTabBar .tab-ico-wrap{
-    width:22px !important;
-    height:22px !important;
-    border-radius:6px !important;
-    margin:0 auto !important;
-    transform-origin:center center !important;
-    flex:0 0 auto !important;
-  }
-  #appTabBar .tab-item:hover .tab-ico-wrap,
-  #appTabBar .tab-item.active .tab-ico-wrap{
-    transform:scale(1.08) !important;
-  }
-  body:not(.on-home):not(.solo) .app{
-    padding-right:64px !important;
-    padding-left:18px !important;
-    box-sizing:border-box !important;
-  }
-}
-@media(max-height:420px) and (min-width:900px){
-  #appTabBar{
-    top:56px !important;
-    width:44px !important;
-    padding:4px 2px !important;
-    gap:2px !important;
-  }
-  #appTabBar .tab-item{
-    width:38px !important;
-    max-width:38px !important;
-    padding:2px 1px !important;
-    font-size:7.5px !important;
-  }
-  #appTabBar .tab-ico-wrap{
-    width:18px !important;
-    height:18px !important;
-    border-radius:5px !important;
-  }
-}
-
-
-/* v185: Slightly larger right dock moved slightly lower + hide #quranAudioBar during Group Quran sessions */
-body.in-session #quranAudioBar,
-body.insession #quranAudioBar,
-body.stuck #quranAudioBar{
-  display:none !important;
-  visibility:hidden !important;
-  pointer-events:none !important;
-}
-@media(min-width:900px){
-  #appTabBar{
-    top:84px !important;
-    width:54px !important;
-    padding:7px 4px !important;
-    gap:5px !important;
-    border-radius:18px !important;
-    max-height:calc(100vh - 96px) !important;
-  }
-  #appTabBar .tab-item{
-    width:46px !important;
-    max-width:46px !important;
-    padding:4px 2px !important;
-    gap:3px !important;
-    border-radius:12px !important;
-    font-size:9px !important;
-  }
-  #appTabBar .tab-ico-wrap{
-    width:26px !important;
-    height:26px !important;
-    border-radius:7px !important;
-  }
-  body:not(.on-home):not(.solo) .app{
-    padding-right:72px !important;
-  }
-}
-@media(max-height:440px) and (min-width:900px){
-  #appTabBar{
-    top:68px !important;
-    width:46px !important;
-    padding:4px 2px !important;
-    gap:2px !important;
-  }
-  #appTabBar .tab-item{
-    width:40px !important;
-    max-width:40px !important;
-    padding:2px 1px !important;
-    font-size:8px !important;
-  }
-  #appTabBar .tab-ico-wrap{
-    width:20px !important;
-    height:20px !important;
-    border-radius:5px !important;
-  }
 }

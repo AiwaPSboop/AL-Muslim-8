@@ -31,33 +31,26 @@
 
   const fetchJson = async (path) => {
     if (mem.has(path)) return mem.get(path);
-    const cacheName = 'am-hadith-v1';
-    for (const base of BASES) {
-      const url = `${base}/${path}`;
+    const cacheName = 'am-hadith-v2';
+    if ('caches' in window) {
       try {
-        if ('caches' in window) {
-          const c = await caches.open(cacheName);
-          const hit = await c.match(url);
-          if (hit) {
-            const data = await hit.json();
-            mem.set(path, data);
-            return data;
-          }
-          const r = await fetch(url);
-          if (!r.ok) continue;
-          c.put(url, r.clone()).catch(() => {});
-          const data = await r.json();
-          mem.set(path, data);
-          return data;
+        const c = await caches.open(cacheName);
+        for (const base of BASES) {
+          const hit = await c.match(`${base}/${path}`);
+          if (hit) { const data = await hit.json(); mem.set(path, data); return data; }
         }
-        const r = await fetch(url);
-        if (!r.ok) continue;
-        const data = await r.json();
-        mem.set(path, data);
-        return data;
       } catch {}
     }
-    throw new Error('Could not load Hadith data. Please check your connection.');
+    const fetchOne = async (base) => {
+      const url = `${base}/${path}`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(String(r.status));
+      if ('caches' in window) caches.open(cacheName).then((c) => c.put(url, r.clone())).catch(() => {});
+      return r.json();
+    };
+    const data = await Promise.any(BASES.map(fetchOne));
+    mem.set(path, data);
+    return data;
   };
 
   const getInfo = async () => {
@@ -71,12 +64,13 @@
   const renderBooks = () => {
     const grid = document.getElementById('hadithGrid');
     if (!grid) return;
-    grid.innerHTML = BOOKS.map((b) => `
+    getInfo().catch(() => {});
+    grid.innerHTML = BOOKS.map((b, i) => `
       <button type="button" class="hb-card hb-${b.theme}" data-book="${b.id}" aria-label="Open ${esc(b.name)}">
-        <div class="hb-cover">
+        <div class="hb-cover hb-real-cover">
+          <img class="hb-bg-img" src="${i % 2 === 0 ? 'icons/group-quran.jpg?v=95' : 'icons/solo-quran.jpg?v=95'}" alt="" loading="lazy">
           <span class="hb-spine" aria-hidden="true"></span>
           <span class="hb-pill">${esc(b.badge)}</span>
-          <div class="hb-ornament" aria-hidden="true">✦</div>
           <span class="hb-ar" dir="rtl" lang="ar">${esc(b.ar)}</span>
           <strong class="hb-en">${esc(b.name)}</strong>
           <span class="hb-author">${esc(b.author)}</span>
